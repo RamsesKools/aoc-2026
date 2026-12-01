@@ -18,3 +18,7 @@ Before any solution code, add the puzzle explanation as `days/dayNN/puzzle.md`.
 - Commit `puzzle.md`, so the code still makes sense if the AoC site is gone.
 - Never commit puzzle inputs.
 - Don't fetch puzzle inputs: I save them with `scripts/save_input.py` to `inputs/dayNN/puzzle_input.txt`.
+
+## Git
+
+This is a solo project, so when I ask you to commit or push, do it straight on `main` without a branch or pull request.
