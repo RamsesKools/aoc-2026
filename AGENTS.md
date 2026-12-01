@@ -21,4 +21,6 @@ Before any solution code, add the puzzle explanation as `days/dayNN/puzzle.md`.
 
 ## Git
 
-This is a solo project, so when I ask you to commit or push, do it straight on `main` without a branch or pull request.
+This is a solo project, so work straight on `main` without branches or pull requests.
+You can commit to `main` after each milestone without asking.
+Push only when I ask.
