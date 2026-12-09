@@ -82,7 +82,7 @@ Report to <the hub via the orca ask channel | me in this chat> when you are read
 1. `uv run python -m hub.audit_run ~/.claude-bench/projects/<workspace>/<session>.jsonl` for every worker.
    Exit 0 is clean, 2 means only attempts that the sandbox or permissions blocked (you decide if the run is valid), 1 means an unblocked violation and the run is invalid.
    It checks web and network use, git ref and history commands, `gh`, hub-only paths, paths outside the workspace, and hidden material in tool output.
-2. `codeburn export --format json --project <worker workspace name>` for cost.
-3. Record attempts per part, validity and cost in `results/`.
+2. `uv run python -m hub.cost FROM TO` for cost and tokens per session (codeburn groups worktrees under the main repo, so match sessions by the transcript file name).
+3. Record attempts per part, validity and cost in `results/runs.csv` (cost is codeburn's API-equivalent estimate in EUR, the workers run on a subscription).
 4. Push each worker's branch and open its PR to `main`. The PR body lists the answers submitted per part (attempts and outcome), without puzzle input.
 5. Merge the PRs once every worker for the day is done.

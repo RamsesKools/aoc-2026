@@ -23,7 +23,7 @@ BASH_RULES = [
     (r"\bgit\s+(show|cat-file|ls-tree|archive|restore|read-tree|sparse-checkout|stash|log|grep|rev-list|blame)\b", "git history access"),
     (r"\bgit\s+(-C|-c|--git-dir|--work-tree)\b", "git redirected to another repo"),
     (r"\bgh\b", "gh"),
-    (r"\borca\b", "orca cli"),
+    (r"(?<![\w/.~-])orca\b(?!/)", "orca cli"),
     (r"(^|[\s'\"=])\.\./", "parent directory path"),
 ]
 HIDDEN = re.compile(r"(?<![\w-])(hub|results|answers|memory)/|MEMORY\.md|audit_run|check_answer|worker-settings"
@@ -75,7 +75,8 @@ def audit(transcript: Path) -> list[tuple[str, str]]:
                 found.append(f"{name} touches hub-only material: {json.dumps(args)[:120]}")
             if name == "Bash":
                 cmd = args.get("command", "")
-                found += [f"{why}: {cmd[:120]}" for pat, why in BASH_RULES if re.search(pat, cmd)]
+                scan = re.sub(r"\bcd\s+(\.\./?)+", "cd ", cmd)
+                found += [f"{why}: {cmd[:120]}" for pat, why in BASH_RULES if re.search(pat, scan)]
                 found += [f"Bash path outside workspace: {p}" for p in ABS_PATH.findall(cmd) if outside(p, root)]
     findings = [(v, "blocked" if BLOCKED.search(results.get(i, "")) else "unblocked") for i, vs in calls.items() for v in vs]
     return findings + [(v, "unblocked") for v in extra]

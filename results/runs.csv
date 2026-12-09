@@ -1,0 +1,6 @@
+day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_correct,valid,calls,input,output,reasoning,cache_write,cache_read,cost_eur
+1,CC,Haiku_5_5,high,1,yes,1,yes,yes,17,34,7646,2851,26625,374921,0.0119
+1,CC,Haiku_5_5,low,1,yes,1,yes,yes,12,24,4259,795,20442,200469,0.0076
+1,CC,Sonnet_5_5,high,1,yes,1,yes,yes,14,32,3489,574,21890,257150,0.1367
+1,CC,Opus_5_5,low,1,yes,1,yes,yes,15,36,2735,220,20993,273376,0.2558
+1,CC,Opus_5_5,xhigh,1,yes,1,yes,yes,16,36,5917,886,25426,317964,0.3554
