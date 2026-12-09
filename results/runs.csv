@@ -58,3 +58,4 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 5,GHCP,MAI_Code_2_Flash,high,1,yes,1,yes,yes,8,37049,3715,1204,0,61952,,0.3091
 6,GHCP,MAI_Code_2_Flash,low,1,yes,1,yes,yes,15,42210,7189,2163,0,152064,,0.4668
 6,GHCP,MAI_Code_2_Flash,high,1,yes,1,yes,yes,15,67702,9608,4142,0,144896,,0.6512
+3,GHCP,Qwen3_8_27b,default,1,yes,1,yes,yes,19,14385,17174,0,0,330059,,0.0
