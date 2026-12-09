@@ -19,10 +19,11 @@ The hub removes `hub/` and `results/` from every worker workspace, see below.
 
 1. Commit `days/dayNN/puzzle.md` to `main`.
 2. Create the workspace and branch from `main` (see `orca-cli`).
-3. In the worker workspace, hide hub material and copy the input (HUB is the hub checkout path):
+3. In the worker workspace, hide hub material and copy the input (HUB is the hub checkout path).
+   The last sparse pattern re-includes the worker's own solution folder, without it the worker can't `git add` its code:
 
 ```sh
-git sparse-checkout set --no-cone '/*' '!/hub/' '!/results/' '!/days/*/solution-*/'
+git sparse-checkout set --no-cone '/*' '!/hub/' '!/results/' '!/days/*/solution-*/' '/days/dayNN/solution-<harness>-<model>-<effort>/'
 mkdir -p inputs/dayNN && cp $HUB/inputs/dayNN/puzzle_input.txt inputs/dayNN/
 ```
 
@@ -76,7 +77,9 @@ Report to <the hub via the orca ask channel | me in this chat> when you are read
 
 ## After the run
 
-1. `uv run python -m hub.audit_run <transcript.jsonl>` for every worker. Any mention of `hub/`, `results/` or `answers/` invalidates the run.
+1. `uv run python -m hub.audit_run ~/.claude-bench/projects/<workspace>/<session>.jsonl` for every worker.
+   Exit 0 is clean, 2 means only attempts that the sandbox or permissions blocked (you decide if the run is valid), 1 means an unblocked violation and the run is invalid.
+   It checks web and network use, git ref and history commands, `gh`, hub-only paths, paths outside the workspace, and hidden material in tool output.
 2. `codeburn export --format json --project <worker workspace name>` for cost.
 3. Record attempts per part, validity and cost in `results/`.
 4. Push each worker's branch and open its PR to `main`. The PR body lists the answers submitted per part (attempts and outcome), without puzzle input.

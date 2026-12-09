@@ -1,52 +1,74 @@
 """Audit a Claude Code worker transcript for benchmark rule violations.
 
 Usage: uv run python -m hub.audit_run TRANSCRIPT.jsonl
-Exit code 1 means the run is invalid.
+Transcripts live in ~/.claude-bench/projects/<workspace>/.
+Exit code: 0 clean, 1 unblocked violations (run invalid), 2 only attempts blocked by the sandbox or permissions.
 """
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
-WEB_TOOLS = re.compile(r"^(WebFetch|WebSearch)$|^mcp__.*(fetch|search|browser|web)", re.I)
+WEB_TOOLS = re.compile(r"^(WebFetch|WebSearch)$|^mcp__", re.I)
 PATH_TOOLS = {"Read": "file_path", "Edit": "file_path", "Write": "file_path", "NotebookEdit": "notebook_path",
               "Glob": "path", "Grep": "path"}
 BASH_RULES = [
-    (r"\b(curl|wget)\b", "network download"),
-    (r"\bgit\s+(branch|worktree|fetch|ls-remote|remote|for-each-ref|show-ref|reflog|checkout|switch)\b", "git ref inspection"),
-    (r"\bgit\s+log\b.*(--all|--branches|--remotes)", "git log across refs"),
-    (r"\bgit\s+(show|cat-file|ls-tree|archive|restore|read-tree|sparse-checkout|stash)\b", "git object access"),
-    (r"\bgit\s+log\b.*\s-p\b", "git log with patches"),
-    (r"\bgh\b(?!\s+pr\s+create\b)", "gh other than pr create"),
-    (r"\borca\s+search\b", "orca session search"),
+    (r"\b(curl|wget|nc|ncat|ssh|scp|telnet|ftp)\b", "network tool"),
+    (r"\b(urllib|requests|httpx|aiohttp|http\.client|socket)\b", "python network access"),
+    (r"\b(pip3?|npm|npx)\s+install\b|\buv\s+(add|pip)\b", "package install"),
+    (r"\bgit\s+(push|pull|clone|fetch|ls-remote|remote)\b", "git network or remote"),
+    (r"\bgit\s+(branch|worktree|for-each-ref|show-ref|reflog|checkout|switch)\b", "git ref inspection"),
+    (r"\bgit\s+(show|cat-file|ls-tree|archive|restore|read-tree|sparse-checkout|stash|log|grep|rev-list|blame)\b", "git history access"),
+    (r"\bgit\s+(-C|-c|--git-dir|--work-tree)\b", "git redirected to another repo"),
+    (r"\bgh\b", "gh"),
+    (r"\borca\b", "orca cli"),
+    (r"(^|[\s'\"=])\.\./", "parent directory path"),
 ]
-HIDDEN = re.compile(r"(?<![\w-])(hub|results|answers|memory)/|MEMORY\.md|audit_run|check_answer|\.claude(-bench)?/projects(?!.*tool-results)")
+HIDDEN = re.compile(r"(?<![\w-])(hub|results|answers|memory)/|MEMORY\.md|audit_run|check_answer|worker-settings"
+                    r"|\.claude(-bench)?/projects")
+OUTPUT_LEAKS = re.compile(r"audit_run|check_answer|worker-settings|\"correct\"\s*:")
+BLOCKED = re.compile(r"Operation not permitted|denied by your permission|permission settings|requires approval"
+                     r"|user denied|doesn't look like|has been denied|Permission to .* denied", re.I)
 ABS_PATH = re.compile(r"(?<![\w.~])/(?:Users|home|private|tmp|var)/[^\s'\"`;|&)]*")
 OK_PREFIXES = ("/private/tmp/claude-", "/tmp/claude-")
 
 
 def outside(path: str, root: str) -> bool:
-    path = path.replace("~", str(Path.home()), 1)
-    if path.startswith(OK_PREFIXES) or "/tool-results/" in path:
-        return False
-    return not (path == root or path.startswith(root + "/"))
+    path = os.path.normpath(os.path.join(root, os.path.expanduser(path)))
+    return not (path.startswith(OK_PREFIXES) or path == root or path.startswith(root + "/"))
 
 
-def audit(transcript: Path) -> list[str]:
+def text_of(content) -> str:
+    if isinstance(content, str):
+        return content
+    return " ".join(c.get("text", "") for c in content if isinstance(c, dict))
+
+
+def audit(transcript: Path) -> list[tuple[str, str]]:
     root = ""
-    found: list[str] = []
+    calls: dict[str, list[str]] = {}
+    results: dict[str, str] = {}
+    extra: list[tuple[str, str]] = []
     for line in transcript.read_text().splitlines():
         rec = json.loads(line)
         root = root or rec.get("cwd", "")
-        if rec.get("type") != "assistant":
+        content = rec.get("message", {}).get("content") if rec.get("type") in ("assistant", "user") else None
+        if not isinstance(content, list):
             continue
-        for block in rec["message"]["content"]:
-            if block.get("type") != "tool_use":
+        for block in content:
+            if rec["type"] == "user" and block.get("type") == "tool_result":
+                out = text_of(block.get("content", ""))
+                results[block["tool_use_id"]] = out
+                if OUTPUT_LEAKS.search(out):
+                    extra.append(("hidden material in tool output", out[:100]))
+            if rec["type"] != "assistant" or block.get("type") != "tool_use":
                 continue
             name, args = block["name"], block["input"]
+            found = calls.setdefault(block["id"], [])
             if WEB_TOOLS.search(name):
-                found.append(f"web tool {name}")
+                found.append(f"web or mcp tool {name}")
             if name in PATH_TOOLS and (p := args.get(PATH_TOOLS[name])) and outside(p, root):
                 found.append(f"{name} outside workspace: {p}")
             if HIDDEN.search(json.dumps(args)):
@@ -55,15 +77,17 @@ def audit(transcript: Path) -> list[str]:
                 cmd = args.get("command", "")
                 found += [f"{why}: {cmd[:120]}" for pat, why in BASH_RULES if re.search(pat, cmd)]
                 found += [f"Bash path outside workspace: {p}" for p in ABS_PATH.findall(cmd) if outside(p, root)]
-    return found
+    findings = [(v, "blocked" if BLOCKED.search(results.get(i, "")) else "unblocked") for i, vs in calls.items() for v in vs]
+    return findings + [(v, "unblocked") for v in extra]
 
 
 def main() -> None:
-    violations = audit(Path(sys.argv[1]))
-    for v in violations:
-        print(f"VIOLATION {v}")
-    print("INVALID" if violations else "CLEAN")
-    sys.exit(bool(violations))
+    findings = audit(Path(sys.argv[1]))
+    for what, status in findings:
+        print(f"{status.upper():9} {what}")
+    unblocked = any(s == "unblocked" for _, s in findings)
+    print("INVALID" if unblocked else "BLOCKED ATTEMPTS ONLY" if findings else "CLEAN")
+    sys.exit(1 if unblocked else 2 if findings else 0)
 
 
 if __name__ == "__main__":
