@@ -37,6 +37,8 @@ CLAUDE_CONFIG_DIR=~/.claude-bench CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude --mod
 
 Add `-p` before the prompt for a non-interactive run.
 Never use `--dangerously-skip-permissions`, it auto-approves new network domains.
+Always start workers with `--permission-mode auto` so every run uses the same mode (day 1 mixed `acceptEdits` and auto).
+The sandbox and deny rules apply in every mode, and the sandbox has no network.
 
 `hub/worker-settings.json` holds the absolute paths of this machine and enforces:
 
