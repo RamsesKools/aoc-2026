@@ -1,0 +1,5 @@
+# RUN|MODEL|EFFORT|PR TITLE   (effort - means none; local models run one at a time)
+GHCP-MAI_Code_2_Flash_low|mai-code-2-flash|low|GHCP MAI Code 2 Flash low
+GHCP-MAI_Code_2_Flash_high|mai-code-2-flash|high|GHCP MAI Code 2 Flash high
+GHCP-Qwen3_8_27b_default|qwen3.8:27b|-|GHCP Qwen 3.8 27b local
+GHCP-Qwen4_35b_a3b_default|qwen4:35b-a3b-nvfp4|-|GHCP Qwen 4 35b-a3b local

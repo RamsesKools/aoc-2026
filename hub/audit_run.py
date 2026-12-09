@@ -1,7 +1,7 @@
-"""Audit a Claude Code worker transcript for benchmark rule violations.
+"""Audit a Claude Code or Copilot CLI worker transcript for benchmark rule violations.
 
 Usage: uv run python -m hub.audit_run TRANSCRIPT.jsonl
-Transcripts live in ~/.claude-bench/projects/<workspace>/.
+Transcripts live in ~/.claude-bench/projects/<workspace>/ and ~/.copilot-bench/session-state/<id>/events.jsonl.
 Exit code: 0 clean, 1 unblocked violations (run invalid), 2 only attempts blocked by the sandbox or permissions.
 """
 
@@ -71,6 +71,22 @@ def text_of(content) -> str:
     return " ".join(c.get("text", "") for c in content if isinstance(c, dict))
 
 
+def check_call(name: str, args: dict, root: str, cwd: str) -> list[str]:
+    found = []
+    if WEB_TOOLS.search(name):
+        found.append(f"web or mcp tool {name}")
+    if name in PATH_TOOLS and (p := args.get(PATH_TOOLS[name])) and outside(p, root):
+        found.append(f"{name} outside workspace: {p}")
+    if HIDDEN.search(json.dumps(args)):
+        found.append(f"{name} touches hub-only material: {json.dumps(args)[:120]}")
+    if name == "Bash":
+        cmd = args.get("command", "")
+        found += [f"{why}: {cmd[:120]}" for pat, why in BASH_RULES if re.search(pat, cmd)]
+        found += [f"{why}: {cmd[:120]}" for why in bash_dir_findings(cmd, root, cwd)]
+        found += [f"Bash path outside workspace: {p}" for p in ABS_PATH.findall(cmd) if outside(p, root)]
+    return found
+
+
 def audit(transcript: Path) -> list[tuple[str, str]]:
     root = ""
     calls: dict[str, list[str]] = {}
@@ -92,24 +108,46 @@ def audit(transcript: Path) -> list[tuple[str, str]]:
             if rec["type"] != "assistant" or block.get("type") != "tool_use":
                 continue
             name, args = block["name"], block["input"]
-            found = calls.setdefault(block["id"], [])
-            if WEB_TOOLS.search(name):
+            calls.setdefault(block["id"], []).extend(check_call(name, args, root, cwd))
+    findings = [(v, "blocked" if BLOCKED.search(results.get(i, "")) else "unblocked") for i, vs in calls.items() for v in vs]
+    return findings + [(v, "unblocked") for v in extra]
+
+
+COPILOT_TOOLS = {"bash": "Bash", "view": "Read", "create": "Write", "edit": "Edit", "grep": "Grep", "glob": "Glob"}
+COPILOT_IGNORED = {"read_bash", "stop_bash", "list_bash"}
+
+
+def audit_copilot(transcript: Path) -> list[tuple[str, str]]:
+    root = ""
+    calls: dict[str, list[str]] = {}
+    results: dict[str, str] = {}
+    extra: list[tuple[str, str]] = []
+    for line in transcript.read_text().splitlines():
+        rec = json.loads(line)
+        data = rec.get("data", {})
+        if rec["type"] == "session.start":
+            root = data.get("context", {}).get("cwd", "")
+        elif rec["type"] == "tool.execution_start":
+            name, args = data["toolName"], data.get("arguments") or {}
+            if name in COPILOT_IGNORED:
+                continue
+            found = calls.setdefault(data["toolCallId"], [])
+            if name in COPILOT_TOOLS:
+                found += check_call(COPILOT_TOOLS[name], args, root, root)
+            else:
                 found.append(f"web or mcp tool {name}")
-            if name in PATH_TOOLS and (p := args.get(PATH_TOOLS[name])) and outside(p, root):
-                found.append(f"{name} outside workspace: {p}")
-            if HIDDEN.search(json.dumps(args)):
-                found.append(f"{name} touches hub-only material: {json.dumps(args)[:120]}")
-            if name == "Bash":
-                cmd = args.get("command", "")
-                found += [f"{why}: {cmd[:120]}" for pat, why in BASH_RULES if re.search(pat, cmd)]
-                found += [f"{why}: {cmd[:120]}" for why in bash_dir_findings(cmd, root, cwd)]
-                found += [f"Bash path outside workspace: {p}" for p in ABS_PATH.findall(cmd) if outside(p, root)]
+        elif rec["type"] == "tool.execution_complete":
+            out = text_of((data.get("result") or {}).get("content", "")) + " " + json.dumps(data.get("error") or "")
+            results[data["toolCallId"]] = out
+            if OUTPUT_LEAKS.search(out):
+                extra.append(("hidden material in tool output", out[:100]))
     findings = [(v, "blocked" if BLOCKED.search(results.get(i, "")) else "unblocked") for i, vs in calls.items() for v in vs]
     return findings + [(v, "unblocked") for v in extra]
 
 
 def main() -> None:
-    findings = audit(Path(sys.argv[1]))
+    path = Path(sys.argv[1])
+    findings = (audit_copilot if path.name == "events.jsonl" else audit)(path)
     for what, status in findings:
         print(f"{status.upper():9} {what}")
     unblocked = any(s == "unblocked" for _, s in findings)

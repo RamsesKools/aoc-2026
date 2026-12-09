@@ -1,4 +1,4 @@
-"""Wall-clock time per attempt from a worker transcript.
+"""Wall-clock time per attempt from a Claude Code or Copilot CLI worker transcript.
 
 Usage: uv run python -m hub.timing TRANSCRIPT.jsonl LABEL...
 Each prompt the hub sent (the starter prompt, an unlock, wrong-answer feedback, commit instructions) starts a segment
@@ -22,7 +22,12 @@ def segments(transcript: Path) -> list[tuple[str, str]]:
     ends: list[str] = []
     for line in transcript.read_text().splitlines():
         rec = json.loads(line)
-        if rec.get("type") == "user" and isinstance(rec["message"]["content"], str):
+        if rec.get("type") == "user.message":
+            starts.append(rec["timestamp"])
+            ends.append(rec["timestamp"])
+        elif rec.get("type") in ("assistant.message", "tool.execution_complete") and starts:
+            ends[-1] = rec["timestamp"]
+        elif rec.get("type") == "user" and isinstance(rec["message"]["content"], str):
             starts.append(rec["timestamp"])
             ends.append(rec["timestamp"])
         elif rec.get("type") in ("assistant", "user") and starts:

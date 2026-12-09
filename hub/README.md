@@ -11,7 +11,7 @@ The hub removes `hub/` and `results/` from every worker workspace, see below.
 - On unknown, ask the user to submit online, then `record` the result so later runs are checked locally.
 - Reply to the worker with correct or wrong plus AoC's hint (e.g. too low), never the correct answer, and count every attempt per part.
 - `answers/` is gitignored and stays in the hub workspace.
-- Don't merge any PR until every worker for that day has finished.
+- A run's PR may merge as soon as that run is done. Workers can't see merged solutions: sparse checkout hides them and Copilot workers have no git.
 - Store aggregated outcomes (attempts per part, correct on first attempt) and codeburn cost under `results/`. Never commit raw transcripts, they contain puzzle input.
 - One-shot means correct on attempt 1.
 
@@ -91,7 +91,7 @@ Report to <the hub via the orca ask channel | me in this chat> when you are read
    Add one `results/attempts.csv` row per `p<part>a<attempt>` with the outcome (correct or wrong).
 4. Record the run in `results/runs.csv`, see [results/README.md](../results/README.md) for the columns and how they are derived (cost is codeburn's API-equivalent estimate in EUR, the workers run on a subscription).
 5. Push each worker's branch and open its PR to `main`. The PR body lists the answers submitted per part (attempts and outcome), without puzzle input.
-6. Merge the PRs once every worker for the day is done, then remove the workspaces and the local and remote branches.
+6. Merge each run's PR once that run is done, then remove its workspace and its local and remote branches.
    Auto mode blocks pushes, `gh pr create` and `gh pr merge` for the hub unless `.claude/settings.local.json` (gitignored, hub workspace only) allows `Bash(git -c credential.helper= * push:*)`, `Bash(gh pr create:*)` and `Bash(gh pr merge:*)`.
    Workers never get these: they don't see that file, use `~/.claude-bench`, and `worker-settings.json` denies `gh` and `git push`.
 
