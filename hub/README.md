@@ -84,6 +84,7 @@ Report to <the hub via the orca ask channel | me in this chat> when you are read
 1. `uv run python -m hub.audit_run ~/.claude-bench/projects/<workspace>/<session>.jsonl` for every worker.
    Exit 0 is clean, 2 means only attempts that the sandbox or permissions blocked (you decide if the run is valid), 1 means an unblocked violation and the run is invalid.
    It checks web and network use, git ref and history commands, `gh`, hub-only paths, paths outside the workspace, and hidden material in tool output.
+   It follows `cd` and resolves `../` paths and `git -C` against the workspace, and treats `nc` and `ftp` as tools only in command position, so a `nc` variable in Python code does not trip it.
 2. `uv run python -m hub.cost FROM TO` for cost and tokens per session (codeburn groups worktrees under the main repo, so match sessions by the transcript file name).
 3. `uv run python -m hub.timing TRANSCRIPT LABEL...` for time per attempt.
    Label every prompt you sent to the worker in order, `p<part>a<attempt>` for a part attempt (starter prompt `p1a1`, unlock after a correct Part One `p2a1`, wrong-answer feedback starts the next attempt) and `commit` for anything else.

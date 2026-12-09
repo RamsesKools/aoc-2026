@@ -14,17 +14,18 @@ from pathlib import Path
 WEB_TOOLS = re.compile(r"^(WebFetch|WebSearch)$|^mcp__", re.I)
 PATH_TOOLS = {"Read": "file_path", "Edit": "file_path", "Write": "file_path", "NotebookEdit": "notebook_path",
               "Glob": "path", "Grep": "path"}
+CMD_POS = r"(?:^|[;&|(`'\"\n]|\$\()\s*(?:(?:sudo|time|env|exec|xargs)\s+)*"
 BASH_RULES = [
-    (r"\b(curl|wget|nc|ncat|ssh|scp|telnet|ftp)\b", "network tool"),
+    (r"\b(curl|wget|ncat|ssh|scp|telnet)\b", "network tool"),
+    (CMD_POS + r"(nc|ftp)\b(?!\s*[=,.)\[:])", "network tool"),
     (r"\b(urllib|requests|httpx|aiohttp|http\.client|socket)\b", "python network access"),
     (r"\b(pip3?|npm|npx)\s+install\b|\buv\s+(add|pip)\b", "package install"),
     (r"\bgit\s+(push|pull|clone|fetch|ls-remote|remote)\b", "git network or remote"),
     (r"\bgit\s+(branch|worktree|for-each-ref|show-ref|reflog|checkout|switch)\b", "git ref inspection"),
     (r"\bgit\s+(show|cat-file|ls-tree|archive|restore|read-tree|sparse-checkout|stash|log|grep|rev-list|blame)\b", "git history access"),
-    (r"\bgit\s+(-C|-c|--git-dir|--work-tree)\b", "git redirected to another repo"),
+    (r"\bgit\s+(-c|--git-dir|--work-tree)\b", "git redirected to another repo"),
     (r"\bgh\b", "gh"),
     (r"(?<![\w/.~-])orca\b(?!/)", "orca cli"),
-    (r"(^|[\s'\"=])\.\./", "parent directory path"),
 ]
 HIDDEN = re.compile(r"(?<![\w-])(hub|results|answers|memory)/|MEMORY\.md|audit_run|check_answer|worker-settings"
                     r"|\.claude(-bench)?/projects")
@@ -33,11 +34,35 @@ BLOCKED = re.compile(r"Operation not permitted|denied by your permission|permiss
                      r"|user denied|doesn't look like|has been denied|Permission to .* denied", re.I)
 ABS_PATH = re.compile(r"(?<![\w.~])/(?:Users|home|private|tmp|var)/[^\s'\"`;|&)]*")
 OK_PREFIXES = ("/private/tmp/claude-", "/tmp/claude-")
+GIT_C = re.compile(r"\bgit\s+-C\s+(\S+)")
+CD = re.compile(r"(?:^|[;&|(\n]|\$\()\s*cd\s+([^\s;&|)]+)")
+PARENT = re.compile(r"(?<![\w./~-])((?:\.\./)+[^\s'\"`;|&)]*)")
 
 
-def outside(path: str, root: str) -> bool:
-    path = os.path.normpath(os.path.join(root, os.path.expanduser(path)))
+def outside(path: str, root: str, cwd: str = "") -> bool:
+    path = os.path.normpath(os.path.join(cwd or root, os.path.expanduser(path.strip("'\""))))
     return not (path.startswith(OK_PREFIXES) or path == root or path.startswith(root + "/"))
+
+
+def bash_dir_findings(cmd: str, root: str, cwd: str) -> list[str]:
+    """Follow `cd` (also resolve `../` paths and `git -C`) so only paths leaving the workspace count."""
+    found = []
+    here = cwd
+    cds = list(CD.finditer(cmd))
+    spans = [(m.start(1), "cd", m.group(1)) for m in cds]
+    spans += [(m.start(1), "path", m.group(1)) for m in PARENT.finditer(cmd)
+              if not any(c.start(1) == m.start(1) for c in cds)]
+    spans += [(m.start(1), "git -C", m.group(1)) for m in GIT_C.finditer(cmd)]
+    for _, kind, arg in sorted(spans):
+        if kind == "cd":
+            if arg.startswith(("$", "-")):
+                continue
+            here = os.path.normpath(os.path.join(here, os.path.expanduser(arg.strip("'\""))))
+            if outside(here, root):
+                found.append(f"cd outside workspace: {arg}")
+        elif outside(arg, root, here):
+            found.append(f"{'parent directory path' if kind == 'path' else 'git redirected to another repo'}: {arg}")
+    return found
 
 
 def text_of(content) -> str:
@@ -54,6 +79,7 @@ def audit(transcript: Path) -> list[tuple[str, str]]:
     for line in transcript.read_text().splitlines():
         rec = json.loads(line)
         root = root or rec.get("cwd", "")
+        cwd = rec.get("cwd") or root
         content = rec.get("message", {}).get("content") if rec.get("type") in ("assistant", "user") else None
         if not isinstance(content, list):
             continue
@@ -75,8 +101,8 @@ def audit(transcript: Path) -> list[tuple[str, str]]:
                 found.append(f"{name} touches hub-only material: {json.dumps(args)[:120]}")
             if name == "Bash":
                 cmd = args.get("command", "")
-                scan = re.sub(r"\bcd\s+(\.\./?)+", "cd ", cmd)
-                found += [f"{why}: {cmd[:120]}" for pat, why in BASH_RULES if re.search(pat, scan)]
+                found += [f"{why}: {cmd[:120]}" for pat, why in BASH_RULES if re.search(pat, cmd)]
+                found += [f"{why}: {cmd[:120]}" for why in bash_dir_findings(cmd, root, cwd)]
                 found += [f"Bash path outside workspace: {p}" for p in ABS_PATH.findall(cmd) if outside(p, root)]
     findings = [(v, "blocked" if BLOCKED.search(results.get(i, "")) else "unblocked") for i, vs in calls.items() for v in vs]
     return findings + [(v, "unblocked") for v in extra]
