@@ -1,7 +1,7 @@
 # Results
 
 Hub-only. Aggregated benchmark outcomes, no transcripts and no puzzle input.
-Created by the hub after a day's runs, following [After the run](../hub/README.md#after-the-run).
+Written by the hub agent after a day's runs (the user does not do this), following [After the run](../hub/README.md#after-the-run).
 
 ## Identifying a run
 
@@ -34,4 +34,5 @@ One row per submitted answer: `day`, `harness`, `model`, `effort`, `part`, `atte
 1. Audit: `uv run python -m hub.audit_run <transcript>`.
 2. Cost: `uv run python -m hub.cost FROM TO`, then match each run's session id.
 3. Timing: `uv run python -m hub.timing <transcript> <labels>`, labels in the order of the hub's prompts.
-4. Write the rows by hand, there is no script that joins the sources yet.
+4. The hub agent appends the rows to both CSVs.
+   Keep track of every worker submission and reply while the runs go, the outcomes and attempt counts are not logged anywhere else.
