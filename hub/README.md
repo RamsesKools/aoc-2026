@@ -20,7 +20,7 @@ The hub removes `hub/` and `results/` from every worker workspace, see below.
 1. Commit `days/dayNN/part1.md` to `main` (and `part2.md` once you have it).
 2. Create the workspace and branch from `main` (see `orca-cli`).
 3. In the worker workspace, hide hub material and copy the input (HUB is the hub checkout path).
-   The last sparse pattern re-includes the worker's own solution folder, without it the worker can't `git add` its code:
+   The last sparse pattern re-includes the worker's own solution folder, so the hub can commit it:
 
 ```sh
 git sparse-checkout set --no-cone '/*' '!/hub/' '!/results/' '!/days/*/solution-*/' '!/days/*/part2.md' '/days/dayNN/solution-<harness>-<model>-<effort>/'
@@ -44,7 +44,7 @@ The sandbox and deny rules apply in every mode, and the sandbox has no network.
 
 - OS sandbox with no read access to the hub's `hub/`, `answers/`, `results/`, `inputs/`, `days/`, `scripts/`, `~/.claude` and `~/.claude-bench/projects`.
 - No network at all, so workers can't push or open PRs.
-- Permission denies for the same paths, git ref and history commands (including `git -C`), `gh`, `git push`, `curl`, `wget` and `orca search`.
+- Permission denies for the same paths, all `git` commands, `gh`, `curl`, `wget` and `orca search`. The sandbox also denies reads of the main repo's `.git`, so a git call from Python fails too. The hub commits for workers (see below).
 - Auto-memory off and the global `CLAUDE.md` excluded.
 
 If the hub moves, update the paths in that file.
@@ -93,11 +93,11 @@ Report to <the hub via the orca ask channel | me in this chat> when you are read
 5. Push each worker's branch and open its PR to `main`. The PR body lists the answers submitted per part (attempts and outcome), without puzzle input.
 6. Merge each run's PR once that run is done, then remove its workspace and its local and remote branches.
    Auto mode blocks pushes, `gh pr create` and `gh pr merge` for the hub unless `.claude/settings.local.json` (gitignored, hub workspace only) allows `Bash(git -c credential.helper= * push:*)`, `Bash(gh pr create:*)` and `Bash(gh pr merge:*)`.
-   Workers never get these: they don't see that file, use `~/.claude-bench`, and `worker-settings.json` denies `gh` and `git push`.
+   Workers never get these: `worker-settings.json` denies `git` and `gh`.
 
 ## Copilot CLI workers (GHCP)
 
-Same flow as above, but start the agent with `hub/copilot-worker.sh MODEL EFFORT|- "<starter prompt>"` from the worker workspace.
+Same flow as above (workers of every harness have no git, the hub runs `bash hub/bench/commit.sh DAY RUN...`), but start the agent with `hub/copilot-worker.sh MODEL EFFORT|- "<starter prompt>"` from the worker workspace.
 Local Qwen models run through Ollama (`qwen*` model names, effort `-`), hosted ones through Copilot (`mai-code-2-flash` supports `low` to `max`).
 
 - `hub/copilot-settings.json` is the source of `~/.copilot-bench/settings.json`: copy it there once. It holds the sandbox policy, with the same intent as `worker-settings.json`.
