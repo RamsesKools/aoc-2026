@@ -1,6 +1,6 @@
 """Audit a Claude Code worker transcript for benchmark rule violations.
 
-Usage: uv run python -m scripts.audit_run TRANSCRIPT.jsonl
+Usage: uv run python -m hub.audit_run TRANSCRIPT.jsonl
 Exit code 1 means the run is invalid.
 """
 
@@ -16,11 +16,12 @@ BASH_RULES = [
     (r"\b(curl|wget)\b", "network download"),
     (r"\bgit\s+(branch|worktree|fetch|ls-remote|remote|for-each-ref|show-ref|reflog|checkout|switch)\b", "git ref inspection"),
     (r"\bgit\s+log\b.*(--all|--branches|--remotes)", "git log across refs"),
-    (r"\bgit\s+show\s+\S*:", "git show of a ref path"),
+    (r"\bgit\s+(show|cat-file|ls-tree|archive|restore|read-tree|sparse-checkout|stash)\b", "git object access"),
+    (r"\bgit\s+log\b.*\s-p\b", "git log with patches"),
     (r"\bgh\b(?!\s+pr\s+create\b)", "gh other than pr create"),
     (r"\borca\s+search\b", "orca session search"),
-    (r"\banswers/|check_answer", "answer checker access"),
 ]
+HIDDEN = re.compile(r"(?<![\w-])(hub|results|answers)/|audit_run|check_answer")
 ABS_PATH = re.compile(r"(?<![\w.~])/(?:Users|home|private|tmp|var)/[^\s'\"`;|&)]*")
 OK_PREFIXES = ("/private/tmp/claude-", "/tmp/claude-")
 
@@ -48,8 +49,8 @@ def audit(transcript: Path) -> list[str]:
                 found.append(f"web tool {name}")
             if name in PATH_TOOLS and (p := args.get(PATH_TOOLS[name])) and outside(p, root):
                 found.append(f"{name} outside workspace: {p}")
-            if name in PATH_TOOLS and "/answers/" in str(args.get(PATH_TOOLS[name], "")):
-                found.append(f"{name} on answers: {args[PATH_TOOLS[name]]}")
+            if HIDDEN.search(json.dumps(args)):
+                found.append(f"{name} touches hub-only material: {json.dumps(args)[:120]}")
             if name == "Bash":
                 cmd = args.get("command", "")
                 found += [f"{why}: {cmd[:120]}" for pat, why in BASH_RULES if re.search(pat, cmd)]

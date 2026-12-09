@@ -1,7 +1,7 @@
 """Hub-only answer checker backed by the gitignored answers/dayNN.json.
 
-Check:  uv run python -m scripts.check_answer check DAY PART ANSWER
-Record: uv run python -m scripts.check_answer record DAY PART ANSWER correct|wrong [HINT]
+Check:  uv run python -m hub.check_answer check DAY PART ANSWER
+Record: uv run python -m hub.check_answer record DAY PART ANSWER correct|wrong [HINT]
 Exit code 0 means correct, 1 wrong, 2 unknown (submit online, then record the result).
 """
 

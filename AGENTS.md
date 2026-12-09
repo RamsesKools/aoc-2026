@@ -46,7 +46,7 @@ These override everything above.
 - No internet: no web search or fetch tools, no `curl`/`wget`, no looking up AoC solutions, write-ups, forums or repos.
 - Stay in this workspace: never read paths outside it.
 - Never inspect other worktrees, branches, remotes or PRs (`git branch`, `git log --all`, `git worktree`, `git show <ref>`, `git fetch`, `gh`), other than pushing your own branch and opening your own PR.
-- Don't read `results/` or the solution folders of other runs.
+- Never read, search for or ask about `hub/`, `results/`, `answers/`, or the solution folders of other runs.
 - If you come across someone else's solution or an answer, stop and report it instead of using it.
 
 ### Worker flow
@@ -62,12 +62,4 @@ These override everything above.
 
 ### Hub rules
 
-- Give every worker the same starter prompt, instructions and effort level, and record harness, model and effort.
-- Start each worker in its own Orca workspace and branch (`dayNN/<harness>-<model>-<effort>`) from `main` with only `puzzle.md` committed. Copy the input into the worker's `inputs/dayNN/`.
-- Only the hub and I check answers, never workers. Run `scripts/check_answer.py check`; if the answer is unknown, ask me to submit it online, then `record` the result so later runs are checked locally.
-- Reply to the worker with correct or wrong plus AoC's hint (e.g. too low), never the correct answer, and count every attempt per part.
-- `answers/` is gitignored and stays in the hub workspace, never copy it into a worker.
-- Don't merge any PR until every worker for that day has finished.
-- Store aggregated outcomes (attempts per part, correct on first attempt) and codeburn cost under `results/`. Never commit raw transcripts, they contain puzzle input.
-- One-shot means correct on attempt 1.
-- Launch workers as described in [docs/benchmark-worker.md](docs/benchmark-worker.md), and run `scripts/audit_run.py` on each transcript. A run with violations is invalid.
+The hub follows [hub/README.md](hub/README.md).
