@@ -39,3 +39,13 @@ day,harness,model,effort,part,attempt,outcome,seconds
 4,CC,Opus_5_5,low,2,1,correct,21.5
 4,CC,Opus_5_5,xhigh,1,1,correct,26.9
 4,CC,Opus_5_5,xhigh,2,1,correct,37.2
+5,CC,Haiku_5_5,low,1,1,correct,17.2
+5,CC,Haiku_5_5,low,2,1,correct,8.0
+5,CC,Haiku_5_5,high,1,1,correct,34.9
+5,CC,Haiku_5_5,high,2,1,correct,18.0
+5,CC,Sonnet_5_5,high,1,1,correct,14.3
+5,CC,Sonnet_5_5,high,2,1,correct,7.4
+5,CC,Opus_5_5,low,1,1,correct,12.8
+5,CC,Opus_5_5,low,2,1,correct,9.1
+5,CC,Opus_5_5,xhigh,1,1,correct,31.0
+5,CC,Opus_5_5,xhigh,2,1,correct,18.3
