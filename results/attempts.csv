@@ -123,3 +123,5 @@ day,harness,model,effort,part,attempt,outcome,seconds
 7,GHCP,MAI_Code_2_Flash,high,2,1,correct,144.2
 8,GHCP,MAI_Code_2_Flash,low,1,1,correct,19.4
 8,GHCP,MAI_Code_2_Flash,low,2,1,correct,112.4
+8,GHCP,MAI_Code_2_Flash,high,1,1,correct,33.6
+8,GHCP,MAI_Code_2_Flash,high,2,1,correct,67.0
