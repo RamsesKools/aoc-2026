@@ -103,6 +103,7 @@ Local Qwen models run through Ollama (`qwen*` model names, effort `-`), hosted o
 - `hub/copilot-settings.json` is the source of `~/.copilot-bench/settings.json`: copy it there once. It holds the sandbox policy, with the same intent as `worker-settings.json`.
 - `COPILOT_HOME=~/.copilot-bench` keeps your skills, hooks, instructions, memory and logins out of the runs.
 - Tools are limited to `bash`, `read_bash`, `stop_bash`, `list_bash`, `view`, `create`, `edit`, `grep` and `glob`, the Copilot equivalent of the Claude tool list.
-- The sandbox is default-deny for reads outside the workspace, has no network, and only allows what git, `uv` and the no-AI-attribution commit hook need.
+- The sandbox is default-deny for reads outside the workspace, has no network and gives no access to the shared `.git`, so workers have no git (other agents' solutions are reachable through history, e.g. `git diff HEAD~60`). The hub commits for them: `git -C <worktree> add days/dayNN/solution-<run>/` then `git -C <worktree> commit -m "Day N solution"`.
+- Add "Don't use git, the hub commits for you" to the starter prompt.
 - Hosted models need a one-time `COPILOT_HOME=~/.copilot-bench copilot login`. Local models run offline and need no login.
 - Transcripts are `~/.copilot-bench/session-state/<id>/events.jsonl`, with token counts in the `session.shutdown` event. Hosted cost is in AI credits, local runs cost 0.

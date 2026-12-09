@@ -19,20 +19,12 @@
     "userPolicy": {
       "filesystem": {
         "readwritePaths": [
-          "$HOME/.cache/uv",
-          "/Users/ramses.kools/private_workspace/aoc-2026/.git"
+          "$HOME/.cache/uv"
         ],
         "readonlyPaths": [
-          "$HOME/.gitconfig",
-          "$HOME/.gitconfig-private",
-          "$HOME/.config/git",
-          "$HOME/.gitignore_global",
           "$HOME/.pyenv",
           "$HOME/.local/share/uv/python",
-          "$HOME/.config/ca-bundle",
-          "$HOME/.local/share/uv/tools/no-ai-attribution",
-          "$HOME/.local/bin/no-ai-attribution",
-          "/Users/ramses.kools/private_workspace/no-ai-attribution/src"
+          "$HOME/.config/ca-bundle"
         ],
         "deniedPaths": [
           "/Users/ramses.kools/private_workspace/aoc-2026/hub",
@@ -48,7 +40,8 @@
           "/Users/ramses.kools/.copilot-bench/session-store.db",
           "/Users/ramses.kools/.copilot-bench/logs",
           "/Users/ramses.kools/.agents",
-          "/Users/ramses.kools/.dotfiles"
+          "/Users/ramses.kools/.dotfiles",
+          "/Users/ramses.kools/private_workspace/aoc-2026/.git"
         ]
       },
       "network": {

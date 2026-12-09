@@ -62,6 +62,7 @@ These override everything above.
 5. `part2.md` appears in your workspace only once Part One is correct. If Part One failed, Part Two counts as failed without attempts.
 6. After both parts are solved or failed, commit only your own solution folder on your branch and tell whoever started your session that you are done. The hub pushes and opens the PR.
    Commit with two separate commands, `git add <your folder>` then `git commit -m "<short message>"`: no `&&` chains, no `git log` or `git show` (blocked), no AI attribution lines (a hook rejects them).
+   If your starter prompt says the hub commits for you, don't use git at all: just tell whoever started your session that you are done.
 
 ### Hub rules
 
