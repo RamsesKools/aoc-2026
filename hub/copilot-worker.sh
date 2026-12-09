@@ -3,7 +3,7 @@
 set -eu
 MODEL=$1; EFFORT=$2; PROMPT=$3
 export COPILOT_HOME=$HOME/.copilot-bench
-ARGS=(--model "$MODEL" --no-auto-update
+ARGS=(--model "$MODEL" --no-auto-update --disable-builtin-mcps
   --available-tools bash read_bash stop_bash list_bash view create edit grep glob
   --allow-tool='shell' --allow-tool='write')
 for c in "git branch" "git worktree" "git fetch" "git ls-remote" "git remote" "git for-each-ref" "git show-ref" \
