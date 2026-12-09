@@ -46,7 +46,9 @@
           "/Users/ramses.kools/.copilot",
           "/Users/ramses.kools/.copilot-bench/session-state",
           "/Users/ramses.kools/.copilot-bench/session-store.db",
-          "/Users/ramses.kools/.copilot-bench/logs"
+          "/Users/ramses.kools/.copilot-bench/logs",
+          "/Users/ramses.kools/.agents",
+          "/Users/ramses.kools/.dotfiles"
         ]
       },
       "network": {
