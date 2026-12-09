@@ -88,6 +88,6 @@ Report to <the hub via the orca ask channel | me in this chat> when you are read
 3. `uv run python -m hub.timing TRANSCRIPT LABEL...` for time per attempt.
    Label every prompt you sent to the worker in order, `p<part>a<attempt>` for a part attempt (starter prompt `p1a1`, unlock after a correct Part One `p2a1`, wrong-answer feedback starts the next attempt) and `commit` for anything else.
    Add one `results/attempts.csv` row per `p<part>a<attempt>` with the outcome (correct or wrong).
-4. Record attempts per part, validity and cost in `results/runs.csv` (cost is codeburn's API-equivalent estimate in EUR, the workers run on a subscription).
+4. Record the run in `results/runs.csv`, see [results/README.md](../results/README.md) for the columns and how they are derived (cost is codeburn's API-equivalent estimate in EUR, the workers run on a subscription).
 5. Push each worker's branch and open its PR to `main`. The PR body lists the answers submitted per part (attempts and outcome), without puzzle input.
 6. Merge the PRs once every worker for the day is done.
