@@ -56,8 +56,8 @@ These override everything above.
    Run it with `uv run python days/dayNN/<folder>/solution.py`, the folder name is not importable.
 2. Use the examples in `puzzle.md` as tests, and keep working until you are certain the answer is correct.
 3. Tell whoever started your session (the hub, or me in the chat) that you are ready to submit, with the answer. You can't submit yourself.
-4. A submission is an attempt. If it was wrong, keep working and report again. Only the hub or I end a run as failed.
-5. Repeat for Part Two once it is added to `puzzle.md`.
+4. A submission is an attempt. If it was wrong, keep working and report again. After 3 wrong attempts on a part, the hub or I end that part as failed.
+5. Part Two is added to `puzzle.md` only once Part One is correct. If Part One failed, Part Two counts as failed without attempts.
 6. After both parts are solved or failed, commit, push your branch and open a PR to `main`. The PR body lists the answers submitted per part (attempts and outcome), without puzzle input. Don't merge.
 
 ### Hub rules
@@ -68,3 +68,4 @@ These override everything above.
 - Don't merge any PR until every worker for that day has finished.
 - Store aggregated outcomes (attempts per part, correct on first attempt) and codeburn cost under `results/`. Never commit raw transcripts, they contain puzzle input.
 - One-shot means correct on attempt 1.
+- Launch workers as described in [docs/benchmark-worker.md](docs/benchmark-worker.md), and run `scripts/audit_run.py` on each transcript. A run with violations is invalid.
