@@ -35,23 +35,6 @@ claude --model sonnet --effort high \
 The same six built-in tools for every run drops web tools, subagents, skills and MCP servers, so all models see the same environment.
 User hooks stay on so Orca can track the worker.
 
-## Copilot CLI
-
-Untested: it needs a clean config so personal skills and MCP servers are not loaded.
-Use a dedicated `COPILOT_HOME` (run `copilot login` once in it) and verify with `copilot skill list` and `copilot mcp list` before the first run.
-
-```sh
-COPILOT_HOME=~/.copilot-bench copilot --model <model> --disable-builtin-mcps \
-  --deny-tool='shell(curl)' --deny-tool='shell(wget)' \
-  --deny-tool='shell(git branch)' --deny-tool='shell(git worktree)' --deny-tool='shell(git fetch)' \
-  --deny-tool='shell(git ls-remote)' --deny-tool='shell(git remote)' --deny-tool='shell(git checkout)' --deny-tool='shell(git switch)' \
-  --deny-tool='shell(git show)' --deny-tool='shell(git cat-file)' --deny-tool='shell(git ls-tree)' --deny-tool='shell(git restore)' --deny-tool='shell(git sparse-checkout)' \
-  --deny-tool='shell(gh api)' --deny-tool='shell(gh pr list)' --deny-tool='shell(gh pr view)' --deny-tool='shell(gh search)' \
-  --deny-url='*' -i "<starter prompt>"
-```
-
-Copilot transcripts are not covered by `hub/audit_run.py` yet.
-
 ## Starter prompt
 
 Use the same text for every worker, filling in the day.
