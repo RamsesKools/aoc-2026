@@ -33,7 +33,16 @@ CLAUDE_CONFIG_DIR=~/.claude-bench CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude --mod
 ```
 
 `~/.claude-bench` is a clean config dir with no global `CLAUDE.md`, skills, plugins, hooks or memory.
-Set it up once: `CLAUDE_CONFIG_DIR=~/.claude-bench claude auth login`, then put `{"autoMemoryEnabled": false}` in `~/.claude-bench/settings.json`.
+Set it up once: `CLAUDE_CONFIG_DIR=~/.claude-bench claude auth login`, then write `~/.claude-bench/settings.json`:
+
+```json
+{
+  "autoMemoryEnabled": false,
+  "claudeMdExcludes": ["/Users/<you>/.claude/CLAUDE.md"]
+}
+```
+
+Claude Code loads `~/.claude/CLAUDE.md` even with `CLAUDE_CONFIG_DIR` set, so the exclude is required.
 Auto-memory is off twice (env var and setting), so workers neither load nor write memories.
 Workers then write transcripts to `~/.claude-bench/projects/`, so audit and codeburn must read from there (`CLAUDE_CONFIG_DIR=~/.claude-bench codeburn ...`).
 Orca's status hooks live in `~/.claude/settings.json`, so Orca may not track these workers until the hooks are copied into the clean dir.
