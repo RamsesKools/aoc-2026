@@ -90,4 +90,6 @@ Report to <the hub via the orca ask channel | me in this chat> when you are read
    Add one `results/attempts.csv` row per `p<part>a<attempt>` with the outcome (correct or wrong).
 4. Record the run in `results/runs.csv`, see [results/README.md](../results/README.md) for the columns and how they are derived (cost is codeburn's API-equivalent estimate in EUR, the workers run on a subscription).
 5. Push each worker's branch and open its PR to `main`. The PR body lists the answers submitted per part (attempts and outcome), without puzzle input.
-6. Merge the PRs once every worker for the day is done.
+6. Merge the PRs once every worker for the day is done, then remove the workspaces and the local and remote branches.
+   Auto mode blocks `gh pr merge` for the hub unless `.claude/settings.local.json` (gitignored, hub workspace only) allows `Bash(gh pr merge:*)`.
+   Workers never get it: they don't see that file, use `~/.claude-bench`, and `worker-settings.json` denies `gh` and `git push`.
