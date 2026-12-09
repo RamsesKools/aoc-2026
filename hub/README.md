@@ -19,19 +19,32 @@ The hub removes `hub/` and `results/` from every worker workspace, see below.
 
 1. Commit `days/dayNN/puzzle.md` to `main`.
 2. Create the workspace and branch from `main` (see `orca-cli`).
-3. `uv run python -m hub.launch_worker <worktree> <day> <model> <effort> "<starter prompt>"`
+3. In the worker workspace, hide hub material and copy the input (HUB is the hub checkout path):
 
-The launcher does the rest:
+```sh
+git sparse-checkout set --no-cone '/*' '!/hub/' '!/results/' '!/days/*/solution-*/'
+mkdir -p inputs/dayNN && cp $HUB/inputs/dayNN/puzzle_input.txt inputs/dayNN/
+```
 
-- Copies the input into the worker's `inputs/dayNN/`.
-- Hides `hub/`, `results/` and other runs' solutions on disk with sparse-checkout (commits are unchanged, so the PR diff stays clean).
-- Uses the clean config dir `~/.claude-bench` with `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`.
-- Allows only `Bash,Read,Edit,Write,Glob,Grep`, and turns off skills and MCP servers.
-- Turns on the OS sandbox: no read access to the hub's `hub/`, `answers/`, `results/`, `inputs/`, `days/`, `scripts/`, `~/.claude` and `~/.claude-bench/projects`, and network only to `github.com` and `api.github.com`.
-- Adds permission denies for the same paths, git ref and history commands (including `git -C`), `gh` other than `pr create`, `curl`, `wget` and `orca search`.
-- Starts in `acceptEdits` mode. Do not use `--dangerously-skip-permissions`, it auto-approves new network domains.
+4. Start the agent from the worker workspace, also possible from Orca's agent launcher with the same flags:
 
-Extra arguments after the prompt go to `claude` (for example `-p` for a non-interactive run).
+```sh
+CLAUDE_CONFIG_DIR=~/.claude-bench CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude --model <model> --effort <effort> \
+  --permission-mode acceptEdits --tools "Bash,Read,Edit,Write,Glob,Grep" \
+  --disable-slash-commands --strict-mcp-config --settings $HUB/hub/worker-settings.json "<starter prompt>"
+```
+
+Add `-p` before the prompt for a non-interactive run.
+Never use `--dangerously-skip-permissions`, it auto-approves new network domains.
+
+`hub/worker-settings.json` holds the absolute paths of this machine and enforces:
+
+- OS sandbox with no read access to the hub's `hub/`, `answers/`, `results/`, `inputs/`, `days/`, `scripts/`, `~/.claude` and `~/.claude-bench/projects`.
+- Network only to `github.com` and `api.github.com`.
+- Permission denies for the same paths, git ref and history commands (including `git -C`), `gh` other than `pr create`, `curl`, `wget` and `orca search`.
+- Auto-memory off and the global `CLAUDE.md` excluded.
+
+If the hub moves, update the paths in that file.
 
 ## One-time config dir setup
 

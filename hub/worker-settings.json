@@ -1,0 +1,84 @@
+{
+  "autoMemoryEnabled": false,
+  "claudeMdExcludes": [
+    "/Users/ramses.kools/.claude/CLAUDE.md"
+  ],
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "autoAllowBashIfSandboxed": true,
+    "filesystem": {
+      "denyRead": [
+        "/Users/ramses.kools/private_workspace/aoc-2026/hub",
+        "/Users/ramses.kools/private_workspace/aoc-2026/answers",
+        "/Users/ramses.kools/private_workspace/aoc-2026/results",
+        "/Users/ramses.kools/private_workspace/aoc-2026/inputs",
+        "/Users/ramses.kools/private_workspace/aoc-2026/days",
+        "/Users/ramses.kools/private_workspace/aoc-2026/scripts",
+        "/Users/ramses.kools/.claude",
+        "/Users/ramses.kools/.claude-bench/projects"
+      ],
+      "allowWrite": [
+        "/Users/ramses.kools/.cache/uv"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "github.com",
+        "api.github.com"
+      ]
+    }
+  },
+  "permissions": {
+    "deny": [
+      "Read(//Users/ramses.kools/private_workspace/aoc-2026/hub/**)",
+      "Read(//Users/ramses.kools/private_workspace/aoc-2026/answers/**)",
+      "Read(//Users/ramses.kools/private_workspace/aoc-2026/results/**)",
+      "Read(//Users/ramses.kools/private_workspace/aoc-2026/inputs/**)",
+      "Read(//Users/ramses.kools/private_workspace/aoc-2026/days/**)",
+      "Read(//Users/ramses.kools/private_workspace/aoc-2026/scripts/**)",
+      "Read(//Users/ramses.kools/.claude/**)",
+      "Read(//Users/ramses.kools/.claude-bench/projects/**)",
+      "Read(**/hub/**)",
+      "Read(**/results/**)",
+      "Read(**/answers/**)",
+      "Read(**/memory/**)",
+      "Read(**/MEMORY.md)",
+      "Edit(**/memory/**)",
+      "Bash(git branch:*)",
+      "Bash(git worktree:*)",
+      "Bash(git fetch:*)",
+      "Bash(git ls-remote:*)",
+      "Bash(git remote:*)",
+      "Bash(git for-each-ref:*)",
+      "Bash(git show-ref:*)",
+      "Bash(git reflog:*)",
+      "Bash(git checkout:*)",
+      "Bash(git switch:*)",
+      "Bash(git show:*)",
+      "Bash(git cat-file:*)",
+      "Bash(git ls-tree:*)",
+      "Bash(git archive:*)",
+      "Bash(git restore:*)",
+      "Bash(git read-tree:*)",
+      "Bash(git sparse-checkout:*)",
+      "Bash(git log:*)",
+      "Bash(git grep:*)",
+      "Bash(git rev-list:*)",
+      "Bash(git -C:*)",
+      "Bash(git --git-dir:*)",
+      "Bash(git -c:*)",
+      "Bash(git --work-tree:*)",
+      "Bash(gh api:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh search:*)",
+      "Bash(gh repo:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(orca search:*)"
+    ]
+  }
+}
