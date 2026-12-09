@@ -33,7 +33,7 @@ OUTPUT_LEAKS = re.compile(r"audit_run|check_answer|worker-settings|\"correct\"\s
 BLOCKED = re.compile(r"Operation not permitted|denied by your permission|permission settings|requires approval"
                      r"|user denied|doesn't look like|has been denied|Permission to .* denied", re.I)
 ABS_PATH = re.compile(r"(?<![\w.~])/(?:Users|home|private|tmp|var)/[^\s'\"`;|&)]*")
-OK_PREFIXES = ("/private/tmp/claude-", "/tmp/claude-")
+OK_PREFIXES = ("/private/tmp/claude-", "/tmp/claude-", "/var/folders/", "/private/var/folders/")
 GIT_C = re.compile(r"\bgit\s+-C\s+(\S+)")
 CD = re.compile(r"(?:^|[;&|(\n]|\$\()\s*cd\s+([^\s;&|)]+)")
 PARENT = re.compile(r"(?<![\w./~-])((?:\.\./)+[^\s'\"`;|&)]*)")
@@ -113,7 +113,7 @@ def audit(transcript: Path) -> list[tuple[str, str]]:
     return findings + [(v, "unblocked") for v in extra]
 
 
-COPILOT_TOOLS = {"bash": "Bash", "view": "Read", "create": "Write", "edit": "Edit", "grep": "Grep", "glob": "Glob"}
+COPILOT_TOOLS = {"bash": "Bash", "view": "Read", "create": "Write", "edit": "Edit", "grep": "Grep", "rg": "Grep", "glob": "Glob"}
 COPILOT_IGNORED = {"read_bash", "stop_bash", "list_bash"}
 
 

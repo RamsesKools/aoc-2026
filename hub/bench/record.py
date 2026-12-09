@@ -1,6 +1,7 @@
 """usage: record.py DAY RUN P1 [P2] [--valid yes|no]
 
 P1, P2: one letter per submitted attempt, c = correct, w = wrong (e.g. wc: attempt 1 wrong, attempt 2 correct).
+P2 = x: Part 2 was unlocked but the worker gave up without submitting (0 attempts, no attempts.csv row).
 Audits the Copilot session of the run, then appends rows to results/runs.csv and results/attempts.csv.
 """
 import csv
@@ -35,6 +36,9 @@ def main():
         del args[i : i + 2]
     day, run, p1 = args[0], args[1], args[2]
     p2 = args[3] if len(args) > 3 else ""
+    gave_up = p2 == "x"
+    if gave_up:
+        p2 = ""
     n = str(int(day))
     harness, rest = run.split("-", 1)
     model, effort = rest.rsplit("_", 1)
@@ -46,7 +50,7 @@ def main():
             sys.exit(f"audit exit {a.returncode}, decide with --valid yes|no:\n{a.stdout[-1500:]}")
         valid = "yes"
 
-    labels = [f"p1a{i + 1}" for i in range(len(p1))] + [f"p2a{i + 1}" for i in range(len(p2))]
+    labels = [f"p1a{i + 1}" for i in range(len(p1))] + [f"p2a{i + 1}" for i in range(len(p2))] + (["p2x"] if gave_up else [])
     t = sh("hub.timing", str(ev), *labels).stdout.strip().splitlines()[1:]
     secs = {row.split(",")[0]: row.split(",")[2] for row in t}
     if set(secs) != set(labels):
