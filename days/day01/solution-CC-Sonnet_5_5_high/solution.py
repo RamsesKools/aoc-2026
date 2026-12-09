@@ -1,4 +1,4 @@
-"""Day 1: Dusty Shed, see puzzle.md."""
+"""Day 1: Dusty Shed, see part1.md and part2.md."""
 
 from collections import Counter
 from math import prod

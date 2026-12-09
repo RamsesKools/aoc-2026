@@ -6,7 +6,7 @@ The hub removes `hub/` and `results/` from every worker workspace, see below.
 ## Hub rules
 
 - Give every worker the same starter prompt, instructions and effort level, and record harness, model and effort.
-- Start each worker in its own Orca workspace and branch (`dayNN/<harness>-<model>-<effort>`) from `main` with only `puzzle.md` committed.
+- Start each worker in its own Orca workspace and branch (`dayNN/<harness>-<model>-<effort>`) from `main`.
 - Only the hub and the user check answers, never workers. Run `uv run python -m hub.check_answer check DAY PART ANSWER` (exit 0 correct, 1 wrong, 2 unknown).
 - On unknown, ask the user to submit online, then `record` the result so later runs are checked locally.
 - Reply to the worker with correct or wrong plus AoC's hint (e.g. too low), never the correct answer, and count every attempt per part.
@@ -17,13 +17,13 @@ The hub removes `hub/` and `results/` from every worker workspace, see below.
 
 ## Launch a worker
 
-1. Commit `days/dayNN/puzzle.md` to `main`.
+1. Commit `days/dayNN/part1.md` to `main` (and `part2.md` once you have it).
 2. Create the workspace and branch from `main` (see `orca-cli`).
 3. In the worker workspace, hide hub material and copy the input (HUB is the hub checkout path).
    The last sparse pattern re-includes the worker's own solution folder, without it the worker can't `git add` its code:
 
 ```sh
-git sparse-checkout set --no-cone '/*' '!/hub/' '!/results/' '!/days/*/solution-*/' '/days/dayNN/solution-<harness>-<model>-<effort>/'
+git sparse-checkout set --no-cone '/*' '!/hub/' '!/results/' '!/days/*/solution-*/' '!/days/*/part2.md' '/days/dayNN/solution-<harness>-<model>-<effort>/'
 mkdir -p inputs/dayNN && cp $HUB/inputs/dayNN/puzzle_input.txt inputs/dayNN/
 ```
 
@@ -46,6 +46,8 @@ Never use `--dangerously-skip-permissions`, it auto-approves new network domains
 - Auto-memory off and the global `CLAUDE.md` excluded.
 
 If the hub moves, update the paths in that file.
+
+5. Once Part One is correct, unlock Part Two: `cp $HUB/days/dayNN/part2.md days/dayNN/part2.md` in the worker workspace, and tell the worker.
 
 ## One-time config dir setup
 
