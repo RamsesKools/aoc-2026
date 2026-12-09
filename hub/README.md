@@ -26,14 +26,19 @@ The hub removes `hub/` and `results/` from every worker workspace, see below.
 ## Claude Code
 
 ```sh
-claude --model sonnet --effort high \
+CLAUDE_CONFIG_DIR=~/.claude-bench CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude --model sonnet --effort high \
   --tools "Bash,Read,Edit,Write,Glob,Grep" --disable-slash-commands --strict-mcp-config \
-  --disallowedTools "Read(**/hub/**) Read(**/results/**) Read(**/answers/**) Bash(curl:*) Bash(wget:*) Bash(git branch:*) Bash(git worktree:*) Bash(git fetch:*) Bash(git ls-remote:*) Bash(git remote:*) Bash(git for-each-ref:*) Bash(git show-ref:*) Bash(git reflog:*) Bash(git checkout:*) Bash(git switch:*) Bash(git show:*) Bash(git cat-file:*) Bash(git ls-tree:*) Bash(git archive:*) Bash(git restore:*) Bash(git read-tree:*) Bash(git sparse-checkout:*) Bash(gh api:*) Bash(gh pr list:*) Bash(gh pr view:*) Bash(gh pr diff:*) Bash(gh search:*) Bash(gh repo:*) Bash(orca search:*)" \
+  --disallowedTools "Read(**/hub/**) Read(**/results/**) Read(**/answers/**) Read(**/memory/**) Read(**/MEMORY.md) Write(**/memory/**) Edit(**/memory/**) Bash(curl:*) Bash(wget:*) Bash(git branch:*) Bash(git worktree:*) Bash(git fetch:*) Bash(git ls-remote:*) Bash(git remote:*) Bash(git for-each-ref:*) Bash(git show-ref:*) Bash(git reflog:*) Bash(git checkout:*) Bash(git switch:*) Bash(git show:*) Bash(git cat-file:*) Bash(git ls-tree:*) Bash(git archive:*) Bash(git restore:*) Bash(git read-tree:*) Bash(git sparse-checkout:*) Bash(gh api:*) Bash(gh pr list:*) Bash(gh pr view:*) Bash(gh pr diff:*) Bash(gh search:*) Bash(gh repo:*) Bash(orca search:*)" \
   "<starter prompt>"
 ```
 
+`~/.claude-bench` is a clean config dir with no global `CLAUDE.md`, skills, plugins, hooks or memory.
+Set it up once: `CLAUDE_CONFIG_DIR=~/.claude-bench claude auth login`, then put `{"autoMemoryEnabled": false}` in `~/.claude-bench/settings.json`.
+Auto-memory is off twice (env var and setting), so workers neither load nor write memories.
+Workers then write transcripts to `~/.claude-bench/projects/`, so audit and codeburn must read from there (`CLAUDE_CONFIG_DIR=~/.claude-bench codeburn ...`).
+Orca's status hooks live in `~/.claude/settings.json`, so Orca may not track these workers until the hooks are copied into the clean dir.
+
 The same six built-in tools for every run drops web tools, subagents, skills and MCP servers, so all models see the same environment.
-User hooks stay on so Orca can track the worker.
 
 ## Starter prompt
 

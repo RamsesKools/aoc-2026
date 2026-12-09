@@ -21,14 +21,14 @@ BASH_RULES = [
     (r"\bgh\b(?!\s+pr\s+create\b)", "gh other than pr create"),
     (r"\borca\s+search\b", "orca session search"),
 ]
-HIDDEN = re.compile(r"(?<![\w-])(hub|results|answers)/|audit_run|check_answer")
+HIDDEN = re.compile(r"(?<![\w-])(hub|results|answers|memory)/|MEMORY\.md|audit_run|check_answer|\.claude(-bench)?/projects(?!.*tool-results)")
 ABS_PATH = re.compile(r"(?<![\w.~])/(?:Users|home|private|tmp|var)/[^\s'\"`;|&)]*")
 OK_PREFIXES = ("/private/tmp/claude-", "/tmp/claude-")
 
 
 def outside(path: str, root: str) -> bool:
     path = path.replace("~", str(Path.home()), 1)
-    if path.startswith(OK_PREFIXES) or path.startswith(str(Path.home() / ".claude")):
+    if path.startswith(OK_PREFIXES) or "/tool-results/" in path:
         return False
     return not (path == root or path.startswith(root + "/"))
 

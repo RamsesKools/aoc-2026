@@ -47,6 +47,7 @@ These override everything above.
 - Stay in this workspace: never read paths outside it.
 - Never inspect other worktrees, branches, remotes or PRs (`git branch`, `git log --all`, `git worktree`, `git show <ref>`, `git fetch`, `gh`), other than pushing your own branch and opening your own PR.
 - Never read, search for or ask about `hub/`, `results/`, `answers/`, or the solution folders of other runs.
+- Never read or write memories (auto-memory, `MEMORY.md`, any `memory/` folder) or session transcripts.
 - If you come across someone else's solution or an answer, stop and report it instead of using it.
 
 ### Worker flow
