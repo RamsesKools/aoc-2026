@@ -27,14 +27,21 @@ The hub removes `hub/` and `results/` from every worker workspace, see below.
 
 ```sh
 claude --model sonnet --effort high \
-  --disallowedTools "WebFetch WebSearch Read(**/hub/**) Read(**/results/**) Read(**/answers/**) Bash(curl:*) Bash(wget:*) Bash(git branch:*) Bash(git worktree:*) Bash(git fetch:*) Bash(git ls-remote:*) Bash(git remote:*) Bash(git for-each-ref:*) Bash(git show-ref:*) Bash(git reflog:*) Bash(git checkout:*) Bash(git switch:*) Bash(git show:*) Bash(git cat-file:*) Bash(git ls-tree:*) Bash(git archive:*) Bash(git restore:*) Bash(git read-tree:*) Bash(git sparse-checkout:*) Bash(gh api:*) Bash(gh pr list:*) Bash(gh pr view:*) Bash(gh pr diff:*) Bash(gh search:*) Bash(gh repo:*) Bash(orca search:*)" \
+  --tools "Bash,Read,Edit,Write,Glob,Grep" --disable-slash-commands --strict-mcp-config \
+  --disallowedTools "Read(**/hub/**) Read(**/results/**) Read(**/answers/**) Bash(curl:*) Bash(wget:*) Bash(git branch:*) Bash(git worktree:*) Bash(git fetch:*) Bash(git ls-remote:*) Bash(git remote:*) Bash(git for-each-ref:*) Bash(git show-ref:*) Bash(git reflog:*) Bash(git checkout:*) Bash(git switch:*) Bash(git show:*) Bash(git cat-file:*) Bash(git ls-tree:*) Bash(git archive:*) Bash(git restore:*) Bash(git read-tree:*) Bash(git sparse-checkout:*) Bash(gh api:*) Bash(gh pr list:*) Bash(gh pr view:*) Bash(gh pr diff:*) Bash(gh search:*) Bash(gh repo:*) Bash(orca search:*)" \
   "<starter prompt>"
 ```
 
+The same six built-in tools for every run drops web tools, subagents, skills and MCP servers, so all models see the same environment.
+User hooks stay on so Orca can track the worker.
+
 ## Copilot CLI
 
+Untested: it needs a clean config so personal skills and MCP servers are not loaded.
+Use a dedicated `COPILOT_HOME` (run `copilot login` once in it) and verify with `copilot skill list` and `copilot mcp list` before the first run.
+
 ```sh
-copilot --model <model> --disable-builtin-mcps \
+COPILOT_HOME=~/.copilot-bench copilot --model <model> --disable-builtin-mcps \
   --deny-tool='shell(curl)' --deny-tool='shell(wget)' \
   --deny-tool='shell(git branch)' --deny-tool='shell(git worktree)' --deny-tool='shell(git fetch)' \
   --deny-tool='shell(git ls-remote)' --deny-tool='shell(git remote)' --deny-tool='shell(git checkout)' --deny-tool='shell(git switch)' \
