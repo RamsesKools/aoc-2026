@@ -1,0 +1,72 @@
+"""usage: record.py DAY RUN P1 [P2] [--valid yes|no]
+
+P1, P2: one letter per submitted attempt, c = correct, w = wrong (e.g. wc: attempt 1 wrong, attempt 2 correct).
+Audits the Copilot session of the run, then appends rows to results/runs.csv and results/attempts.csv.
+"""
+import csv
+import glob
+import subprocess
+import sys
+from pathlib import Path
+
+HUB = Path(__file__).resolve().parents[2]
+WS = Path.home() / "orca/workspaces/aoc-2026"
+SESSIONS = Path.home() / ".copilot-bench/session-state"
+
+
+def sh(*cmd):
+    return subprocess.run(["uv", "run", "python", "-m", *cmd], cwd=HUB, capture_output=True, text=True)
+
+
+def session(day, run):
+    cwd = f"cwd: {WS}/day{day}-{run}"
+    hits = [p for p in glob.glob(f"{SESSIONS}/*/workspace.yaml") if cwd in Path(p).read_text().splitlines()]
+    if not hits:
+        sys.exit(f"no session for {run}")
+    return Path(max(hits, key=lambda p: Path(p).stat().st_mtime)).parent / "events.jsonl"
+
+
+def main():
+    args = sys.argv[1:]
+    valid = None
+    if "--valid" in args:
+        i = args.index("--valid")
+        valid = args[i + 1]
+        del args[i : i + 2]
+    day, run, p1 = args[0], args[1], args[2]
+    p2 = args[3] if len(args) > 3 else ""
+    n = str(int(day))
+    harness, rest = run.split("-", 1)
+    model, effort = rest.rsplit("_", 1)
+    ev = session(day, run)
+
+    a = sh("hub.audit_run", str(ev))
+    if valid is None:
+        if a.returncode != 0:
+            sys.exit(f"audit exit {a.returncode}, decide with --valid yes|no:\n{a.stdout[-1500:]}")
+        valid = "yes"
+
+    labels = [f"p1a{i + 1}" for i in range(len(p1))] + [f"p2a{i + 1}" for i in range(len(p2))]
+    t = sh("hub.timing", str(ev), *labels).stdout.strip().splitlines()[1:]
+    secs = {row.split(",")[0]: row.split(",")[2] for row in t}
+    if set(secs) != set(labels):
+        sys.exit(f"timing labels do not match the transcript: {secs}")
+    c = list(csv.reader(sh("hub.copilot_cost", str(ev)).stdout.strip().splitlines()))[1]
+    _, _, calls, inp, out, reas, cw, cr, cost = c
+
+    def ok(s):
+        return "yes" if s.endswith("c") else "no"
+
+    with open(HUB / "results/runs.csv", "a", newline="") as f:
+        csv.writer(f, lineterminator="\n").writerow(
+            [n, harness, model, effort, len(p1), ok(p1), len(p2), ok(p2) if p2 else "no", valid, calls, inp, out, reas, cw, cr, "", cost]
+        )
+    with open(HUB / "results/attempts.csv", "a", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        for part, s in (("1", p1), ("2", p2)):
+            for i, ch in enumerate(s):
+                w.writerow([n, harness, model, effort, part, i + 1, "correct" if ch == "c" else "wrong", secs[f"p{part}a{i + 1}"]])
+    print(f"{run}: valid={valid} calls={calls} cost={cost} secs={secs}")
+
+
+main()

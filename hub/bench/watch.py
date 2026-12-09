@@ -1,15 +1,17 @@
-"""usage: watch.py DAYNUM [RUN...]   prints "idle RUN" when a worker screen stops changing (about 20s), re-arms on change"""
+"""usage: watch.py DAYNUM|all [RUN...]   prints "idle RUN" when a worker screen stops changing (about 20s), re-arms on change"""
 import json, subprocess, sys, time
 from pathlib import Path
 
 NOISE = ("subscri", "event listen", "misses changes")
-state = Path(__file__).resolve().parents[1] / ".state" / f"handles{sys.argv[1]}.txt"
+sys.path.insert(0, str(Path(__file__).parent))
+from active import active
 only = set(sys.argv[2:])
-pairs = [l.split() for l in state.read_text().splitlines() if l.strip()]
-pairs = [p for p in pairs if not only or p[0] in only]
 last, still, idle = {}, {}, set()
 while True:
-    for run, handle in pairs:
+    for day, run, handle in active(sys.argv[1]):
+        if only and run not in only:
+            continue
+        run = f"day{day} {run}"
         out = subprocess.run(["orca", "terminal", "read", "--terminal", handle, "--screen", "--json"], capture_output=True, text=True).stdout
         out = "\n".join(l for l in out.splitlines() if not any(k in l for k in NOISE))
         try:
