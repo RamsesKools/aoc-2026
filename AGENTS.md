@@ -25,7 +25,7 @@ This is hub work, workers get `puzzle.md` ready-made.
 
 ## Git
 
-- The hub commits `puzzle.md` and results straight to `main`, and pushes only when I ask.
+- The hub commits `puzzle.md` and results straight to `main`, and pushes `main` only when I ask (worker branches are pushed as part of the benchmark flow).
 - Every worker has its own Orca workspace and branch, see [Benchmark](#benchmark).
 
 ## Benchmark
