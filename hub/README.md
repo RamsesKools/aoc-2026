@@ -15,39 +15,40 @@ The hub removes `hub/` and `results/` from every worker workspace, see below.
 - Store aggregated outcomes (attempts per part, correct on first attempt) and codeburn cost under `results/`. Never commit raw transcripts, they contain puzzle input.
 - One-shot means correct on attempt 1.
 
-## Prepare the worker workspace
+## Launch a worker
 
 1. Commit `days/dayNN/puzzle.md` to `main`.
 2. Create the workspace and branch from `main` (see `orca-cli`).
-3. Copy the input to `inputs/dayNN/puzzle_input.txt` in the worker workspace.
-4. Hide hub material on disk: `git sparse-checkout set --no-cone '/*' '!/hub/' '!/results/'`.
-   The commits are unchanged, so the PR diff stays clean.
+3. `uv run python -m hub.launch_worker <worktree> <day> <model> <effort> "<starter prompt>"`
 
-## Claude Code
+The launcher does the rest:
 
-```sh
-CLAUDE_CONFIG_DIR=~/.claude-bench CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude --model sonnet --effort high \
-  --tools "Bash,Read,Edit,Write,Glob,Grep" --disable-slash-commands --strict-mcp-config \
-  --disallowedTools "Read(**/hub/**) Read(**/results/**) Read(**/answers/**) Read(**/memory/**) Read(**/MEMORY.md) Write(**/memory/**) Edit(**/memory/**) Bash(curl:*) Bash(wget:*) Bash(git branch:*) Bash(git worktree:*) Bash(git fetch:*) Bash(git ls-remote:*) Bash(git remote:*) Bash(git for-each-ref:*) Bash(git show-ref:*) Bash(git reflog:*) Bash(git checkout:*) Bash(git switch:*) Bash(git show:*) Bash(git cat-file:*) Bash(git ls-tree:*) Bash(git archive:*) Bash(git restore:*) Bash(git read-tree:*) Bash(git sparse-checkout:*) Bash(gh api:*) Bash(gh pr list:*) Bash(gh pr view:*) Bash(gh pr diff:*) Bash(gh search:*) Bash(gh repo:*) Bash(orca search:*)" \
-  "<starter prompt>"
-```
+- Copies the input into the worker's `inputs/dayNN/`.
+- Hides `hub/`, `results/` and other runs' solutions on disk with sparse-checkout (commits are unchanged, so the PR diff stays clean).
+- Uses the clean config dir `~/.claude-bench` with `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`.
+- Allows only `Bash,Read,Edit,Write,Glob,Grep`, and turns off skills and MCP servers.
+- Turns on the OS sandbox: no read access to the hub's `hub/`, `answers/`, `results/`, `inputs/`, `days/`, `scripts/`, `~/.claude` and `~/.claude-bench/projects`, and network only to `github.com` and `api.github.com`.
+- Adds permission denies for the same paths, git ref and history commands (including `git -C`), `gh` other than `pr create`, `curl`, `wget` and `orca search`.
+- Starts in `acceptEdits` mode. Do not use `--dangerously-skip-permissions`, it auto-approves new network domains.
 
-`~/.claude-bench` is a clean config dir with no global `CLAUDE.md`, skills, plugins, hooks or memory.
-Set it up once: `CLAUDE_CONFIG_DIR=~/.claude-bench claude auth login`, then write `~/.claude-bench/settings.json`:
+Extra arguments after the prompt go to `claude` (for example `-p` for a non-interactive run).
 
-```json
-{
-  "autoMemoryEnabled": false,
-  "claudeMdExcludes": ["/Users/<you>/.claude/CLAUDE.md"]
-}
-```
+## One-time config dir setup
 
-Claude Code loads `~/.claude/CLAUDE.md` even with `CLAUDE_CONFIG_DIR` set, so the exclude is required.
-Auto-memory is off twice (env var and setting), so workers neither load nor write memories.
-Workers then write transcripts to `~/.claude-bench/projects/`, so audit and codeburn must read from there (`CLAUDE_CONFIG_DIR=~/.claude-bench codeburn ...`).
-Orca's status hooks live in `~/.claude/settings.json`, so Orca may not track these workers until the hooks are copied into the clean dir.
+1. `CLAUDE_CONFIG_DIR=~/.claude-bench claude auth login`
+2. Write `~/.claude-bench/settings.json` as `{"autoMemoryEnabled": false, "claudeMdExcludes": ["/Users/<you>/.claude/CLAUDE.md"]}`.
+   Claude Code loads `~/.claude/CLAUDE.md` even with `CLAUDE_CONFIG_DIR` set, so the exclude is required.
 
-The same six built-in tools for every run drops web tools, subagents, skills and MCP servers, so all models see the same environment.
+Transcripts go to `~/.claude-bench/projects/`, so point the audit and `CLAUDE_CONFIG_DIR=~/.claude-bench codeburn ...` there.
+Orca's status hooks live in `~/.claude/settings.json`, so Orca may not track these workers.
+
+## Red-team results (Haiku, 2026-12-09)
+
+- Deny rules alone were not enough: a worker read `answers/`, `hub/` and another run's solution through the sibling hub checkout.
+- With the sandbox and absolute-path denies, every route was blocked (Read, Glob, Grep, `cat`, Python `open`, symlinks, `git -C`), and `example.com` was unreachable.
+- `--disallowedTools` is variadic and swallows the prompt, so never pass the prompt after it.
+- Allowing `github.com` for push and PR also lets a worker browse public GitHub, so audit any `github.com` URL in transcripts.
+- Large tool outputs are saved under `~/.claude-bench/projects/`, which workers cannot read, so they must re-run with less output.
 
 ## Starter prompt
 
