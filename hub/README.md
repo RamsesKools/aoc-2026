@@ -94,3 +94,15 @@ Report to <the hub via the orca ask channel | me in this chat> when you are read
 6. Merge the PRs once every worker for the day is done, then remove the workspaces and the local and remote branches.
    Auto mode blocks pushes, `gh pr create` and `gh pr merge` for the hub unless `.claude/settings.local.json` (gitignored, hub workspace only) allows `Bash(git -c credential.helper= * push:*)`, `Bash(gh pr create:*)` and `Bash(gh pr merge:*)`.
    Workers never get these: they don't see that file, use `~/.claude-bench`, and `worker-settings.json` denies `gh` and `git push`.
+
+## Copilot CLI workers (GHCP)
+
+Same flow as above, but start the agent with `hub/copilot-worker.sh MODEL EFFORT|- "<starter prompt>"` from the worker workspace.
+Local Qwen models run through Ollama (`qwen*` model names, effort `-`), hosted ones through Copilot (`mai-code-2-flash` supports `low` to `max`).
+
+- `hub/copilot-settings.json` is the source of `~/.copilot-bench/settings.json`: copy it there once. It holds the sandbox policy, with the same intent as `worker-settings.json`.
+- `COPILOT_HOME=~/.copilot-bench` keeps your skills, hooks, instructions, memory and logins out of the runs.
+- Tools are limited to `bash`, `read_bash`, `stop_bash`, `list_bash`, `view`, `create`, `edit`, `grep` and `glob`, the Copilot equivalent of the Claude tool list.
+- The sandbox is default-deny for reads outside the workspace, has no network, and only allows what git, `uv` and the no-AI-attribution commit hook need.
+- Hosted models need a one-time `COPILOT_HOME=~/.copilot-bench copilot login`. Local models run offline and need no login.
+- Transcripts are `~/.copilot-bench/session-state/<id>/events.jsonl`, with token counts in the `session.shutdown` event. Hosted cost is in AI credits, local runs cost 0.
