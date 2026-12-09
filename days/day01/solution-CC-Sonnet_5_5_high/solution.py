@@ -4,7 +4,7 @@ from collections import Counter
 from math import prod
 from pathlib import Path
 
-INPUT = Path(__file__).resolve().parents[2] / "inputs" / "day01" / "puzzle_input.txt"
+INPUT = Path(__file__).resolve().parents[3] / "inputs" / "day01" / "puzzle_input.txt"
 
 
 def part_one(ids: list[int]) -> int:

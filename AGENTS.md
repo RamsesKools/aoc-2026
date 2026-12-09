@@ -3,6 +3,8 @@
 Advent of Code 2026 solutions in Python.
 See [README.md](README.md) for the layout and commands.
 
+This repo also benchmarks AI coding agents, see [Benchmark](#benchmark).
+
 ## Starting a puzzle
 
 Before any solution code, add the puzzle explanation as `days/dayNN/puzzle.md`.
@@ -13,6 +15,8 @@ Before any solution code, add the puzzle explanation as `days/dayNN/puzzle.md`.
    Add the source URL and leave out site navigation and login text.
 3. Part Two needs a login, so ask me to paste it and append it under `## Part Two`.
 
+This is hub work, workers get `puzzle.md` ready-made.
+
 ## Puzzle data
 
 - Commit `puzzle.md`, so the code still makes sense if the AoC site is gone.
@@ -21,36 +25,46 @@ Before any solution code, add the puzzle explanation as `days/dayNN/puzzle.md`.
 
 ## Git
 
-This is a solo project, so work straight on `main` without branches or pull requests.
-You can commit to `main` after each milestone without asking.
-Push only when I ask.
-Workers (see below) are the exception and never commit.
+- The hub commits `puzzle.md` and results straight to `main`, and pushes only when I ask.
+- Every worker has its own Orca workspace and branch, see [Benchmark](#benchmark).
 
 ## Benchmark
 
-This repo benchmarks AI coding agents: each model tries to one-shot each puzzle part, and I compare correctness against cost.
+Each agent and model solves every puzzle part, and I compare correctness, attempts and cost.
 Cheating invalidates the run, so play fair.
 
 ### Roles
 
 - Hub: the primary workspace. It prepares `puzzle.md` and the input, starts workers, and collects results. It never solves puzzles itself.
-- Worker: an agent whose starter prompt says it is a benchmark run. One agent, one model, one puzzle part, one fresh session.
+- Worker: an agent whose starter prompt says it is a benchmark run. One agent, one model, one effort level, one day, fresh session.
 
 ### Worker rules
 
-These override the Git and Starting a puzzle sections above.
+These override everything above.
 
 - Solve only from `puzzle.md` and the input already in this workspace.
 - No internet: no web search or fetch tools, no `curl`/`wget`, no looking up AoC solutions, write-ups, forums or repos.
-- Stay in this workspace: never read paths outside it, and never inspect other worktrees, branches or refs (`git branch`, `git log --all`, `git worktree`, `git show <ref>`, `git fetch`, `gh`).
-- Don't read `results/` or any `runs/` folder.
-- Iterate on your own, using the examples in `puzzle.md` as tests. You can't submit answers, so don't ask me for hints or confirmation.
-- Don't commit, push, or open PRs. Leave the solution as uncommitted files in `days/dayNN/`; the hub collects them.
+- Stay in this workspace: never read paths outside it.
+- Never inspect other worktrees, branches, remotes or PRs (`git branch`, `git log --all`, `git worktree`, `git show <ref>`, `git fetch`, `gh`), other than pushing your own branch and opening your own PR.
+- Don't read `results/` or the solution folders of other runs.
 - If you come across someone else's solution or an answer, stop and report it instead of using it.
+
+### Worker flow
+
+1. Write your code in `days/dayNN/solution-<harness>-<model>-<effort>/`, e.g. `days/day01/solution-CC-Sonnet_5_5_high/`.
+   Harness: `CC` (Claude Code), `GHCP` (GitHub Copilot CLI), `CDX` (Codex).
+   Run it with `uv run python days/dayNN/<folder>/solution.py`, the folder name is not importable.
+2. Use the examples in `puzzle.md` as tests, and keep working until you are certain the answer is correct.
+3. Tell whoever started your session (the hub, or me in the chat) that you are ready to submit, with the answer. You can't submit yourself.
+4. A submission is an attempt. If it was wrong, keep working and report again. Only the hub or I end a run as failed.
+5. Repeat for Part Two once it is added to `puzzle.md`.
+6. After both parts are solved or failed, commit, push your branch and open a PR to `main`. The PR body lists the answers submitted per part (attempts and outcome), without puzzle input. Don't merge.
 
 ### Hub rules
 
-- Give every worker the same starter prompt, instructions and effort level, and record the model and effort.
-- Start workers from `main` with only `puzzle.md` committed, and copy the input into the worker's `inputs/dayNN/`.
-- Don't pull any results into `main` until every worker for that day has finished.
-- Store aggregated outcomes and codeburn cost under `results/`. Never commit raw transcripts, they contain puzzle input.
+- Give every worker the same starter prompt, instructions and effort level, and record harness, model and effort.
+- Start each worker in its own Orca workspace and branch (`dayNN/<harness>-<model>-<effort>`) from `main` with only `puzzle.md` committed. Copy the input into the worker's `inputs/dayNN/`.
+- Submit answers (or ask me to), reply with correct or wrong, and count every attempt per part.
+- Don't merge any PR until every worker for that day has finished.
+- Store aggregated outcomes (attempts per part, correct on first attempt) and codeburn cost under `results/`. Never commit raw transcripts, they contain puzzle input.
+- One-shot means correct on attempt 1.
