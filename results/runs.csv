@@ -14,3 +14,8 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 3,CC,Sonnet_5_5,high,1,yes,1,yes,yes,14,32,5720,1544,14444,282352,0.1321
 3,CC,Opus_5_5,low,1,yes,1,yes,yes,8,20,2479,462,10984,138421,0.1523
 3,CC,Opus_5_5,xhigh,1,yes,1,yes,yes,13,30,4906,763,13499,252613,0.2367
+4,CC,Haiku_5_5,low,1,yes,1,yes,yes,10,20,3342,927,13412,186775,0.0057
+4,CC,Haiku_5_5,high,1,yes,1,yes,yes,11,22,6216,2739,16891,224879,0.0081
+4,CC,Sonnet_5_5,high,1,yes,1,yes,yes,9,22,1892,112,10821,160085,0.0722
+4,CC,Opus_5_5,low,1,yes,1,yes,yes,9,22,2991,493,12030,163225,0.1741
+4,CC,Opus_5_5,xhigh,1,yes,1,yes,yes,13,30,5791,1753,15184,262631,0.2673
