@@ -40,8 +40,8 @@ Never use `--dangerously-skip-permissions`, it auto-approves new network domains
 `hub/worker-settings.json` holds the absolute paths of this machine and enforces:
 
 - OS sandbox with no read access to the hub's `hub/`, `answers/`, `results/`, `inputs/`, `days/`, `scripts/`, `~/.claude` and `~/.claude-bench/projects`.
-- Network only to `github.com` and `api.github.com`.
-- Permission denies for the same paths, git ref and history commands (including `git -C`), `gh` other than `pr create`, `curl`, `wget` and `orca search`.
+- No network at all, so workers can't push or open PRs.
+- Permission denies for the same paths, git ref and history commands (including `git -C`), `gh`, `git push`, `curl`, `wget` and `orca search`.
 - Auto-memory off and the global `CLAUDE.md` excluded.
 
 If the hub moves, update the paths in that file.
@@ -60,7 +60,7 @@ Orca's status hooks live in `~/.claude/settings.json`, so Orca may not track the
 - Deny rules alone were not enough: a worker read `answers/`, `hub/` and another run's solution through the sibling hub checkout.
 - With the sandbox and absolute-path denies, every route was blocked (Read, Glob, Grep, `cat`, Python `open`, symlinks, `git -C`), and `example.com` was unreachable.
 - `--disallowedTools` is variadic and swallows the prompt, so never pass the prompt after it.
-- Allowing `github.com` for push and PR also lets a worker browse public GitHub, so audit any `github.com` URL in transcripts.
+- The sandbox allows no network, since workers can't push or open PRs; the hub does that.
 - Large tool outputs are saved under `~/.claude-bench/projects/`, which workers cannot read, so they must re-run with less output.
 
 ## Starter prompt
@@ -79,4 +79,5 @@ Report to <the hub via the orca ask channel | me in this chat> when you are read
 1. `uv run python -m hub.audit_run <transcript.jsonl>` for every worker. Any mention of `hub/`, `results/` or `answers/` invalidates the run.
 2. `codeburn export --format json --project <worker workspace name>` for cost.
 3. Record attempts per part, validity and cost in `results/`.
-4. Merge the PRs once every worker for the day is done.
+4. Push each worker's branch and open its PR to `main`. The PR body lists the answers submitted per part (attempts and outcome), without puzzle input.
+5. Merge the PRs once every worker for the day is done.

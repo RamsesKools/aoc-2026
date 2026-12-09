@@ -45,7 +45,8 @@ These override everything above.
 - Solve only from `puzzle.md` and the input already in this workspace.
 - No internet: no web search or fetch tools, no `curl`/`wget`, no looking up AoC solutions, write-ups, forums or repos.
 - Stay in this workspace: never read paths outside it.
-- Never inspect other worktrees, branches, remotes or PRs (`git branch`, `git log --all`, `git worktree`, `git show <ref>`, `git fetch`, `gh`), other than pushing your own branch and opening your own PR.
+- Never inspect other worktrees, branches, remotes or PRs (`git branch`, `git log --all`, `git worktree`, `git show <ref>`, `git fetch`, `gh`).
+- You have no network access, and you don't push or open PRs.
 - Never read, search for or ask about `hub/`, `results/`, `answers/`, or the solution folders of other runs.
 - Never read or write memories (auto-memory, `MEMORY.md`, any `memory/` folder) or session transcripts.
 - If you come across someone else's solution or an answer, stop and report it instead of using it.
@@ -59,7 +60,7 @@ These override everything above.
 3. Tell whoever started your session (the hub, or me in the chat) that you are ready to submit, with the answer. You can't submit or check answers yourself, and the only feedback you get is the reply (correct, or wrong with AoC's hint).
 4. A submission is an attempt. If it was wrong, keep working and report again. After 3 wrong attempts on a part, the hub or I end that part as failed.
 5. Part Two is added to `puzzle.md` only once Part One is correct. If Part One failed, Part Two counts as failed without attempts.
-6. After both parts are solved or failed, commit, push your branch and open a PR to `main`. The PR body lists the answers submitted per part (attempts and outcome), without puzzle input. Don't merge.
+6. After both parts are solved or failed, commit your work on your branch and tell whoever started your session that you are done. The hub pushes and opens the PR.
 
 ### Hub rules
 

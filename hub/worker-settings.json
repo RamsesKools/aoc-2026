@@ -24,9 +24,9 @@
       ]
     },
     "network": {
-      "allowedDomains": [
-        "github.com",
-        "api.github.com"
+      "allowedDomains": [],
+      "deniedDomains": [
+        "*"
       ]
     }
   },
@@ -70,15 +70,11 @@
       "Bash(git --git-dir:*)",
       "Bash(git -c:*)",
       "Bash(git --work-tree:*)",
-      "Bash(gh api:*)",
-      "Bash(gh pr list:*)",
-      "Bash(gh pr view:*)",
-      "Bash(gh pr diff:*)",
-      "Bash(gh search:*)",
-      "Bash(gh repo:*)",
       "Bash(curl:*)",
       "Bash(wget:*)",
-      "Bash(orca search:*)"
+      "Bash(orca search:*)",
+      "Bash(gh:*)",
+      "Bash(git push:*)"
     ]
   }
 }
