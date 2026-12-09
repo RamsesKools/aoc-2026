@@ -105,5 +105,6 @@ Local Qwen models run through Ollama (`qwen*` model names, effort `-`), hosted o
 - Tools are limited to `bash`, `read_bash`, `stop_bash`, `list_bash`, `view`, `create`, `edit`, `grep` and `glob`, the Copilot equivalent of the Claude tool list.
 - The sandbox is default-deny for reads outside the workspace, has no network and gives no access to the shared `.git`, so workers have no git (other agents' solutions are reachable through history, e.g. `git diff HEAD~60`). The hub commits for them: `git -C <worktree> add days/dayNN/solution-<run>/` then `git -C <worktree> commit -m "Day N solution"`.
 - Add "Don't use git, the hub commits for you" to the starter prompt.
+- Local models: `hub/bench/launch.sh` runs `hub/bench/warm.sh` first. It unloads every Ollama model, loads the run's model with a tiny request and logs Ollama's `load_duration` to `hub/.state/coldstart.csv`, so the worker's times exclude the load. Launch one local run at a time, the script refuses more.
 - Hosted models need a one-time `COPILOT_HOME=~/.copilot-bench copilot login`. Local models run offline and need no login.
 - Transcripts are `~/.copilot-bench/session-state/<id>/events.jsonl`, with token counts in the `session.shutdown` event. Hosted cost is in AI credits, local runs cost 0.
