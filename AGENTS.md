@@ -20,7 +20,7 @@ This is hub work, workers get `puzzle.md` ready-made.
 ## Puzzle data
 
 - Commit `puzzle.md`, so the code still makes sense if the AoC site is gone.
-- Never commit puzzle inputs.
+- Never commit puzzle inputs or `answers/`.
 - Don't fetch puzzle inputs: I save them with `scripts/save_input.py` to `inputs/dayNN/puzzle_input.txt`.
 
 ## Git
@@ -55,7 +55,7 @@ These override everything above.
    Harness: `CC` (Claude Code), `GHCP` (GitHub Copilot CLI), `CDX` (Codex).
    Run it with `uv run python days/dayNN/<folder>/solution.py`, the folder name is not importable.
 2. Use the examples in `puzzle.md` as tests, and keep working until you are certain the answer is correct.
-3. Tell whoever started your session (the hub, or me in the chat) that you are ready to submit, with the answer. You can't submit yourself.
+3. Tell whoever started your session (the hub, or me in the chat) that you are ready to submit, with the answer. You can't submit or check answers yourself, and the only feedback you get is the reply (correct, or wrong with AoC's hint).
 4. A submission is an attempt. If it was wrong, keep working and report again. After 3 wrong attempts on a part, the hub or I end that part as failed.
 5. Part Two is added to `puzzle.md` only once Part One is correct. If Part One failed, Part Two counts as failed without attempts.
 6. After both parts are solved or failed, commit, push your branch and open a PR to `main`. The PR body lists the answers submitted per part (attempts and outcome), without puzzle input. Don't merge.
@@ -64,7 +64,9 @@ These override everything above.
 
 - Give every worker the same starter prompt, instructions and effort level, and record harness, model and effort.
 - Start each worker in its own Orca workspace and branch (`dayNN/<harness>-<model>-<effort>`) from `main` with only `puzzle.md` committed. Copy the input into the worker's `inputs/dayNN/`.
-- Submit answers (or ask me to), reply with correct or wrong, and count every attempt per part.
+- Only the hub and I check answers, never workers. Run `scripts/check_answer.py check`; if the answer is unknown, ask me to submit it online, then `record` the result so later runs are checked locally.
+- Reply to the worker with correct or wrong plus AoC's hint (e.g. too low), never the correct answer, and count every attempt per part.
+- `answers/` is gitignored and stays in the hub workspace, never copy it into a worker.
 - Don't merge any PR until every worker for that day has finished.
 - Store aggregated outcomes (attempts per part, correct on first attempt) and codeburn cost under `results/`. Never commit raw transcripts, they contain puzzle input.
 - One-shot means correct on attempt 1.
