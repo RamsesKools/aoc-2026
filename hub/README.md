@@ -31,7 +31,7 @@ mkdir -p inputs/dayNN && cp $HUB/inputs/dayNN/puzzle_input.txt inputs/dayNN/
 
 ```sh
 CLAUDE_CONFIG_DIR=~/.claude-bench CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude --model <model> --effort <effort> \
-  --permission-mode acceptEdits --tools "Bash,Read,Edit,Write,Glob,Grep" \
+  --permission-mode auto --tools "Bash,Read,Edit,Write,Glob,Grep" \
   --disable-slash-commands --strict-mcp-config --settings $HUB/hub/worker-settings.json "<starter prompt>"
 ```
 
