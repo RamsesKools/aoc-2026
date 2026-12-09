@@ -1,0 +1,44 @@
+"""Wall-clock time per attempt from a worker transcript.
+
+Usage: uv run python -m hub.timing TRANSCRIPT.jsonl LABEL...
+Each prompt the hub sent (the starter prompt, an unlock, wrong-answer feedback, commit instructions) starts a segment
+that ends with the worker's last message before the next prompt, so the hub's own waiting time is excluded.
+LABEL names the segments in order, e.g. p1a1 p2a1 commit. Prints CSV: label, start, seconds.
+"""
+
+import csv
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+
+def ts(s: str) -> datetime:
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+def segments(transcript: Path) -> list[tuple[str, str]]:
+    starts: list[str] = []
+    ends: list[str] = []
+    for line in transcript.read_text().splitlines():
+        rec = json.loads(line)
+        if rec.get("type") == "user" and isinstance(rec["message"]["content"], str):
+            starts.append(rec["timestamp"])
+            ends.append(rec["timestamp"])
+        elif rec.get("type") in ("assistant", "user") and starts:
+            ends[-1] = rec["timestamp"]
+    return list(zip(starts, ends))
+
+
+def main() -> None:
+    segs, labels = segments(Path(sys.argv[1])), sys.argv[2:]
+    if len(segs) != len(labels):
+        sys.exit(f"{len(segs)} segments but {len(labels)} labels")
+    writer = csv.writer(sys.stdout)
+    writer.writerow(["label", "start", "seconds"])
+    for label, (start, end) in zip(labels, segs):
+        writer.writerow([label, start, round((ts(end) - ts(start)).total_seconds(), 1)])
+
+
+if __name__ == "__main__":
+    main()
