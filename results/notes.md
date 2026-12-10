@@ -1,0 +1,56 @@
+# Notes on the Copilot runs
+
+Plain explanations for two things that stand out in the numbers.
+Times are wall clock seconds from the hub timing, correct as of Day 9.
+
+## Why Day 9 Part 2 took so long
+
+### The puzzle step
+
+Part 1 only needs local constraint propagation, and every run solved it in 1 to 12 minutes.
+Part 2 adds a global rule: all traces must form one closed loop.
+After propagation, 1909 of the 19024 tiles (about 10 percent) are still undecided, split over 214 separate pockets of up to 78 tiles.
+Propagation cannot settle those, so a worker needs search plus a connectivity check, like a Slitherlink style loop completion.
+Naive backtracking explodes: Qwen 3.8 noted it was running too long even on the tiny 6x6 example.
+This was the hardest day for every run: MAI low gave up after 2042s, MAI high needed 728s, and both local models were past 6 hours.
+
+### Why MAI high was fast
+
+It kept the search simple.
+Each tile got a set of allowed shapes, constraints were propagated, the search always branched on the tile with the fewest options, and single loop connectivity was only checked on complete boards.
+It was correct on the first run, with no special pruning logic.
+
+### Why Qwen 3.8 took 7.3 hours
+
+It chose a cleverer design: direction on/off sets plus union-find to prune partial loops early.
+That code was buggy.
+It returned nothing on the examples (over-pruning), then counted 9 components where there should be 1, so the union-find was rewritten from scratch.
+Every bug meant another debug round at local model speed, with 405 calls and about 426k output tokens in total, and 120 to 180 second waits on each search run.
+It also compacted its context twice, then re-read the puzzle text and re-derived things it had already learned.
+
+### Why Qwen 4 was still going after 6.5 hours
+
+It had three runaway thinking blocks of 3260s, 2685s and 2876s.
+Each ended in a transient API error and a retry, so that thinking produced nothing.
+My guess is a request timeout of about 45 to 55 minutes, but that is not verified.
+Those three blocks alone are about 2.5 hours of dead time.
+It also compacted its context three times and at one point said it had been circling.
+Its understanding was quick (it found the 214 pockets early), the time went into designing a solver.
+
+### What it means for the benchmark
+
+On a hard step, wall clock time for these models is dominated by stalls and rework, not by difficulty alone.
+Treat the Day 9 Part 2 times of the two local models as outliers in any plot.
+A possible fix is a second timing column for active time, with long thinking blocks and API error retries subtracted.
+Nobody submitted a wrong answer on this part or any other part, so the slowness is not from failed attempts.
+Failed approaches (solver bugs, dead ends) never reach the hub because workers only report when they are confident.
+
+## Why the Day 1 start looks slower
+
+The first Qwen 3.8 Day 1 run includes about 65 seconds of cold start: the model was not loaded in Ollama yet and loading the 18 GB model right after the brew upgrade took that long.
+Its Part 1 time of 286.8s is therefore inflated by roughly 65s, and Part 2 (131.8s) is not affected.
+No cold start column was added, because the effect is one run.
+From the next local run on, the hub pre-warms the model with `hub/bench/warm.sh` before the worker starts, so the load time is outside the measured time.
+Measured warm loads since then were 1.7s to 5.0s.
+The load time of every local run is logged to the gitignored `hub/.state/coldstart.csv`.
+Day 1 for the other models is fast simply because Day 1 is an easy puzzle, and not because of a startup effect.
