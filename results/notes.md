@@ -74,3 +74,11 @@ MAI low's stop here cost about a minute of Part 2 time and no wrong submissions.
 Its stop was not a clean admission, since it said it would continue and then simply ended its turn, but the effect for the benchmark is the same.
 The current scoring counts a given-up part as a failure, which is right for correctness, but it hides this difference in cost.
 A useful extra view would be correctness together with cost and time per part, so that a cheap early stop is not lumped together with a long failed run.
+
+## Qwen 4 Day 9 Part 2: stopped by the hub
+
+Qwen 4 (`qwen4:35b-a3b-nvfp4`) solved Day 9 Part 1 on attempt 1 in about 17.5 min.
+On Part 2 it worked for about 9.3 h (33337 s) without submitting an answer, then the hub stopped it with Ctrl+C.
+It was not a give-up: its last status was still "keep reconsidering the search", after both of its solvers timed out.
+The run was ended because of repeated "transient API error" retries and 30 to 55 minute thinking steps with no tool calls, not because of a time cap.
+It is scored as a failed Part 2 with 0 attempts, same as a given-up part (`x` in the CSV), but it is a hub stop, not the model saying it cannot do it.

@@ -169,3 +169,4 @@ day,harness,model,effort,part,attempt,outcome,seconds
 10,CC,Haiku_5_5,high,2,1,correct,939.7
 10,GHCP,MAI_Code_2_Flash,high,1,1,correct,1058.1
 10,GHCP,MAI_Code_2_Flash,high,2,1,correct,76.1
+9,GHCP,Qwen4_35b_a3b,default,1,1,correct,1049.9
