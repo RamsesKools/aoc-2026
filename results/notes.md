@@ -91,3 +91,10 @@ Copilot's 10 minute request timeout hit 19 times, so about half of the 6 hours w
 Don't read this as a plain model failure.
 Local runs started after this one get a 1 hour timeout.
 It also tried `uv add numpy` and a `/tmp` write, both blocked by the sandbox, so the run counts as valid.
+
+## Qwen 4 Day 10 Part 2: stopped at the 6 hour limit
+
+Qwen 4 solved Day 10 Part 1 on attempt 1 in about 3 min, then was stopped at the 6 hour total limit without submitting Part 2.
+It had the right value for all 5 regions about 2 hours before the limit, but never submitted the product: it kept working on the code and was waiting on a full verification run.
+5 requests failed with an HTTP error after 44 to 55 minutes each (cause unknown, not the 1 hour timeout), which cost about 4 of the 6 hours.
+Don't read this as a plain model failure.
