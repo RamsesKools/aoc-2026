@@ -158,3 +158,5 @@ day,harness,model,effort,part,attempt,outcome,seconds
 8,GHCP,Qwen4_35b_a3b,default,2,1,correct,82.0
 10,CC,Opus_5_5,low,1,1,correct,28.2
 10,CC,Opus_5_5,low,2,1,correct,22.7
+10,CC,Sonnet_5_5,high,1,1,correct,54.5
+10,CC,Sonnet_5_5,high,2,1,correct,427.4
