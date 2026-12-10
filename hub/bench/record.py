@@ -8,11 +8,13 @@ import csv
 import glob
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 HUB = Path(__file__).resolve().parents[2]
 WS = Path.home() / "orca/workspaces/aoc-2026"
 SESSIONS = Path.home() / ".copilot-bench/session-state"
+CC_PROJECTS = Path.home() / ".claude-bench/projects"
 
 
 def sh(*cmd):
@@ -20,6 +22,12 @@ def sh(*cmd):
 
 
 def session(day, run):
+    if run.startswith("CC-"):
+        d = CC_PROJECTS / f"-Users-ramses-kools-orca-workspaces-aoc-2026-day{day}-{run}".replace("_", "-")
+        hits = list(d.glob("*.jsonl"))
+        if not hits:
+            sys.exit(f"no session for {run}")
+        return max(hits, key=lambda p: p.stat().st_mtime)
     cwd = f"cwd: {WS}/day{day}-{run}"
     hits = [p for p in glob.glob(f"{SESSIONS}/*/workspace.yaml") if cwd in Path(p).read_text().splitlines()]
     if not hits:
@@ -55,15 +63,24 @@ def main():
     secs = {row.split(",")[0]: row.split(",")[2] for row in t}
     if set(secs) != set(labels):
         sys.exit(f"timing labels do not match the transcript: {secs}")
-    c = list(csv.reader(sh("hub.copilot_cost", str(ev)).stdout.strip().splitlines()))[1]
-    _, _, calls, inp, out, reas, cw, cr, cost = c
+    if harness == "CC":
+        rows = csv.reader(sh("hub.cost", datetime.now().strftime("%Y-%m-%d")).stdout.strip().splitlines())
+        c = next((r for r in rows if r[0] == ev.stem), None)
+        if c is None:
+            sys.exit(f"no codeburn cost row for session {ev.stem}")
+        _, _, calls, inp, out, reas, cw, cr, eur = c
+        cost = ""
+    else:
+        c = list(csv.reader(sh("hub.copilot_cost", str(ev)).stdout.strip().splitlines()))[1]
+        _, _, calls, inp, out, reas, cw, cr, cost = c
+        eur = ""
 
     def ok(s):
         return "yes" if s.endswith("c") else "no"
 
     with open(HUB / "results/runs.csv", "a", newline="") as f:
         csv.writer(f, lineterminator="\n").writerow(
-            [n, harness, model, effort, len(p1), ok(p1), len(p2), ok(p2) if p2 else "no", valid, calls, inp, out, reas, cw, cr, "", cost]
+            [n, harness, model, effort, len(p1), ok(p1), len(p2), ok(p2) if p2 else "no", valid, calls, inp, out, reas, cw, cr, eur, cost]
         )
     with open(HUB / "results/attempts.csv", "a", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
