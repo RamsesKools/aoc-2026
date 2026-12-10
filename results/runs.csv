@@ -78,3 +78,4 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 5,GHCP,Qwen4_35b_a3b,default,1,yes,1,yes,yes,14,12188,14151,0,0,261732,,0.0
 6,GHCP,Qwen4_35b_a3b,default,1,yes,1,yes,yes,20,31192,61444,0,0,752186,,0.0
 7,GHCP,Qwen4_35b_a3b,default,1,yes,1,yes,yes,41,20493,55370,0,0,1430242,,0.0
+8,GHCP,Qwen4_35b_a3b,default,1,yes,1,yes,yes,15,12095,11009,0,0,222717,,0.0
