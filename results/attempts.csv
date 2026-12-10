@@ -142,3 +142,5 @@ day,harness,model,effort,part,attempt,outcome,seconds
 9,GHCP,Qwen3_8_27b,default,2,1,correct,26161.7
 1,GHCP,Qwen4_35b_a3b,default,1,1,correct,58.7
 1,GHCP,Qwen4_35b_a3b,default,2,1,correct,20.7
+2,GHCP,Qwen4_35b_a3b,default,1,1,correct,144.5
+2,GHCP,Qwen4_35b_a3b,default,2,1,correct,277.3
