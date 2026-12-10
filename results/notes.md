@@ -54,3 +54,23 @@ From the next local run on, the hub pre-warms the model with `hub/bench/warm.sh`
 Measured warm loads since then were 1.7s to 5.0s.
 The load time of every local run is logged to the gitignored `hub/.state/coldstart.csv`.
 Day 1 for the other models is fast simply because Day 1 is an easy puzzle, and not because of a startup effect.
+
+## Why MAI low gave up on Day 10 Part 2
+
+MAI Code 2 Flash low solved Part 1 on attempt 1, then stopped on Part 2 after 61.7 seconds without submitting an answer.
+Part 2 changes the rules: one instruction moves every robot in the group at once, so the search runs over the positions of all robots together, not one robot at a time.
+The worker started adapting its Part 1 solver to that and added collision handling for simultaneous moves.
+On the first sample region it did not reach the expected 21, and a check printed 28 (the Part 1 value) instead.
+Its last message was that it could not finalize Part Two yet because the sample minimum did not match, and that it was continuing the verification.
+Then it ended its turn, so the hub recorded Part 2 as given up with 0 attempts.
+This is the third part MAI low has given up (Day 7 Part 2, Day 9 Part 2 and this one).
+
+### Giving up is a good outcome
+
+Stopping and saying "I can't do this yet" is a better outcome than trying for hours.
+The other models (Haiku, Sonnet, Opus, MAI high) solved this part, but the local Qwen runs on Day 9 Part 2 show the other side: 7.3 hours and 426k output tokens for Qwen 3.8, and a run that was still going after more than 6.5 hours for Qwen 4.
+A model that notices it is stuck and says so saves compute, tokens and wall clock time, and tells the user early that they need to step in.
+MAI low's stop here cost about a minute of Part 2 time and no wrong submissions.
+Its stop was not a clean admission, since it said it would continue and then simply ended its turn, but the effect for the benchmark is the same.
+The current scoring counts a given-up part as a failure, which is right for correctness, but it hides this difference in cost.
+A useful extra view would be correctness together with cost and time per part, so that a cheap early stop is not lumped together with a long failed run.
