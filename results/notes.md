@@ -86,7 +86,7 @@ It is scored as a failed Part 2 with 0 attempts, same as a given-up part (`x` in
 ## Qwen 3.8 Day 10 Part 2: stopped at the 6 hour limit
 
 Qwen 3.8 solved Day 10 Part 1 on attempt 1, then was stopped at a 6 hour total limit without submitting Part 2.
-It was close: its last solver reproduced the sample regions it had checked and it was running the largest one.
+It was very close: its last solver had the right values for 4 of the 5 regions in the input, and the run for the last one had just finished when it was stopped.
 Copilot's 10 minute request timeout hit 19 times, so about half of the 6 hours was thrown away.
 Don't read this as a plain model failure.
 Local runs started after this one get a 1 hour timeout.
