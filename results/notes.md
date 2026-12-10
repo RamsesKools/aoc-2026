@@ -82,3 +82,12 @@ On Part 2 it worked for about 9.3 h (33337 s) without submitting an answer, then
 It was not a give-up: its last status was still "keep reconsidering the search", after both of its solvers timed out.
 The run was ended because of repeated "transient API error" retries and 30 to 55 minute thinking steps with no tool calls, not because of a time cap.
 It is scored as a failed Part 2 with 0 attempts, same as a given-up part (`x` in the CSV), but it is a hub stop, not the model saying it cannot do it.
+
+## Qwen 3.8 Day 10 Part 2: stopped at the 6 hour limit
+
+Qwen 3.8 solved Day 10 Part 1 on attempt 1, then was stopped at a 6 hour total limit without submitting Part 2.
+It was close: its last solver reproduced the sample regions it had checked and it was running the largest one.
+Copilot's 10 minute request timeout hit 19 times, so about half of the 6 hours was thrown away.
+Don't read this as a plain model failure.
+Local runs started after this one get a 1 hour timeout.
+It also tried `uv add numpy` and a `/tmp` write, both blocked by the sandbox, so the run counts as valid.
