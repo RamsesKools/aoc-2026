@@ -81,3 +81,4 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 8,GHCP,Qwen4_35b_a3b,default,1,yes,1,yes,yes,15,12095,11009,0,0,222717,,0.0
 10,CC,Opus_5_5,low,1,yes,1,yes,yes,9,20,3610,520,25320,165953,0.2831,
 10,CC,Sonnet_5_5,high,1,yes,1,yes,yes,13,28,15331,5240,38188,298924,0.3088,
+10,CC,Opus_5_5,xhigh,1,yes,1,yes,yes,15,32,18674,8405,34964,441571,0.6817,
