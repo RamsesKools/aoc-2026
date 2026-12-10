@@ -27,7 +27,7 @@ def segments(transcript: Path) -> list[tuple[str, str]]:
             ends.append(rec["timestamp"])
         elif rec.get("type") in ("assistant.message", "tool.execution_complete") and starts:
             ends[-1] = rec["timestamp"]
-        elif rec.get("type") == "user" and isinstance(rec["message"]["content"], str):
+        elif rec.get("type") == "user" and isinstance(rec["message"]["content"], str) and not rec["message"]["content"].startswith("<task-notification>"):
             starts.append(rec["timestamp"])
             ends.append(rec["timestamp"])
         elif rec.get("type") in ("assistant", "user") and starts:
