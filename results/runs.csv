@@ -282,3 +282,4 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 11,FH,Sonnet_5_5,high,1,yes,1,yes,yes,10,40,4732,0,9828,61949,,7.8165
 11,FH,GPT_6_Luna,high,1,yes,1,yes,yes,12,36,7436,0,13225,91688,,0.6292
 11,FH,MAI_Code_2_Flash,high,1,yes,1,yes,yes,13,107368,16066,0,0,19968,,0.9485
+11,FH,Haiku_5_5,high,1,yes,1,yes,yes,13,52,13814,0,13751,107115,,0.9702
