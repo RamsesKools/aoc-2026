@@ -234,3 +234,5 @@ day,harness,model,effort,part,attempt,outcome,seconds
 5,CDX,GPT_6_1_Terra,high,2,1,correct,18.4
 5,CDX,GPT_6_2_Sol,xhigh,1,1,correct,25.4
 5,CDX,GPT_6_2_Sol,xhigh,2,1,correct,21.1
+4,CDX,GPT_6_Luna,high,1,1,correct,30.4
+4,CDX,GPT_6_Luna,high,2,1,correct,141.1
