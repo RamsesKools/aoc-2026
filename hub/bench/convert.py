@@ -10,7 +10,7 @@ def pre(m):
     body = m.group(1)
     body = re.sub(r'</?em>', '', body)
     body = re.sub(r'</?code>', '', body)
-    body = html.unescape(re.sub(r'<[^>]+>', '', body)).rstrip('\n')
+    body = re.sub(r'<[^>]+>', '', body).rstrip('\n')
     return '\n\n```text\n' + body + '\n```\n\n'
 art = re.sub(r'<pre>(.*?)</pre>', pre, art, flags=re.S)
 art = re.sub(r'<li>(.*?)</li>', lambda m: '\n- ' + m.group(1).strip() + '\n', art, flags=re.S)
