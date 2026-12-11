@@ -503,3 +503,4 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 11,GHCP,Gemini_4_Carbon,low,1,yes,1,yes,yes,14,42952,13390,0,0,247432,,48.9094
 11,GHCP,Gemini_4_Carbon,high,1,yes,1,yes,yes,16,55866,19961,12319,0,361021,,69.4888
 10,FH,Sonnet_5_5,low,1,yes,1,yes,yes,11,44,6514,0,21882,78965,,12.7829
+10,GHCP,Qwen3_8_27b,default,1,yes,1,yes,yes,25,20562,29782,0,0,754312,,0.0
