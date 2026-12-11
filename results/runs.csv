@@ -150,3 +150,4 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 11,CDX,GPT_6_1_Terra,high,1,yes,1,yes,yes,14,42,6468,2134,19593,169894,0.0602,
 11,CDX,GPT_6_2_Sol,xhigh,1,yes,1,yes,yes,10,30,6786,2560,17838,105190,0.1133,
 11,CDX,GPT_6_Luna,low,1,yes,1,yes,yes,14,42,4532,856,18034,176870,0.0058,
+9,CDX,GPT_6_Luna,low,1,yes,1,yes,yes,34,102,12516,5048,36479,911100,0.0184,
