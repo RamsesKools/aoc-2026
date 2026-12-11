@@ -274,3 +274,4 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 11,FH,Haiku_5_5,low,1,yes,1,yes,yes,9,36,5235,0,9483,54912,,0.4356
 11,FH,GPT_6_2_Sol,low,1,yes,1,yes,yes,6,18,1655,0,8384,19038,,3.945
 11,FH,GPT_6_Luna,low,1,yes,1,yes,yes,8,24,3228,0,9263,39745,,0.3172
+11,FH,Opus_5_5,xhigh,1,yes,1,yes,yes,8,32,5334,0,9760,43533,,16.4315
