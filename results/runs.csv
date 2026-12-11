@@ -86,9 +86,6 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 10,CC,Haiku_5_5,low,1,yes,1,yes,yes,17,36,12206,3582,27748,410326,0.0145,
 10,CC,Haiku_5_5,high,1,yes,1,yes,yes,33,66,56837,32509,73395,1472371,0.0532,
 10,GHCP,MAI_Code_2_Flash,high,1,yes,1,yes,yes,59,160474,20383,9241,0,1256960,,1.9404
-9,GHCP,Qwen4_35b_a3b,default,1,yes,0,no,yes,91,935508,672969,0,0,6135861,,0.0
-10,GHCP,Qwen3_8_27b,default,1,yes,0,no,yes,60,145966,106387,0,0,3781073,,0.0
-10,GHCP,Qwen4_35b_a3b,default,1,yes,0,no,yes,69,611589,279397,0,0,3849090,,0.0
 11,CC,Haiku_5_5,low,1,yes,1,yes,yes,9,18,6006,1568,25194,163789,0.0089,
 11,CC,Haiku_5_5,high,1,yes,1,yes,yes,12,24,7826,2152,22805,285547,0.0104,
 11,CC,Opus_5_5,low,1,yes,1,yes,yes,7,16,2472,237,21627,117345,0.2266,
@@ -506,3 +503,4 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 11,GHCP,Gemini_4_Carbon,low,1,yes,1,yes,yes,14,42952,13390,0,0,247432,,48.9094
 11,GHCP,Gemini_4_Carbon,high,1,yes,1,yes,yes,16,55866,19961,12319,0,361021,,69.4888
 10,FH,Sonnet_5_5,low,1,yes,1,yes,yes,11,44,6514,0,21882,78965,,12.7829
+10,GHCP,Qwen3_8_27b,default,1,yes,1,yes,yes,25,20562,29782,0,0,754312,,0.0
