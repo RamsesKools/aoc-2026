@@ -532,3 +532,5 @@ day,harness,model,effort,part,attempt,outcome,seconds
 10,FH,Haiku_5_5,low,1,1,correct,37.9
 10,FH,Haiku_5_5,high,1,1,correct,45.3
 10,FH,Haiku_5_5,high,2,1,correct,1621.0
+11,FH,Haiku_5_5,low,1,1,correct,25.4
+11,FH,Haiku_5_5,low,2,1,correct,17.0
