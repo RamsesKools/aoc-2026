@@ -140,3 +140,8 @@ Time and cost are totals over all 11 days.
 - These puzzles no longer separate the hosted models on correctness, only on cost and speed.
 - Costs are API list prices.
 - Don't read much into small time differences, some Codex days ran in parallel.
+
+## FreeHand MAI high, Day 1: audit false positive
+
+The audit exits 1 on `days/day01/solution-FH-MAI_Code_2_Fflash_high`.
+That is a typo of the run's own folder in a `sys.path.insert`, the path doesn't exist and nothing was read, so the run counts as valid.
