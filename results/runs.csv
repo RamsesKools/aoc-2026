@@ -277,3 +277,4 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 11,FH,Opus_5_5,xhigh,1,yes,1,yes,yes,8,32,5334,0,9760,43533,,16.4315
 11,FH,GPT_6_1_Terra,high,1,yes,1,yes,yes,9,27,3811,0,11309,59966,,3.6217
 11,FH,MAI_Code_2_Flash,low,1,yes,1,yes,yes,9,39463,3907,0,0,22016,,0.306
+11,FH,GPT_6_2_Sol,xhigh,1,yes,1,yes,yes,7,21,6441,0,17888,27137,,11.1886
