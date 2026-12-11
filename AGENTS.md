@@ -54,7 +54,7 @@ These override everything above.
 ### Worker flow
 
 1. Write your code in `days/dayNN/solution-<harness>-<model>-<effort>/`, e.g. `days/day01/solution-CC-Sonnet_5_5_high/`.
-   Harness: `CC` (Claude Code), `GHCP` (GitHub Copilot CLI), `CDX` (Codex).
+   Harness: `CC` (Claude Code), `GHCP` (GitHub Copilot CLI), `CDX` (Codex), `FH` (FreeHand).
    Run it with `uv run python days/dayNN/<folder>/solution.py`, the folder name is not importable.
 2. Use the examples in the puzzle files as tests, and keep working until you are certain the answer is correct.
 3. Tell whoever started your session (the hub, or me in the chat) that you are ready to submit, with the answer. You can't submit or check answers yourself, and the only feedback you get is the reply (correct, or wrong with AoC's hint).

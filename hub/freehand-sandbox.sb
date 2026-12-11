@@ -1,0 +1,36 @@
+; Wraps every command of a FreeHand worker, parameters come from freehand-worker.sh. Later rules win.
+(version 1)
+(allow default)
+
+(deny network*)
+(deny appleevent-send)
+; Keychain (gh token), app launching, Spotlight and clipboard
+(deny mach-lookup
+  (global-name "com.apple.SecurityServer")
+  (global-name "com.apple.securityd")
+  (global-name "com.apple.coreservices.launchservicesd")
+  (global-name "com.apple.metadata.mds")
+  (global-name "com.apple.pasteboard.1"))
+
+; Metadata stays readable so paths still resolve
+(deny file-read-data file-read-xattr
+  (subpath "/Users")
+  (subpath "/Volumes")
+  (subpath "/private/tmp")
+  (subpath "/private/var/folders"))
+(allow file-read-data file-read-xattr
+  (subpath (param "WS"))
+  (subpath (param "TMP"))
+  (subpath (param "SESSIONS"))
+  (subpath (string-append (param "HOME") "/.cache/uv"))
+  (subpath (string-append (param "HOME") "/.local/share/uv/python"))
+  (subpath (string-append (param "HOME") "/.pyenv"))
+  (subpath (string-append (param "HOME") "/.config/ca-bundle")))
+
+(deny file-write*)
+(allow file-write*
+  (subpath (param "WS"))
+  (subpath (param "TMP"))
+  (subpath (param "SESSIONS"))
+  (subpath (string-append (param "HOME") "/.cache/uv"))
+  (subpath "/dev"))

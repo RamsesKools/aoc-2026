@@ -110,6 +110,18 @@ Local Qwen models run through Ollama (`qwen*` model names, effort `-`), hosted o
 - Hosted models need a one-time `COPILOT_HOME=~/.copilot-bench copilot login`. Local models run offline and need no login.
 - Transcripts are `~/.copilot-bench/session-state/<id>/events.jsonl`, with token counts in the `session.shutdown` event. Hosted cost is in AI credits, local runs cost 0.
 
+## FreeHand workers (FH)
+
+Same flow again (no git, the hub commits), started with `hub/freehand-worker.sh MODEL - "<starter prompt>"` or `hub/bench/launch.sh fh NN RUN`.
+Only local Qwen models through Ollama for now.
+
+- Install once: `uv tool install --python 3.12 freehand-ai==0.1.5` ([FreeHand](https://github.com/microsoft/FreeHand)).
+- FreeHand has no sandbox, so the worker puts a `bash` wrapper on `PATH` that runs every command under `sandbox-exec` with `hub/freehand-sandbox.sb`: no network, and in `/Users` only the workspace, Python and the CA bundle are readable.
+- Matches the Copilot Qwen runs: no reasoning effort, 200k context, 1 hour request timeout. The TUI header shows `high`, but `null` is sent.
+- `mktemp` without a template fails in the sandbox, since macOS ignores `$TMPDIR` there.
+- Transcripts are `~/.freehand-bench/<workspace>-<timestamp>/sessions/<id>/`.
+- `hub.audit_run`, `hub.timing` and `hub/bench/record.py` can't read FreeHand transcripts yet.
+
 ## Codex workers (CDX)
 
 Same flow again (no git, the hub commits), started with `hub/codex-worker.sh MODEL EFFORT "<starter prompt>"` or `hub/bench/launch.sh cdx NN`.

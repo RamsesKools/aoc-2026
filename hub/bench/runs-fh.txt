@@ -1,0 +1,3 @@
+# RUN|MODEL|EFFORT|PR TITLE   (effort - means none; local models run one at a time)
+FH-Qwen3_8_27b_default|qwen3.8:27b|-|FreeHand Qwen 3.8 27b local
+FH-Qwen4_35b_a3b_default|qwen4:35b-a3b-nvfp4|-|FreeHand Qwen 4 35b-a3b local
