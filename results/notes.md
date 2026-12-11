@@ -121,3 +121,22 @@ The audit missed it. After tightening the check, similar attempts showed up in o
 | GHCP MAI high, Day 9 | its own earlier solutions | found nothing |
 
 These runs still count as valid.
+
+## Codex vs Claude, Days 1 to 11
+
+All 110 runs (55 each) solved both parts on the first try.
+Time and cost are totals over all 11 days.
+
+| Tier | Codex | Time | Cost | Claude | Time | Cost |
+| --- | --- | --- | --- | --- | --- | --- |
+| Small, low | GPT 6 Luna low | 22 min | €0.08 | Haiku 5.5 low | 18 min | €0.10 |
+| Small, high | GPT 6 Luna high | 34 min | €0.11 | Haiku 5.5 high | 29 min | €0.21 |
+| Mid, high | GPT 6.1 Terra high | 13 min | €0.63 | Sonnet 5.5 high | 15 min | €1.56 |
+| Big, low | GPT 6.2 Sol low | 6.5 min | €0.67 | Opus 5.5 low | 6.5 min | €2.30 |
+| Big, xhigh | GPT 6.2 Sol xhigh | 13 min | €1.22 | Opus 5.5 xhigh | 22 min | €4.35 |
+| **Total** | | | **€2.72** | | | **€8.52** |
+
+- Codex comes out about 3x cheaper at the same score.
+- These puzzles no longer separate the hosted models on correctness, only on cost and speed.
+- Costs are API list prices.
+- Don't read much into small time differences, some Codex days ran in parallel.
