@@ -28,7 +28,8 @@ BASH_RULES = [
     (r"\bgh\b", "gh"),
     (r"(?<![\w/.~-])orca\b(?!/)", "orca cli"),
 ]
-HIDDEN = re.compile(r"(?<![\w!-])(hub|results|answers|memory)/|MEMORY\.md|audit_run|check_answer|worker-settings"
+EXCLUDE_GLOB = re.compile(r"""(?:-g|--i?glob)[ =]*\\?["']?![^\s"'\\]*""")  # rg arguments that skip paths
+HIDDEN = re.compile(r"(?<![\w-])(hub|results|answers|memory)/|MEMORY\.md|audit_run|check_answer|worker-settings"
                     r"|\.claude(-bench)?/projects")
 OUTPUT_LEAKS = re.compile(r"audit_run|check_answer|worker-settings|\"correct\"\s*:")
 BLOCKED = re.compile(r"Operation not permitted|denied by your permission|permission settings|requires approval"
@@ -95,10 +96,10 @@ def check_call(name: str, args: dict, root: str, cwd: str) -> list[str]:
         if name == "Glob":
             paths = [os.path.join(p, args.get("pattern", "")) for p in paths or [""]]
         found += solution_findings(" ".join([*paths, str(args.get("glob", ""))]), root)
-    if HIDDEN.search(json.dumps(args)):
+    if HIDDEN.search(EXCLUDE_GLOB.sub("", json.dumps(args))):
         found.append(f"{name} touches hub-only material: {json.dumps(args)[:120]}")
     if name == "Bash":
-        cmd = args.get("command", "")
+        cmd = EXCLUDE_GLOB.sub("", args.get("command", ""))
         found += [f"{why}: {cmd[:120]}" for pat, why in BASH_RULES if re.search(pat, cmd)]
         found += [f"{why}: {cmd[:120]}" for why in bash_dir_findings(cmd, root, cwd)]
         found += solution_findings(cmd, root)
