@@ -267,3 +267,4 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 10,FH,GPT_6_Luna,low,1,yes,0,no,yes,16,48,9011,0,14743,120528,,0.7558
 10,FH,GPT_6_Luna,high,1,yes,1,yes,yes,15,45,15104,0,13679,141343,,1.068
 10,FH,Opus_5_5,xhigh,1,yes,1,yes,yes,16,64,13700,0,41474,186903,,51.9007
+10,FH,Sonnet_5_5,high,1,yes,1,yes,yes,13,52,10603,0,28748,111687,,18.9173
