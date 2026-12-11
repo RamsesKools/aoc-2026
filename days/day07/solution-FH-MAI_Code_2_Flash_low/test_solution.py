@@ -1,0 +1,16 @@
+import importlib.util
+
+spec = importlib.util.spec_from_file_location("solution", "days/day07/solution-FH-MAI_Code_2_Flash_low/solution.py")
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+example = '''A is at 10606,13707
+B is +17,-161 from A
+C is -91,+60 from D
+E is at 10379,13888
+G is +0,-0 from H
+SHOVEL is between F and C
+F is at 9960,13817
+D is between E and B'''.splitlines()
+assert module.solve(example) == (10185, 13797)
+print("example ok")
