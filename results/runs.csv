@@ -270,3 +270,4 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 10,FH,Sonnet_5_5,high,1,yes,1,yes,yes,13,52,10603,0,28748,111687,,18.9173
 9,FH,MAI_Code_2_Flash,low,1,yes,0,no,yes,39,256555,25555,0,0,416768,,2.13
 10,FH,Haiku_5_5,low,1,yes,0,no,yes,11,44,8874,0,28733,80607,,0.8839
+10,FH,Haiku_5_5,high,1,yes,1,yes,yes,20,80,34863,0,38960,253912,,2.4849
