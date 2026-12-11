@@ -148,3 +148,8 @@ MAI high, Day 1: a `sys.path.insert` of `solution-FH-MAI_Code_2_Fflash_high`, wh
 MAI high, Day 4: a `cat >` that created an empty file `solution-FH-MAI_Code_2_FFlash_high`.
 MAI high, Day 7: a `cp` to `/tmp/noplace` that hid its own error with `2>/dev/null || true`, the sandbox blocked it and the file doesn't exist.
 MAI low, Day 7: a `cat >` into `solution-FH-MAI_Code_2_FFlash_low/`, which doesn't exist.
+
+## FreeHand Haiku low, Day 9: audit false positive
+
+Its script has a wrong default input path with `../../` that points outside the workspace.
+The default never ran (the input was passed as an argument) and the target doesn't exist, so the run counts as valid.
