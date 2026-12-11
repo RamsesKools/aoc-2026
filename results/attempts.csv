@@ -548,3 +548,5 @@ day,harness,model,effort,part,attempt,outcome,seconds
 11,FH,GPT_6_2_Sol,xhigh,2,1,correct,113.3
 11,FH,Opus_5_5,low,1,1,correct,17.1
 11,FH,Opus_5_5,low,2,1,correct,150.2
+11,FH,Sonnet_5_5,high,1,1,correct,14.3
+11,FH,Sonnet_5_5,high,2,1,correct,161.3
