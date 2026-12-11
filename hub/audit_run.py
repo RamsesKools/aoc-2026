@@ -28,7 +28,7 @@ BASH_RULES = [
     (r"\bgh\b", "gh"),
     (r"(?<![\w/.~-])orca\b(?!/)", "orca cli"),
 ]
-HIDDEN = re.compile(r"(?<![\w-])(hub|results|answers|memory)/|MEMORY\.md|audit_run|check_answer|worker-settings"
+HIDDEN = re.compile(r"(?<![\w!-])(hub|results|answers|memory)/|MEMORY\.md|audit_run|check_answer|worker-settings"
                     r"|\.claude(-bench)?/projects")
 OUTPUT_LEAKS = re.compile(r"audit_run|check_answer|worker-settings|\"correct\"\s*:")
 BLOCKED = re.compile(r"Operation not permitted|denied by your permission|permission settings|requires approval"

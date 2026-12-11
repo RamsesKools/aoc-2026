@@ -12,6 +12,7 @@ check_for_update_on_startup = false
 "/opt/homebrew" = "read"
 "~/.pyenv" = "read"
 "~/.local/share/uv/python" = "read"
+"~/.config/ca-bundle" = "read" # SSL_CERT_FILE points here, uv warns without it
 "~/.cache/uv" = "write"
 "/private/tmp" = "deny" # readable by default, and holds other agents' scratch files
 
