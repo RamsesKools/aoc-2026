@@ -98,3 +98,8 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 11,GHCP,MAI_Code_2_Flash,high,1,yes,1,yes,yes,34,154569,20398,7351,0,762368,,1.664
 11,GHCP,Qwen3_8_27b,default,1,yes,1,yes,yes,28,60826,14438,0,0,492181,,0.0
 11,GHCP,Qwen4_35b_a3b,default,1,yes,1,yes,yes,37,24951,48972,0,0,1294173,,0.0
+1,CDX,GPT_6_Luna,low,1,yes,1,yes,yes,11,33,1988,327,16462,129988,0.004,
+1,CDX,GPT_6_1_Terra,high,1,yes,1,yes,yes,13,39,2795,649,13405,135827,0.0346,
+1,CDX,GPT_6_2_Sol,low,1,yes,1,yes,yes,9,27,1103,0,14277,79393,0.0504,
+1,CDX,GPT_6_2_Sol,xhigh,1,yes,1,yes,yes,10,30,2583,664,12906,93916,0.0622,
+1,CDX,GPT_6_Luna,high,1,yes,1,yes,yes,13,39,4216,1803,15140,140855,0.005,
