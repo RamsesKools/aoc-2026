@@ -178,3 +178,8 @@ Their Part Two isn't comparable with other runs.
 The run searched `~/.cache` for a SAT solver package (`find ... -iname '*z3*'`).
 The sandbox hid everything, so the command returned nothing and the run counts as valid.
 It didn't submit a Part Two answer before its 3h deadline.
+
+## CC Sonnet low, Day 9: audit false positive
+
+Flagged as a package install, but the command only looked for a SAT solver (`uv pip list; ls ~/.cache/uv; which z3 ...`).
+Nothing was installed, and the output held only cache folder names, so the run counts as valid.
