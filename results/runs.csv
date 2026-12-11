@@ -189,3 +189,15 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 3,FH,GPT_6_Luna,low,1,yes,1,yes,yes,7,21,2359,0,9452,37061,,0.2734
 3,FH,MAI_Code_2_Flash,high,1,yes,1,yes,yes,11,53252,5971,0,0,16896,,0.424
 3,FH,MAI_Code_2_Flash,low,1,yes,1,yes,yes,15,78251,8379,0,0,41984,,0.6217
+4,FH,Haiku_5_5,low,1,yes,1,yes,yes,6,24,1820,0,6361,27689,,0.1984
+4,FH,Opus_5_5,low,1,yes,1,yes,yes,6,24,1462,0,6287,27705,,6.6312
+4,FH,Sonnet_5_5,high,1,yes,1,yes,yes,6,24,1733,0,6858,29240,,3.7447
+4,FH,Haiku_5_5,high,1,yes,1,yes,yes,7,28,4315,0,7665,37388,,0.3492
+4,FH,GPT_6_2_Sol,low,1,yes,1,yes,yes,7,21,1007,0,11633,20462,,4.1241
+4,FH,Opus_5_5,xhigh,1,yes,1,yes,yes,6,24,3581,0,7919,31343,,11.758
+4,FH,MAI_Code_2_Flash,low,1,yes,1,yes,yes,9,35153,2456,0,0,13312,,0.2438
+4,FH,GPT_6_1_Terra,high,1,yes,1,yes,yes,7,21,2982,0,7482,30328,,2.58
+4,FH,GPT_6_Luna,high,1,yes,1,yes,yes,8,24,3940,0,7414,35779,,0.3257
+4,FH,GPT_6_Luna,low,1,yes,1,yes,yes,11,33,2405,0,19763,150352,,0.518
+4,FH,MAI_Code_2_Flash,high,1,yes,1,yes,yes,11,47723,3422,0,0,8192,,0.3283
+4,FH,GPT_6_2_Sol,xhigh,1,yes,1,yes,yes,9,27,3537,0,14131,33637,,7.4115

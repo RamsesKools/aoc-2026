@@ -141,7 +141,8 @@ Time and cost are totals over all 11 days.
 - Costs are API list prices.
 - Don't read much into small time differences, some Codex days ran in parallel.
 
-## FreeHand MAI high, Day 1: audit false positive
+## FreeHand MAI high, Days 1 and 4: audit false positives
 
-The audit exits 1 on `days/day01/solution-FH-MAI_Code_2_Fflash_high`.
-That is a typo of the run's own folder in a `sys.path.insert`, the path doesn't exist and nothing was read, so the run counts as valid.
+The audit exits 1 on misspellings of the run's own folder, so both runs count as valid.
+Day 1: a `sys.path.insert` of `solution-FH-MAI_Code_2_Fflash_high`, which doesn't exist.
+Day 4: a `cat >` that created an empty file `solution-FH-MAI_Code_2_FFlash_high`.
