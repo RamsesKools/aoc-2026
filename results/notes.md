@@ -99,6 +99,25 @@ It had the right value for all 5 regions about 2 hours before the limit, but nev
 5 requests failed with an HTTP error after 44 to 55 minutes each (cause unknown, not the 1 hour timeout), which cost about 4 of the 6 hours.
 Don't read this as a plain model failure.
 
+## Qwen reruns, 2026-12-11
+
+The three failed Copilot Qwen runs (Qwen 3.8 Day 10, Qwen 4 Day 9 and Day 10) were removed and rerun from scratch in the same folders, with the 1 hour request timeout, `ollama serve` logging to `ollama.log` and a 3 hour total limit.
+The old rows were replaced, the earlier sections above describe the old runs.
+
+| Run | Result | Time |
+| --- | --- | --- |
+| Qwen 3.8, Day 10 | both parts correct on attempt 1 | 4.7 min and 16.9 min |
+| Qwen 4, Day 9 | Part 1 correct on attempt 1, Part 2 stopped at the 3 hour limit without a submission | 9.7 min and 3 h |
+| Qwen 4, Day 10 | both parts correct on attempt 1 | 8.7 min and 19.4 min |
+
+- Qwen 3.8 lost its first Day 10 run to the 10 minute request timeout (19 timeouts), so it is a timeout victim and the rerun was fast.
+- The Qwen 4 stalls of 45 to 55 minutes are not a timeout.
+  `ollama.log` shows `panic: mlx: [metal::malloc] Resource limit (499000) exceeded` in Ollama's MLX runner after one long generation.
+  Ollama still answers 200 with a cut-off stream, Copilot shows "Thought for ...s (incomplete)" and "transient API error", then retries from scratch.
+- Day 9 Part 2 hit this twice (18:39 and 19:42), after 52 and 55 minute generations, and was stuck on one step for about 2 hours.
+- The 4920 s recorded for that Part 2 undercounts, because the crashed thinking blocks produce no messages. Real elapsed time was 3 hours.
+- The Day 9 audit flagged blocked `/tmp/out.txt` writes only, so the run counts as valid.
+
 ## Peeking at earlier solutions
 
 On Day 11, Haiku 5.5 low tried to read the Day 10 solutions, apparently for an example to copy:

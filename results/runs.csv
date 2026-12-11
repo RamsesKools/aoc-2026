@@ -505,3 +505,4 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 10,FH,Sonnet_5_5,low,1,yes,1,yes,yes,11,44,6514,0,21882,78965,,12.7829
 10,GHCP,Qwen3_8_27b,default,1,yes,1,yes,yes,25,20562,29782,0,0,754312,,0.0
 9,GHCP,Qwen4_35b_a3b,default,1,yes,0,no,yes,33,163942,130619,0,0,1229372,,0.0
+10,GHCP,Qwen4_35b_a3b,default,1,yes,1,yes,yes,43,66152,82336,0,0,2440585,,0.0
