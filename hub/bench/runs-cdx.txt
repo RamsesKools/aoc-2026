@@ -4,3 +4,4 @@ CDX-GPT_6_Luna_high|ai4ci-gpt-6-luna|high|CDX GPT 6 Luna high
 CDX-GPT_6_1_Terra_high|ai4ci-gpt-6.1-terra|high|CDX GPT 6.1 Terra high
 CDX-GPT_6_2_Sol_low|ai4ci-gpt-6.2-sol|low|CDX GPT 6.2 Sol low
 CDX-GPT_6_2_Sol_xhigh|ai4ci-gpt-6.2-sol|xhigh|CDX GPT 6.2 Sol xhigh
+CDX-GPT_6_1_Terra_low|ai4ci-gpt-6.1-terra|low|CDX GPT 6.1 Terra low

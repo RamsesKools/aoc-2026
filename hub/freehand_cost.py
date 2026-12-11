@@ -19,6 +19,10 @@ PRICES = {
     "gpt-6.1-terra": (100, 125, 5, 500),
     "gpt-6.2-sol": (200, 250, 10, 1000),
     "mai-code-2-flash": (5, 0, 0.5, 25),  # includes the 50% promo
+    "gemini-4-hydrogen": (150, 0, 7.5, 750),
+    "gemini-4-neon": (300, 0, 15, 1500),
+    "gemini-4-carbon": (400, 0, 20, 2000),
+    "gemini-4-argon": (400, 0, 20, 2000),
 }
 # Higher prices above this prompt size. The other models' limits are above the worker's context window.
 LONG_PRICES = {"claude-haiku-5.5": (100_000, (50, 62.5, 5, 250))}

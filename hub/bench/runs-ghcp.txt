@@ -3,3 +3,11 @@ GHCP-MAI_Code_2_Flash_low|mai-code-2-flash|low|GHCP MAI Code 2 Flash low
 GHCP-MAI_Code_2_Flash_high|mai-code-2-flash|high|GHCP MAI Code 2 Flash high
 GHCP-Qwen3_8_27b_default|qwen3.8:27b|-|GHCP Qwen 3.8 27b local
 GHCP-Qwen4_35b_a3b_default|qwen4:35b-a3b-nvfp4|-|GHCP Qwen 4 35b-a3b local
+GHCP-Gemini_4_Hydrogen_low|gemini-4-hydrogen|low|GHCP Gemini 4 Hydrogen low
+GHCP-Gemini_4_Hydrogen_high|gemini-4-hydrogen|high|GHCP Gemini 4 Hydrogen high
+GHCP-Gemini_4_Neon_low|gemini-4-neon|low|GHCP Gemini 4 Neon low
+GHCP-Gemini_4_Neon_high|gemini-4-neon|high|GHCP Gemini 4 Neon high
+GHCP-Gemini_4_Carbon_low|gemini-4-carbon|low|GHCP Gemini 4 Carbon low
+GHCP-Gemini_4_Carbon_high|gemini-4-carbon|high|GHCP Gemini 4 Carbon high
+GHCP-Gemini_4_Argon_low|gemini-4-argon|low|GHCP Gemini 4 Argon low
+GHCP-Gemini_4_Argon_high|gemini-4-argon|high|GHCP Gemini 4 Argon high

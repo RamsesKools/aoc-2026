@@ -4,3 +4,4 @@ CC-Haiku_5_5_high|claude-haiku-5-5|high|CC Haiku 5.5 high
 CC-Sonnet_5_5_high|claude-sonnet-5-5|high|CC Sonnet 5.5 high
 CC-Opus_5_5_low|claude-opus-5-5|low|CC Opus 5.5 low
 CC-Opus_5_5_xhigh|claude-opus-5-5|xhigh|CC Opus 5.5 xhigh
+CC-Sonnet_5_5_low|claude-sonnet-5-5|low|CC Sonnet 5.5 low

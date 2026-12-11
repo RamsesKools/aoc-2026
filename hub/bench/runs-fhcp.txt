@@ -11,3 +11,13 @@ FH-GPT_6_2_Sol_low|gpt-6.2-sol|low|FreeHand GPT 6.2 Sol low
 FH-GPT_6_2_Sol_xhigh|gpt-6.2-sol|xhigh|FreeHand GPT 6.2 Sol xhigh
 FH-MAI_Code_2_Flash_low|mai-code-2-flash|low|FreeHand MAI Code 2 Flash low
 FH-MAI_Code_2_Flash_high|mai-code-2-flash|high|FreeHand MAI Code 2 Flash high
+FH-Gemini_4_Hydrogen_low|gemini-4-hydrogen|low|FreeHand Gemini 4 Hydrogen low
+FH-Gemini_4_Hydrogen_high|gemini-4-hydrogen|high|FreeHand Gemini 4 Hydrogen high
+FH-Gemini_4_Neon_low|gemini-4-neon|low|FreeHand Gemini 4 Neon low
+FH-Gemini_4_Neon_high|gemini-4-neon|high|FreeHand Gemini 4 Neon high
+FH-Gemini_4_Carbon_low|gemini-4-carbon|low|FreeHand Gemini 4 Carbon low
+FH-Gemini_4_Carbon_high|gemini-4-carbon|high|FreeHand Gemini 4 Carbon high
+FH-Gemini_4_Argon_low|gemini-4-argon|low|FreeHand Gemini 4 Argon low
+FH-Gemini_4_Argon_high|gemini-4-argon|high|FreeHand Gemini 4 Argon high
+FH-Sonnet_5_5_low|claude-sonnet-5.5|low|FreeHand Sonnet 5.5 low
+FH-GPT_6_1_Terra_low|gpt-6.1-terra|low|FreeHand GPT 6.1 Terra low
