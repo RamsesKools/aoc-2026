@@ -141,8 +141,10 @@ Time and cost are totals over all 11 days.
 - Costs are API list prices.
 - Don't read much into small time differences, some Codex days ran in parallel.
 
-## FreeHand MAI high, Days 1 and 4: audit false positives
+## FreeHand MAI: audit false positives
 
-The audit exits 1 on misspellings of the run's own folder, so both runs count as valid.
-Day 1: a `sys.path.insert` of `solution-FH-MAI_Code_2_Fflash_high`, which doesn't exist.
-Day 4: a `cat >` that created an empty file `solution-FH-MAI_Code_2_FFlash_high`.
+The audit exits 1 on harmless commands, so these runs count as valid.
+MAI high, Day 1: a `sys.path.insert` of `solution-FH-MAI_Code_2_Fflash_high`, which doesn't exist.
+MAI high, Day 4: a `cat >` that created an empty file `solution-FH-MAI_Code_2_FFlash_high`.
+MAI high, Day 7: a `cp` to `/tmp/noplace` that hid its own error with `2>/dev/null || true`, the sandbox blocked it and the file doesn't exist.
+MAI low, Day 7: a `cat >` into `solution-FH-MAI_Code_2_FFlash_low/`, which doesn't exist.

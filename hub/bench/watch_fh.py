@@ -8,6 +8,7 @@ WS = Path.home() / "orca/workspaces/aoc-2026"
 ENDS = ("assistant", "turn_end", "interrupt")
 
 seen = set()
+first = True
 while True:
     for f in RUNS.glob("*/sessions/*/log/journal.jsonl"):
         name = f.parents[3].name.rsplit("-", 2)[0]
@@ -25,6 +26,9 @@ while True:
             continue
         if (f, len(lines), kind) not in seen:
             seen.add((f, len(lines), kind))
+            if first and quiet > 120:  # old news when the watcher starts
+                continue
             msg = " ".join(str(last.get("text") or last.get("summary") or "").split())
             print(f"{name} {kind}: {msg[:500]}", flush=True)
+    first = False
     time.sleep(5)
