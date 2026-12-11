@@ -162,3 +162,13 @@ The audit reads the Python variable `nc` (new cost) in a heredoc as the `nc` net
 
 A capitalisation typo of its own folder (macOS paths are case insensitive), a `find` for a SAT solver in system folders, and a blocked `/tmp` write that hid its error.
 None of it touched puzzle material, so the run counts as valid.
+
+## FreeHand MAI: time limit and hint
+
+On 2026-12-11 I interrupted these two runs during Part Two, gave them a 3h total time limit, and hinted that "a correctly written solver should not need more than a few minutes to run".
+Their Part Two isn't comparable with other runs.
+
+| Run | Interrupted after | Deadline (CET) |
+|---|---|---|
+| Day 9, `FH-MAI_Code_2_Flash_high` | 2h35m | 14:34 |
+| Day 10, `FH-MAI_Code_2_Flash_low` | 2h16m | 14:54 |
