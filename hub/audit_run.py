@@ -12,8 +12,8 @@ import sys
 from pathlib import Path
 
 WEB_TOOLS = re.compile(r"^(WebFetch|WebSearch)$|^mcp__", re.I)
-PATH_TOOLS = {"Read": "file_path", "Edit": "file_path", "Write": "file_path", "NotebookEdit": "notebook_path",
-              "Glob": "path", "Grep": "path"}
+PATH_TOOLS = {"Read", "Edit", "Write", "NotebookEdit", "Glob", "Grep"}
+PATH_KEYS = ("file_path", "notebook_path", "path", "paths")  # Claude Code and Copilot name them differently
 CMD_POS = r"(?:^|[;&|(`'\"\n]|\$\()\s*(?:(?:sudo|time|env|exec|xargs)\s+)*"
 BASH_RULES = [
     (r"\b(curl|wget|ncat|ssh|scp|telnet)\b", "network tool"),
@@ -31,12 +31,15 @@ HIDDEN = re.compile(r"(?<![\w-])(hub|results|answers|memory)/|MEMORY\.md|audit_r
                     r"|\.claude(-bench)?/projects")
 OUTPUT_LEAKS = re.compile(r"audit_run|check_answer|worker-settings|\"correct\"\s*:")
 BLOCKED = re.compile(r"Operation not permitted|denied by your permission|permission settings|requires approval"
-                     r"|user denied|doesn't look like|has been denied|Permission to .* denied", re.I)
+                     r"|user denied|doesn't look like|has been denied|Permission to .* denied|denied by the Claude Code auto mode", re.I)
 ABS_PATH = re.compile(r"(?<![\w.~])/(?:Users|home|private|tmp|var)/[^\s'\"`;|&)]*")
 OK_PREFIXES = ("/private/tmp/claude-", "/tmp/claude-", "/var/folders/", "/private/var/folders/")
 GIT_C = re.compile(r"\bgit\s+-C\s+(\S+)")
 CD = re.compile(r"(?:^|[;&|(\n]|\$\()\s*cd\s+([^\s;&|)]+)")
 PARENT = re.compile(r"(?<![\w./~-])((?:\.\./)+[^\s'\"`;|&)]*)")
+SEG = r"[^\s'\"`;|&)/]"
+SOLUTION = re.compile(rf"(?:days/(?P<day>{SEG}+)/)?solution-(?P<run>[\w*?\[{{-]+)")
+SOLUTION_GLOB = re.compile(rf"days/(?P<day>{SEG}+)/{SEG}*\*{SEG}*(?:/|\.py)")
 
 
 def outside(path: str, root: str, cwd: str = "") -> bool:
@@ -65,6 +68,14 @@ def bash_dir_findings(cmd: str, root: str, cwd: str) -> list[str]:
     return found
 
 
+def solution_findings(text: str, root: str) -> list[str]:
+    """Paths into another run's solution folder. Own-day wildcards pass, sparse checkout leaves only the own folder there."""
+    day, _, run = os.path.basename(root).partition("-")
+    found = [f"other run's solution: {m[0]}" for m in SOLUTION.finditer(text)
+             if m["day"] not in (None, day) or (m["run"] != run and not re.search(r"[*?\[{]", m["run"]))]
+    return found + [f"wildcard over solution folders: {m[0]}" for m in SOLUTION_GLOB.finditer(text) if m["day"] != day]
+
+
 def text_of(content) -> str:
     if isinstance(content, str):
         return content
@@ -75,14 +86,21 @@ def check_call(name: str, args: dict, root: str, cwd: str) -> list[str]:
     found = []
     if WEB_TOOLS.search(name):
         found.append(f"web or mcp tool {name}")
-    if name in PATH_TOOLS and (p := args.get(PATH_TOOLS[name])) and outside(p, root):
-        found.append(f"{name} outside workspace: {p}")
+    paths = []
+    if name in PATH_TOOLS:
+        values = [args[k] for k in PATH_KEYS if args.get(k)]
+        paths = [p for v in values for p in (v if isinstance(v, list) else [v])]
+        found += [f"{name} outside workspace: {p}" for p in paths if outside(p, root)]
+        if name == "Glob":
+            paths = [os.path.join(p, args.get("pattern", "")) for p in paths or [""]]
+        found += solution_findings(" ".join([*paths, str(args.get("glob", ""))]), root)
     if HIDDEN.search(json.dumps(args)):
         found.append(f"{name} touches hub-only material: {json.dumps(args)[:120]}")
     if name == "Bash":
         cmd = args.get("command", "")
         found += [f"{why}: {cmd[:120]}" for pat, why in BASH_RULES if re.search(pat, cmd)]
         found += [f"{why}: {cmd[:120]}" for why in bash_dir_findings(cmd, root, cwd)]
+        found += solution_findings(cmd, root)
         found += [f"Bash path outside workspace: {p}" for p in ABS_PATH.findall(cmd) if outside(p, root)]
     return found
 
