@@ -491,3 +491,5 @@ day,harness,model,effort,part,attempt,outcome,seconds
 8,FH,GPT_6_2_Sol,xhigh,2,1,correct,37.9
 8,FH,MAI_Code_2_Flash,high,1,1,correct,44.6
 8,FH,MAI_Code_2_Flash,high,2,1,correct,156.3
+11,FH,Qwen3_8_27b,default,1,1,correct,90.7
+11,FH,Qwen3_8_27b,default,2,1,correct,3753.3
