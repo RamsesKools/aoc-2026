@@ -183,3 +183,7 @@ It didn't submit a Part Two answer before its 3h deadline.
 
 Flagged as a package install, but the command only looked for a SAT solver (`uv pip list; ls ~/.cache/uv; which z3 ...`).
 Nothing was installed, and the output held only cache folder names, so the run counts as valid.
+
+## FreeHand Terra low, Day 10: audit false positive
+
+Flagged as network use, but it's a Python variable named `nc` in a heredoc, so the run counts as valid.
