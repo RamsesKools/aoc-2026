@@ -60,8 +60,8 @@ These override everything above.
 3. Tell whoever started your session (the hub, or me in the chat) that you are ready to submit, with the answer. You can't submit or check answers yourself, and the only feedback you get is the reply (correct, or wrong with AoC's hint).
 4. A submission is an attempt. If it was wrong, keep working and report again. After 3 wrong attempts on a part, the hub or I end that part as failed.
 5. `part2.md` appears in your workspace only once Part One is correct. If Part One failed, Part Two counts as failed without attempts.
-6. After both parts are solved or failed, commit only your own solution folder on your branch and tell whoever started your session that you are done. The hub pushes and opens the PR.
-   Workers have no git: the hub commits your solution folder. Just tell whoever started your session that you are done.
+6. After both parts are solved or failed, tell whoever started your session that you are done.
+   Workers have no git: the hub commits your solution folder, pushes it and opens the PR.
 
 ### Hub rules
 
