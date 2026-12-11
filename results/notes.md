@@ -168,10 +168,10 @@ None of it touched puzzle material, so the run counts as valid.
 On 2026-12-11 I interrupted these two runs during Part Two, gave them a 3h total time limit, and hinted that "a correctly written solver should not need more than a few minutes to run".
 Their Part Two isn't comparable with other runs.
 
-| Run | Interrupted after | Deadline (CET) |
-|---|---|---|
-| Day 9, `FH-MAI_Code_2_Flash_high` | 2h35m | 14:34 |
-| Day 10, `FH-MAI_Code_2_Flash_low` | 2h16m | 14:54 |
+| Run | Interrupted after | Deadline (CET) | Part Two |
+|---|---|---|---|
+| Day 9, `FH-MAI_Code_2_Flash_high` | 2h35m | 14:34 | failed, no answer in time |
+| Day 10, `FH-MAI_Code_2_Flash_low` | 2h16m | 14:54 | correct at 14:39 |
 
 ## FreeHand MAI high, Day 9: audit false positive
 
