@@ -120,7 +120,7 @@ Only local Qwen models through Ollama for now.
 - Matches the Copilot Qwen runs: no reasoning effort, 200k context, 1 hour request timeout. The TUI header shows `high`, but `null` is sent.
 - `mktemp` without a template fails in the sandbox, since macOS ignores `$TMPDIR` there.
 - Transcripts are `~/.freehand-bench/<workspace>-<timestamp>/sessions/<id>/`.
-- `hub.audit_run`, `hub.timing` and `hub/bench/record.py` can't read FreeHand transcripts yet.
+- The `log/journal.jsonl` in there is what `hub.audit_run`, `hub.timing` and `hub.freehand_cost` read.
 
 ## Codex workers (CDX)
 

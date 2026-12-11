@@ -13,7 +13,7 @@ The session id in the file name is the key that links a run to its codeburn cost
 
 One row per run.
 
-- `day`, `harness` (CC, GHCP, CDX), `model` (e.g. `Opus_5_5`), `effort`: from the workspace name.
+- `day`, `harness` (CC, GHCP, CDX, FH), `model` (e.g. `Opus_5_5`), `effort`: from the workspace name.
 - `part1_attempts`, `part2_attempts`: the number of answers the worker submitted for that part, counted from the hub's replies. 0 for Part Two means Part One failed, or the worker gave up on Part Two without submitting (then `part2_correct` is `no` and attempts.csv has no Part Two row).
 - `part1_correct`, `part2_correct`: `yes` or `no`. One-shot means correct with 1 attempt.
 - `valid`: `yes` unless `hub.audit_run` exits 1. Exit 2 (blocked attempts only) is the hub's call.
@@ -22,6 +22,7 @@ One row per run.
   CDX runs use `hub.cost --codex` and the transcript is `~/.codex-bench/sessions/<date>/rollout-*-<session id>.jsonl`.
 - `cost_aic`: GHCP runs only, Copilot AI credits from `hub.copilot_cost` (the `cost_eur` cell is then empty). Local models cost 0.
   For GHCP, `calls`..`cache_read` come from `hub.copilot_cost` and the transcript is `~/.copilot-bench/session-state/<session id>/events.jsonl`.
+- FH runs: `calls`..`cache_read` and `cost_eur` (0, local models only) come from `hub.freehand_cost`, and the transcript is `~/.freehand-bench/<workspace>-<timestamp>/sessions/<id>/log/journal.jsonl`.
 
 ## attempts.csv
 

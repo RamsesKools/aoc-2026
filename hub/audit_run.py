@@ -1,8 +1,8 @@
-"""Audit a Claude Code, Copilot CLI or Codex worker transcript for benchmark rule violations.
+"""Audit a Claude Code, Copilot CLI, Codex or FreeHand worker transcript for benchmark rule violations.
 
 Usage: uv run python -m hub.audit_run TRANSCRIPT.jsonl
-Transcripts live in ~/.claude-bench/projects/<workspace>/, ~/.copilot-bench/session-state/<id>/events.jsonl
-and ~/.codex-bench/sessions/<date>/rollout-*.jsonl.
+Transcripts live in ~/.claude-bench/projects/<workspace>/, ~/.copilot-bench/session-state/<id>/events.jsonl,
+~/.codex-bench/sessions/<date>/rollout-*.jsonl and ~/.freehand-bench/<run>/sessions/<id>/log/journal.jsonl.
 Exit code: 0 clean, 1 unblocked violations (run invalid), 2 only attempts blocked by the sandbox or permissions.
 """
 
@@ -207,9 +207,32 @@ def audit_codex(transcript: Path) -> list[tuple[str, str]]:
     return findings + [(v, "unblocked") for v in extra]
 
 
+def audit_freehand(transcript: Path) -> list[tuple[str, str]]:
+    session = transcript.resolve().parents[1]
+    root = json.loads((session / "session.json").read_text())["cwd"]
+    calls: dict[int, list[str]] = {}
+    results: dict[int, str] = {}
+    extra: list[tuple[str, str]] = []
+    call, cmd = -1, ""
+    for i, line in enumerate(transcript.read_text().splitlines()):
+        rec = json.loads(line)
+        if rec["kind"] == "tool_call" and rec["tool"] == "bash":  # the only tool FreeHand runs
+            call, cmd = i, json.loads(rec["args"]).get("command", "")
+            # The model manages its context by editing its own session folder
+            calls[call] = check_call("Bash", {"command": cmd.replace(str(session), "$FREEHAND_SESSION")}, root, root)
+        elif rec["kind"] == "tool_result":
+            out = Path(rec["output"]).read_text(errors="replace").removeprefix(f"$ {cmd}\n")
+            results[call] = out
+            if OUTPUT_LEAKS.search(out):
+                extra.append(("hidden material in tool output", out[:100]))
+    findings = [(v, "blocked" if BLOCKED.search(results.get(i, "")) else "unblocked") for i, vs in calls.items() for v in vs]
+    return findings + [(v, "unblocked") for v in extra]
+
+
 def main() -> None:
     path = Path(sys.argv[1])
-    parse = audit_copilot if path.name == "events.jsonl" else audit_codex if path.name.startswith("rollout-") else audit
+    parsers = {"events.jsonl": audit_copilot, "journal.jsonl": audit_freehand}
+    parse = audit_codex if path.name.startswith("rollout-") else parsers.get(path.name, audit)
     findings = parse(path)
     for what, status in findings:
         print(f"{status.upper():9} {what}")

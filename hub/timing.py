@@ -1,4 +1,4 @@
-"""Wall-clock time per attempt from a Claude Code, Copilot CLI or Codex worker transcript.
+"""Wall-clock time per attempt from a Claude Code, Copilot CLI, Codex or FreeHand worker transcript.
 
 Usage: uv run python -m hub.timing TRANSCRIPT.jsonl LABEL...
 Each prompt the hub sent (the starter prompt, an unlock, wrong-answer feedback, commit instructions) starts a segment
@@ -9,7 +9,7 @@ LABEL names the segments in order, e.g. p1a1 p2a1 commit. Prints CSV: label, sta
 import csv
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -22,6 +22,14 @@ def segments(transcript: Path) -> list[tuple[str, str]]:
     ends: list[str] = []
     for line in transcript.read_text().splitlines():
         rec = json.loads(line)
+        if kind := rec.get("kind"):  # FreeHand
+            at = datetime.fromtimestamp(rec["ts"], timezone.utc).isoformat()
+            if kind == "user" and not rec.get("context_only"):
+                starts.append(at)
+                ends.append(at)
+            elif kind in ("model_call", "assistant", "tool_result") and starts:
+                ends[-1] = at
+            continue
         event = rec["payload"].get("type") if rec.get("type") == "event_msg" else None  # Codex
         if rec.get("type") == "user.message" or event == "task_started":
             starts.append(rec["timestamp"])

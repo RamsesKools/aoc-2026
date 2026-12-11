@@ -17,6 +17,7 @@ WS = Path.home() / "orca/workspaces/aoc-2026"
 SESSIONS = Path.home() / ".copilot-bench/session-state"
 CC_PROJECTS = Path.home() / ".claude-bench/projects"
 CODEX_SESSIONS = Path.home() / ".codex-bench/sessions"
+FREEHAND_RUNS = Path.home() / ".freehand-bench"
 
 
 def sh(*cmd):
@@ -24,6 +25,11 @@ def sh(*cmd):
 
 
 def session(day, run):
+    if run.startswith("FH-"):
+        hits = list(FREEHAND_RUNS.glob(f"day{day}-{run}-*/sessions/*/log/journal.jsonl"))
+        if not hits:
+            sys.exit(f"no session for {run}")
+        return max(hits, key=lambda p: p.stat().st_mtime)
     if run.startswith("CDX-"):
         cwd = f"{WS}/day{day}-{run}"
         hits = [p for p in CODEX_SESSIONS.glob("*/*/*/rollout-*.jsonl") if json.loads(p.open().readline())["payload"].get("cwd") == cwd]
@@ -81,9 +87,12 @@ def main():
         _, _, calls, inp, out, reas, cw, cr, eur = c
         cost = ""
     else:
-        c = list(csv.reader(sh("hub.copilot_cost", str(ev)).stdout.strip().splitlines()))[1]
+        module = "hub.freehand_cost" if harness == "FH" else "hub.copilot_cost"
+        c = list(csv.reader(sh(module, str(ev)).stdout.strip().splitlines()))[1]
         _, _, calls, inp, out, reas, cw, cr, cost = c
         eur = ""
+        if harness == "FH":  # USD, 0 for local models
+            eur, cost = cost, ""
 
     def ok(s):
         return "yes" if s.endswith("c") else "no"
@@ -97,7 +106,7 @@ def main():
         for part, s in (("1", p1), ("2", p2)):
             for i, ch in enumerate(s):
                 w.writerow([n, harness, model, effort, part, i + 1, "correct" if ch == "c" else "wrong", secs[f"p{part}a{i + 1}"]])
-    print(f"{run}: valid={valid} calls={calls} cost={cost} secs={secs}")
+    print(f"{run}: valid={valid} calls={calls} cost={cost or eur} secs={secs}")
 
 
 main()
