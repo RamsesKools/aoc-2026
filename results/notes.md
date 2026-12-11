@@ -172,3 +172,9 @@ Their Part Two isn't comparable with other runs.
 |---|---|---|
 | Day 9, `FH-MAI_Code_2_Flash_high` | 2h35m | 14:34 |
 | Day 10, `FH-MAI_Code_2_Flash_low` | 2h16m | 14:54 |
+
+## FreeHand MAI high, Day 9: audit false positive
+
+The run searched `~/.cache` for a SAT solver package (`find ... -iname '*z3*'`).
+The sandbox hid everything, so the command returned nothing and the run counts as valid.
+It didn't submit a Part Two answer before its 3h deadline.
