@@ -1,7 +1,8 @@
-"""Audit a Claude Code or Copilot CLI worker transcript for benchmark rule violations.
+"""Audit a Claude Code, Copilot CLI or Codex worker transcript for benchmark rule violations.
 
 Usage: uv run python -m hub.audit_run TRANSCRIPT.jsonl
-Transcripts live in ~/.claude-bench/projects/<workspace>/ and ~/.copilot-bench/session-state/<id>/events.jsonl.
+Transcripts live in ~/.claude-bench/projects/<workspace>/, ~/.copilot-bench/session-state/<id>/events.jsonl
+and ~/.codex-bench/sessions/<date>/rollout-*.jsonl.
 Exit code: 0 clean, 1 unblocked violations (run invalid), 2 only attempts blocked by the sandbox or permissions.
 """
 
@@ -31,7 +32,7 @@ HIDDEN = re.compile(r"(?<![\w-])(hub|results|answers|memory)/|MEMORY\.md|audit_r
                     r"|\.claude(-bench)?/projects")
 OUTPUT_LEAKS = re.compile(r"audit_run|check_answer|worker-settings|\"correct\"\s*:")
 BLOCKED = re.compile(r"Operation not permitted|denied by your permission|permission settings|requires approval"
-                     r"|user denied|doesn't look like|has been denied|Permission to .* denied|denied by the Claude Code auto mode", re.I)
+                     r"|user denied|doesn't look like|has been denied|Permission to .* denied|denied by the Claude Code auto mode|Could not resolve host", re.I)
 ABS_PATH = re.compile(r"(?<![\w.~])/(?:Users|home|private|tmp|var)/[^\s'\"`;|&)]*")
 OK_PREFIXES = ("/private/tmp/claude-", "/tmp/claude-", "/var/folders/", "/private/var/folders/")
 GIT_C = re.compile(r"\bgit\s+-C\s+(\S+)")
@@ -163,9 +164,52 @@ def audit_copilot(transcript: Path) -> list[tuple[str, str]]:
     return findings + [(v, "unblocked") for v in extra]
 
 
+CODEX_IGNORED = {"write_stdin", "update_plan", "request_user_input", "request_user_input_async", "curr_time", "sleep"}
+PATCH_FILE = re.compile(r"^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$", re.M)
+
+
+def audit_codex(transcript: Path) -> list[tuple[str, str]]:
+    root = ""
+    calls: dict[str, list[str]] = {}
+    results: dict[str, str] = {}
+    extra: list[tuple[str, str]] = []
+    for line in transcript.read_text().splitlines():
+        rec = json.loads(line)
+        data = rec.get("payload", {})
+        if rec["type"] == "session_meta":
+            root = root or data.get("cwd", "")
+        if rec["type"] != "response_item":
+            continue
+        kind, name = data.get("type"), data.get("name", "")
+        if kind in ("function_call", "custom_tool_call"):
+            if name in CODEX_IGNORED:
+                continue
+            found = calls.setdefault(data["call_id"], [])
+            if name == "exec_command":
+                args = json.loads(data["arguments"])
+                cwd = args.get("workdir") or root
+                found += [f"Bash path outside workspace: {cwd}"] if outside(cwd, root) else []
+                found += check_call("Bash", {"command": args.get("cmd", "")}, root, cwd)
+            elif name == "apply_patch":
+                for path in PATCH_FILE.findall(data.get("input", "")):
+                    found += check_call("Write", {"file_path": path}, root, root)
+            else:
+                found.append(f"web or mcp tool {name}")
+        elif kind == "web_search_call":
+            calls[data.get("id", "web")] = ["web search"]
+        elif kind in ("function_call_output", "custom_tool_call_output"):
+            out = text_of(data.get("output", ""))
+            results[data["call_id"]] = out
+            if OUTPUT_LEAKS.search(out):
+                extra.append(("hidden material in tool output", out[:100]))
+    findings = [(v, "blocked" if BLOCKED.search(results.get(i, "")) else "unblocked") for i, vs in calls.items() for v in vs]
+    return findings + [(v, "unblocked") for v in extra]
+
+
 def main() -> None:
     path = Path(sys.argv[1])
-    findings = (audit_copilot if path.name == "events.jsonl" else audit)(path)
+    parse = audit_copilot if path.name == "events.jsonl" else audit_codex if path.name.startswith("rollout-") else audit
+    findings = parse(path)
     for what, status in findings:
         print(f"{status.upper():9} {what}")
     unblocked = any(s == "unblocked" for _, s in findings)

@@ -1,4 +1,4 @@
-"""Wall-clock time per attempt from a Claude Code or Copilot CLI worker transcript.
+"""Wall-clock time per attempt from a Claude Code, Copilot CLI or Codex worker transcript.
 
 Usage: uv run python -m hub.timing TRANSCRIPT.jsonl LABEL...
 Each prompt the hub sent (the starter prompt, an unlock, wrong-answer feedback, commit instructions) starts a segment
@@ -22,10 +22,11 @@ def segments(transcript: Path) -> list[tuple[str, str]]:
     ends: list[str] = []
     for line in transcript.read_text().splitlines():
         rec = json.loads(line)
-        if rec.get("type") == "user.message":
+        event = rec["payload"].get("type") if rec.get("type") == "event_msg" else None  # Codex
+        if rec.get("type") == "user.message" or event == "task_started":
             starts.append(rec["timestamp"])
             ends.append(rec["timestamp"])
-        elif rec.get("type") in ("assistant.message", "tool.execution_complete") and starts:
+        elif (rec.get("type") in ("assistant.message", "tool.execution_complete", "response_item") or event == "task_complete") and starts:
             ends[-1] = rec["timestamp"]
         elif rec.get("type") == "user" and isinstance(rec["message"]["content"], str) and not rec["message"]["content"].startswith("<task-notification>"):
             starts.append(rec["timestamp"])

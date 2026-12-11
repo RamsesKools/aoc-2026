@@ -2,10 +2,11 @@
 
 P1, P2: one letter per submitted attempt, c = correct, w = wrong (e.g. wc: attempt 1 wrong, attempt 2 correct).
 P2 = x: Part 2 was unlocked but the worker gave up without submitting (0 attempts, no attempts.csv row).
-Audits the Copilot session of the run, then appends rows to results/runs.csv and results/attempts.csv.
+Audits the session of the run, then appends rows to results/runs.csv and results/attempts.csv.
 """
 import csv
 import glob
+import json
 import subprocess
 import sys
 from datetime import datetime
@@ -15,6 +16,7 @@ HUB = Path(__file__).resolve().parents[2]
 WS = Path.home() / "orca/workspaces/aoc-2026"
 SESSIONS = Path.home() / ".copilot-bench/session-state"
 CC_PROJECTS = Path.home() / ".claude-bench/projects"
+CODEX_SESSIONS = Path.home() / ".codex-bench/sessions"
 
 
 def sh(*cmd):
@@ -22,6 +24,12 @@ def sh(*cmd):
 
 
 def session(day, run):
+    if run.startswith("CDX-"):
+        cwd = f"{WS}/day{day}-{run}"
+        hits = [p for p in CODEX_SESSIONS.glob("*/*/*/rollout-*.jsonl") if json.loads(p.open().readline())["payload"].get("cwd") == cwd]
+        if not hits:
+            sys.exit(f"no session for {run}")
+        return max(hits, key=lambda p: p.stat().st_mtime)
     if run.startswith("CC-"):
         d = CC_PROJECTS / f"-Users-ramses-kools-orca-workspaces-aoc-2026-day{day}-{run}".replace("_", "-")
         hits = list(d.glob("*.jsonl"))
@@ -63,11 +71,13 @@ def main():
     secs = {row.split(",")[0]: row.split(",")[2] for row in t}
     if set(secs) != set(labels):
         sys.exit(f"timing labels do not match the transcript: {secs}")
-    if harness == "CC":
-        rows = csv.reader(sh("hub.cost", datetime.now().strftime("%Y-%m-%d")).stdout.strip().splitlines())
-        c = next((r for r in rows if r[0] == ev.stem), None)
+    if harness in ("CC", "CDX"):
+        sid = ev.stem[-36:] if harness == "CDX" else ev.stem
+        flags = ["--codex"] if harness == "CDX" else []
+        rows = csv.reader(sh("hub.cost", *flags, datetime.now().strftime("%Y-%m-%d")).stdout.strip().splitlines())
+        c = next((r for r in rows if r[0] == sid), None)
         if c is None:
-            sys.exit(f"no codeburn cost row for session {ev.stem}")
+            sys.exit(f"no codeburn cost row for session {sid}")
         _, _, calls, inp, out, reas, cw, cr, eur = c
         cost = ""
     else:

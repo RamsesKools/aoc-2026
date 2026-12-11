@@ -109,3 +109,14 @@ Local Qwen models run through Ollama (`qwen*` model names, effort `-`), hosted o
 - Local models get a 1 hour request timeout (`COPILOT_NATIVE_HTTP_TIMEOUT_MS`). The default is 10 minutes, after which Copilot restarts the response from scratch. Runs started before 2026-12-10 15:00 used the default.
 - Hosted models need a one-time `COPILOT_HOME=~/.copilot-bench copilot login`. Local models run offline and need no login.
 - Transcripts are `~/.copilot-bench/session-state/<id>/events.jsonl`, with token counts in the `session.shutdown` event. Hosted cost is in AI credits, local runs cost 0.
+
+## Codex workers (CDX)
+
+Same flow again (no git, the hub commits), started with `hub/codex-worker.sh MODEL EFFORT "<starter prompt>"` or `hub/bench/launch.sh cdx NN`.
+Models come from the company gateway and need an `az login`.
+
+- Run `bash hub/codex-setup.sh` once, and after changing `hub/codex-config.toml`. It writes `~/.codex-bench/config.toml` and copies the model provider from `~/.codex/config.toml`, so keys and tenant IDs stay out of the repo.
+- The permission profile is deny-by-default: workers see their workspace, Python and a private `$TMPDIR`, with no network. Codex's stock `workspace-write` sandbox can read the whole disk, so don't use it.
+- Web search, subagents, memories, skills, MCP servers, plugins, browser, computer use and image viewing are off. Check the prompt with `CODEX_HOME=~/.codex-bench codex debug prompt-input hi`.
+- Re-test the sandbox without a model: `CODEX_HOME=~/.codex-bench codex sandbox -P bench -- cat <path>`.
+- Transcripts are `~/.codex-bench/sessions/<date>/rollout-*.jsonl`. Cost is `uv run python -m hub.cost --codex`, at list price like the Claude runs (without the gateway's markup).

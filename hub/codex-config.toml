@@ -1,0 +1,62 @@
+# Base of ~/.codex-bench/config.toml, written by codex-setup.sh
+model_provider = "foundry"
+approval_policy = "never"
+default_permissions = "bench"
+web_search = "disabled"
+check_for_update_on_startup = false
+
+# Deny by default: only these paths are visible to commands
+[permissions.bench.filesystem]
+":minimal" = "read"
+":tmpdir" = "write"
+"/opt/homebrew" = "read"
+"~/.pyenv" = "read"
+"~/.local/share/uv/python" = "read"
+"~/.cache/uv" = "write"
+"/private/tmp" = "deny" # readable by default, and holds other agents' scratch files
+
+[permissions.bench.filesystem.":workspace_roots"]
+"." = "write"
+
+[permissions.bench.network]
+enabled = false
+
+[features]
+apps = false
+browser_use = false
+browser_use_external = false
+browser_use_full_cdp_access = false
+computer_use = false
+daemon_auto_start = false
+goals = false
+guardian_approval = false
+hooks = false
+image_generation = false
+in_app_browser = false
+in_app_chat = false
+in_app_local_automation = false
+memories = false
+multi_agent = false
+plugin_sharing = false
+plugins = false
+remote_plugin = false
+shell_snapshot = false
+skill_mcp_dependency_install = false
+skill_search = false
+tool_suggest = false
+view_image = false
+workspace_dependencies = false
+
+[agents]
+enabled = false
+
+[memories]
+generate_memories = false
+use_memories = false
+
+# Keep personal skills (~/.agents/skills) out of the prompt
+[skills]
+include_instructions = false
+
+[skills.bundled]
+enabled = false
