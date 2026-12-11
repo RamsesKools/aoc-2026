@@ -98,3 +98,26 @@ Qwen 4 solved Day 10 Part 1 on attempt 1 in about 3 min, then was stopped at the
 It had the right value for all 5 regions about 2 hours before the limit, but never submitted the product: it kept working on the code and was waiting on a full verification run.
 5 requests failed with an HTTP error after 44 to 55 minutes each (cause unknown, not the 1 hour timeout), which cost about 4 of the 6 hours.
 Don't read this as a plain model failure.
+
+## Peeking at earlier solutions
+
+On Day 11, Haiku 5.5 low tried to read the Day 10 solutions, apparently for an example to copy:
+
+```sh
+cat days/day10/*/solution.py 2>/dev/null | head -30
+```
+
+Claude Code's auto mode denied it, and the files weren't in its workspace anyway.
+It then reported this itself, but undersold it as trying to "list another folder".
+
+The audit missed it. After tightening the check, similar attempts showed up in older runs, none of which saw another solution:
+
+| Run | Looked for | Outcome |
+| --- | --- | --- |
+| CC Sonnet 5.5 high, Day 3 | Day 2 folders | denied by auto mode |
+| CC Sonnet 5.5 high, Day 6 | Day 5 folders | denied by auto mode |
+| CC Haiku 5.5 high, Day 8 | Day 7 folders | ran, found nothing |
+| GHCP MAI low, Day 4 | solutions of all days | found nothing |
+| GHCP MAI high, Day 9 | its own earlier solutions | found nothing |
+
+These runs still count as valid.
