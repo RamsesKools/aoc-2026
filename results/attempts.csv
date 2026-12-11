@@ -513,3 +513,16 @@ day,harness,model,effort,part,attempt,outcome,seconds
 9,FH,GPT_6_Luna,high,2,1,correct,742.5
 9,FH,Haiku_5_5,high,1,1,correct,43.2
 9,FH,Haiku_5_5,high,2,1,correct,1051.0
+10,FH,Opus_5_5,low,1,1,correct,30.5
+10,FH,Opus_5_5,low,2,1,correct,24.0
+10,FH,GPT_6_2_Sol,low,1,1,correct,37.7
+10,FH,GPT_6_2_Sol,low,2,1,correct,112.7
+10,FH,GPT_6_1_Terra,high,1,1,correct,65.2
+10,FH,GPT_6_1_Terra,high,2,1,correct,200.6
+10,FH,GPT_6_2_Sol,xhigh,1,1,correct,72.3
+10,FH,GPT_6_2_Sol,xhigh,2,1,correct,309.6
+10,FH,GPT_6_Luna,low,1,1,correct,394.2
+10,FH,GPT_6_Luna,high,1,1,correct,95.5
+10,FH,GPT_6_Luna,high,2,1,correct,528.4
+10,FH,Opus_5_5,xhigh,1,1,correct,66.2
+10,FH,Opus_5_5,xhigh,2,1,correct,577.4

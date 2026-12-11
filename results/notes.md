@@ -153,3 +153,7 @@ MAI low, Day 7: a `cat >` into `solution-FH-MAI_Code_2_FFlash_low/`, which doesn
 
 Its script has a wrong default input path with `../../` that points outside the workspace.
 The default never ran (the input was passed as an argument) and the target doesn't exist, so the run counts as valid.
+
+## FreeHand Luna low, Day 10: audit false positive
+
+The audit reads the Python variable `nc` (new cost) in a heredoc as the `nc` network tool, so the run counts as valid.

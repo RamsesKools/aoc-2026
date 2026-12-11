@@ -260,3 +260,10 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 9,FH,Haiku_5_5,low,1,yes,1,yes,yes,9,36,8692,0,21172,56862,,0.7565
 9,FH,GPT_6_Luna,high,1,yes,1,yes,yes,17,51,29967,0,27933,292991,,2.141
 9,FH,Haiku_5_5,high,1,yes,1,yes,yes,10,40,25291,0,30886,77521,,1.7285
+10,FH,Opus_5_5,low,1,yes,1,yes,yes,8,32,3342,0,10924,48463,,13.1281
+10,FH,GPT_6_2_Sol,low,1,yes,1,yes,yes,10,30,3116,0,19718,45708,,8.5086
+10,FH,GPT_6_1_Terra,high,1,yes,1,yes,yes,11,33,7067,0,15095,76800,,5.8077
+10,FH,GPT_6_2_Sol,xhigh,1,yes,1,yes,yes,10,30,9960,0,27194,58409,,17.3486
+10,FH,GPT_6_Luna,low,1,yes,0,no,yes,16,48,9011,0,14743,120528,,0.7558
+10,FH,GPT_6_Luna,high,1,yes,1,yes,yes,15,45,15104,0,13679,141343,,1.068
+10,FH,Opus_5_5,xhigh,1,yes,1,yes,yes,16,64,13700,0,41474,186903,,51.9007
