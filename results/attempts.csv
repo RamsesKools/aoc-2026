@@ -552,3 +552,5 @@ day,harness,model,effort,part,attempt,outcome,seconds
 11,FH,Sonnet_5_5,high,2,1,correct,161.3
 11,FH,GPT_6_Luna,high,1,1,correct,21.9
 11,FH,GPT_6_Luna,high,2,1,correct,308.0
+11,FH,MAI_Code_2_Flash,high,1,1,correct,61.3
+11,FH,MAI_Code_2_Flash,high,2,1,correct,281.4
