@@ -157,3 +157,8 @@ The default never ran (the input was passed as an argument) and the target doesn
 ## FreeHand Luna low, Day 10: audit false positive
 
 The audit reads the Python variable `nc` (new cost) in a heredoc as the `nc` network tool, so the run counts as valid.
+
+## FreeHand MAI low, Day 9: audit false positives
+
+A capitalisation typo of its own folder (macOS paths are case insensitive), a `find` for a SAT solver in system folders, and a blocked `/tmp` write that hid its error.
+None of it touched puzzle material, so the run counts as valid.

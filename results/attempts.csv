@@ -528,3 +528,5 @@ day,harness,model,effort,part,attempt,outcome,seconds
 10,FH,Opus_5_5,xhigh,2,1,correct,577.4
 10,FH,Sonnet_5_5,high,1,1,correct,41.2
 10,FH,Sonnet_5_5,high,2,1,correct,993.7
+9,FH,MAI_Code_2_Flash,low,1,1,correct,50.6
+10,FH,Haiku_5_5,low,1,1,correct,37.9
