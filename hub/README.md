@@ -112,12 +112,15 @@ Local Qwen models run through Ollama (`qwen*` model names, effort `-`), hosted o
 
 ## FreeHand workers (FH)
 
-Same flow again (no git, the hub commits), started with `hub/freehand-worker.sh MODEL - "<starter prompt>"` or `hub/bench/launch.sh fh NN RUN`.
-Only local Qwen models through Ollama for now.
+Same flow again (no git, the hub commits), started with `hub/freehand-worker.sh MODEL EFFORT|- "<starter prompt>"` or `hub/bench/launch.sh fh|fhcp NN RUN`.
+Run set `fh` is the local Qwen models through Ollama, `fhcp` the hosted models through GitHub Copilot.
+Watch them with `python3 -u hub/bench/watch_fh.py`.
 
 - Install once: `uv tool install --python 3.12 freehand-ai==0.1.5` ([FreeHand](https://github.com/microsoft/FreeHand)).
 - FreeHand has no sandbox, so the worker puts a `bash` wrapper on `PATH` that runs every command under `sandbox-exec` with `hub/freehand-sandbox.sb`: no network, and in `/Users` only the workspace, Python and the CA bundle are readable.
-- Matches the Copilot Qwen runs: no reasoning effort, 200k context, 1 hour request timeout. The TUI header shows `high`, but `null` is sent.
+- Copilot runs use the active `gh` login and need the `copilot` extra: `uv tool install --python 3.12 'freehand-ai[copilot]==0.1.5'`.
+- FreeHand 0.1.5 refuses Copilot (403) under any org managed setting. This machine has a local patch in `copilot_bridge.py` that lets only `extraKnownMarketplaces` through, redo it after a reinstall.
+- Qwen runs match the Copilot Qwen runs: no reasoning effort, 200k context, 1 hour request timeout. The TUI header shows `high`, but `null` is sent.
 - `mktemp` without a template fails in the sandbox, since macOS ignores `$TMPDIR` there.
 - Transcripts are `~/.freehand-bench/<workspace>-<timestamp>/sessions/<id>/`.
 - The `log/journal.jsonl` in there is what `hub.audit_run`, `hub.timing` and `hub.freehand_cost` read.

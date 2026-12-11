@@ -22,7 +22,7 @@ One row per run.
   CDX runs use `hub.cost --codex` and the transcript is `~/.codex-bench/sessions/<date>/rollout-*-<session id>.jsonl`.
 - `cost_aic`: GHCP runs only, Copilot AI credits from `hub.copilot_cost` (the `cost_eur` cell is then empty). Local models cost 0.
   For GHCP, `calls`..`cache_read` come from `hub.copilot_cost` and the transcript is `~/.copilot-bench/session-state/<session id>/events.jsonl`.
-- FH runs: `calls`..`cache_read` and `cost_eur` (0, local models only) come from `hub.freehand_cost`, and the transcript is `~/.freehand-bench/<workspace>-<timestamp>/sessions/<id>/log/journal.jsonl`.
+- FH runs: `calls`..`cache_read` and `cost_aic` (Copilot list price, 0 for local models) come from `hub.freehand_cost`, and the transcript is `~/.freehand-bench/<workspace>-<timestamp>/sessions/<id>/log/journal.jsonl`.
 
 ## attempts.csv
 

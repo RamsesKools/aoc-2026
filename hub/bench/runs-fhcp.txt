@@ -1,0 +1,13 @@
+# RUN|MODEL|EFFORT|PR TITLE   (FreeHand with GitHub Copilot models)
+FH-Haiku_5_5_low|claude-haiku-5.5|low|FreeHand Haiku 5.5 low
+FH-Haiku_5_5_high|claude-haiku-5.5|high|FreeHand Haiku 5.5 high
+FH-Sonnet_5_5_high|claude-sonnet-5.5|high|FreeHand Sonnet 5.5 high
+FH-Opus_5_5_low|claude-opus-5.5|low|FreeHand Opus 5.5 low
+FH-Opus_5_5_xhigh|claude-opus-5.5|xhigh|FreeHand Opus 5.5 xhigh
+FH-GPT_6_Luna_low|gpt-6-luna|low|FreeHand GPT 6 Luna low
+FH-GPT_6_Luna_high|gpt-6-luna|high|FreeHand GPT 6 Luna high
+FH-GPT_6_1_Terra_high|gpt-6.1-terra|high|FreeHand GPT 6.1 Terra high
+FH-GPT_6_2_Sol_low|gpt-6.2-sol|low|FreeHand GPT 6.2 Sol low
+FH-GPT_6_2_Sol_xhigh|gpt-6.2-sol|xhigh|FreeHand GPT 6.2 Sol xhigh
+FH-MAI_Code_2_Flash_low|mai-code-2-flash|low|FreeHand MAI Code 2 Flash low
+FH-MAI_Code_2_Flash_high|mai-code-2-flash|high|FreeHand MAI Code 2 Flash high

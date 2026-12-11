@@ -91,8 +91,6 @@ def main():
         c = list(csv.reader(sh(module, str(ev)).stdout.strip().splitlines()))[1]
         _, _, calls, inp, out, reas, cw, cr, cost = c
         eur = ""
-        if harness == "FH":  # USD, 0 for local models
-            eur, cost = cost, ""
 
     def ok(s):
         return "yes" if s.endswith("c") else "no"
