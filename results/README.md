@@ -33,6 +33,18 @@ One row per submitted answer: `day`, `harness`, `model`, `effort`, `part`, `atte
 - Prompts that are not part attempts (commit instructions) get the label `commit` and no row.
 - The attempt counts in `runs.csv` must equal the rows here.
 
+## speed.csv
+
+One row per model and provider, from `uv run python -m hub.speed` (reads the transcripts, writes aggregates only).
+
+- Only responses with 500+ output tokens count, pooled over effort levels and days.
+- `provider` is Anthropic (Claude Code), Foundry gateway (Codex), GitHub Copilot (Copilot CLI and FreeHand), or Ollama (local Qwen).
+- A transcript whose call count doesn't match `runs.csv` is skipped, so a rerun that isn't recorded yet doesn't count.
+
+## Report
+
+`uv run results/report.py` builds `charts/*.svg`, [REPORT.md](REPORT.md) and [report.html](report.html) from `runs.csv` and `speed.csv`.
+
 ## Adding a day
 
 1. Audit: `uv run python -m hub.audit_run <transcript>`.

@@ -66,6 +66,7 @@ I [red-teamed the setup](hub/README.md#red-team-results-haiku-2026-12-09) first,
 
 ## Results
 
+- [REPORT.md](results/REPORT.md): charts on tokens, cost, misses and speed, with takeaways. Hover and filters are in [report.html](results/report.html).
 - [runs.csv](results/runs.csv): one row per run, with correctness, tokens and cost.
 - [attempts.csv](results/attempts.csv): one row per submitted answer, with timing.
 - [notes.md](results/notes.md): the stories behind the numbers, like a local model grinding for 7 hours on one puzzle.
