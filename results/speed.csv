@@ -1,0 +1,20 @@
+model,provider,responses,output_tokens,seconds,tokens_per_second
+GPT_6_1_Terra,Foundry gateway,61,56696,468.1,121.1
+GPT_6_1_Terra,GitHub Copilot,50,57505,1052.1,54.7
+GPT_6_2_Sol,Foundry gateway,62,60928,585.1,104.1
+GPT_6_2_Sol,GitHub Copilot,50,65430,1318.1,49.6
+GPT_6_Luna,Foundry gateway,88,118089,1714.2,68.9
+GPT_6_Luna,GitHub Copilot,93,120196,1643.6,73.1
+Gemini_4_Argon,GitHub Copilot,183,252202,4111.2,61.3
+Gemini_4_Carbon,GitHub Copilot,312,620611,10710.2,57.9
+Gemini_4_Hydrogen,GitHub Copilot,218,353827,2684.0,131.8
+Gemini_4_Neon,GitHub Copilot,207,378367,3912.9,96.7
+Haiku_5_5,Anthropic,126,221876,976.4,227.2
+Haiku_5_5,GitHub Copilot,105,171667,939.6,182.7
+MAI_Code_2_Flash,GitHub Copilot,277,361842,4674.9,77.4
+Opus_5_5,Anthropic,76,97043,814.4,119.2
+Opus_5_5,GitHub Copilot,64,85950,873.0,98.5
+Qwen3_8_27b,Ollama (local),307,585985,26875.0,21.8
+Qwen4_35b_a3b,Ollama (local),226,1180002,21438.5,55.0
+Sonnet_5_5,Anthropic,55,69942,451.8,154.8
+Sonnet_5_5,GitHub Copilot,46,50307,429.0,117.3

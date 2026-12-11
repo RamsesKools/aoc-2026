@@ -107,4 +107,5 @@ def main():
     print(f"{run}: valid={valid} calls={calls} cost={cost or eur} secs={secs}")
 
 
-main()
+if __name__ == "__main__":
+    main()
