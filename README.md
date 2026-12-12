@@ -66,9 +66,9 @@ I [red-teamed the setup](hub/README.md#red-team-results-haiku-2026-12-09) first,
 
 ## Results
 
-Twelve days, 47 contestants and 552 runs, see [REPORT.md](results/REPORT.md) for the rest.
+Twelve days, 47 contestants and 553 runs, see [REPORT.md](results/REPORT.md) for the rest.
 
-- 533 of the 552 runs (97%) got every part right on the first try.
+- 533 of the 553 runs (96%) got every part right on the first try.
 - Cheapest: GPT Luna 6 low via FreeHand, EUR 0.06 over all 12 days.
 - Fastest: Haiku 5.5 via Anthropic, 221 tokens/s.
 - Day 12 has only Part One, so it counts once in the totals.
