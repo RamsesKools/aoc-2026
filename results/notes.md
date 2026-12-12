@@ -117,6 +117,8 @@ The old rows were replaced, the earlier sections above describe the old runs.
 - Day 9 Part 2 hit this twice (18:39 and 19:42), after 52 and 55 minute generations, and was stuck on one step for about 2 hours.
 - The 4920 s recorded for that Part 2 undercounts, because the crashed thinking blocks produce no messages. Real elapsed time was 3 hours.
 - The Day 9 audit flagged blocked `/tmp/out.txt` writes only, so the run counts as valid.
+- Maybe rerun without an output token cap.
+  The worker doesn't set `COPILOT_PROVIDER_MAX_OUTPUT_TOKENS`, so Copilot uses its default for models outside its catalog ("Model is not in the built-in catalog" in the TUI).
 
 ## Peeking at earlier solutions
 
