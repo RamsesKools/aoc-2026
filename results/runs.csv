@@ -561,3 +561,4 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 4,FH,Qwen3_8_27b,default,1,yes,1,yes,yes,16,10022,12303,0,0,91509,,0
 4,FH,Qwen4_35b_a3b,default,1,yes,1,yes,yes,16,14122,15643,0,0,152225,,0
 5,FH,Qwen3_8_27b,default,1,yes,1,yes,yes,15,11514,6420,0,0,108105,,0
+5,FH,Qwen4_35b_a3b,default,1,yes,1,yes,yes,12,12704,8357,0,0,85599,,0
