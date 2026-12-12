@@ -16,7 +16,8 @@ import altair as alt
 
 HERE = Path(__file__).resolve().parent
 CHARTS = HERE / "charts"
-DAYS = 11
+DAYS = 12
+SINGLE_PART_DAYS = {12}
 USD_EUR = 0.92123
 USD_PER_CREDIT = 0.01
 EFFORTS = ["low", "high", "xhigh", "default"]
@@ -78,6 +79,14 @@ def cost(r):
     return float(r["cost_eur"] or 0) + float(r["cost_aic"] or 0) * USD_PER_CREDIT * USD_EUR
 
 
+def parts(day):
+    return (1,) if day in SINGLE_PART_DAYS else (1, 2)
+
+
+def possible(rows):
+    return sum(len(parts(int(r["day"]))) for r in rows)
+
+
 def solved(rows):
     return sum((r["part1_correct"] == "yes") + (r["part2_correct"] == "yes") for r in rows)
 
@@ -127,7 +136,7 @@ def matchups(groups):
         out.append({
             "key": (harness, model, effort), "label": f"{model_name(model)}{effort_name(effort)}", "harness": HARNESS[harness],
             "vendor": vendor_cost, "freehand": free_cost, "pct": (free_cost / vendor_cost - 1) * 100,
-            "vendor_parts": f"{solved(vendor_rows)}/{2 * len(common)}", "free_parts": f"{solved(free_rows)}/{2 * len(common)}",
+            "vendor_parts": f"{solved(vendor_rows)}/{possible(vendor_rows)}", "free_parts": f"{solved(free_rows)}/{possible(free_rows)}",
         })
     return out
 
@@ -154,14 +163,14 @@ def cost_chart(pairs):
     return alt.layer(rule, dots, pct).properties(width=560, height=22 * len(labels), title="Cost, FreeHand vs vendor harness")
 
 
-def cell(row):
+def cell(day, row):
     if row is None:
         return "Not run", "", "Not run"
-    attempts = {p: int(row[f"part{p}_attempts"]) for p in (1, 2)}
-    ok = {p: row[f"part{p}_correct"] == "yes" for p in (1, 2)}
+    attempts = {p: int(row[f"part{p}_attempts"]) for p in parts(day)}
+    ok = {p: row[f"part{p}_correct"] == "yes" for p in parts(day)}
     detail = "; ".join(
         f"Part {'One' if p == 1 else 'Two'}: {attempts[p]} attempt{'' if attempts[p] == 1 else 's'}, {'correct' if ok[p] else 'not solved'}"
-        for p in (1, 2))
+        for p in parts(day))
     if not all(ok.values()):
         return "Failed", "x", detail
     if max(attempts.values()) > 1:
@@ -172,11 +181,11 @@ def cell(row):
 def misses_chart(groups):
     flawed = []
     for key, days in groups.items():
-        cells = {d: cell(days.get(d)) for d in range(1, DAYS + 1)}
+        cells = {d: cell(d, days.get(d)) for d in range(1, DAYS + 1)}
         if len(days) < DAYS or any(c[0] != "First try" for c in cells.values()):
             flawed.append((key, days, cells))
     flawed.sort(key=lambda f: (solved(f[1].values()), label(f[0], len(f[1]))))
-    labels = [f"{label(k, len(d))}, {solved(d.values())}/{2 * len(d)} parts" for k, d, _ in flawed]
+    labels = [f"{label(k, len(d))}, {solved(d.values())}/{possible(d.values())} parts" for k, d, _ in flawed]
     rows = [{"label": lab, "day": day, "status": st, "symbol": sym, "detail": det}
             for lab, (_, _, cells) in zip(labels, flawed) for day, (st, sym, det) in cells.items()]
     base = alt.Chart(alt.Data(values=rows))
@@ -218,7 +227,7 @@ def main():
     wins = sum(p["freehand"] < p["vendor"] for p in pairs)
     median_pct = statistics.median(p["pct"] for p in pairs)
     complete = [k for k, d in groups.items() if len(d) == DAYS]
-    clean = [k for k in complete if all(cell(row)[0] == "First try" for row in groups[k].values())]
+    clean = [k for k in complete if all(cell(d, row)[0] == "First try" for d, row in groups[k].items())]
     fast = max(speed, key=lambda r: r["tokens_per_second"])
     slow = min(speed, key=lambda r: r["tokens_per_second"])
 
@@ -270,6 +279,7 @@ Output tokens per second, over responses with 500+ output tokens, pooled across 
 - Input, cache write and cache read don't overlap. Output includes reasoning, which FreeHand doesn't record.
 - Gemini, MAI and local models report no cache writes.
 - Local Qwen is free, so it stays out of the cost chart and the "All hosted" view.
+- Day 12 has only Part One, so it counts as one part in the totals and percentages.
 """
     (HERE / "REPORT.md").write_text(md)
     print(f"charts, report.html and REPORT.md written to {HERE}")
