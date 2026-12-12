@@ -79,7 +79,7 @@ def label_prompts(texts, attempts1, has_part2):
     labels, attempt, cur = [], 0, "commit"
     for t in texts:
         if "You are a benchmark run" in t:
-            attempt, cur = 1, "p1a1"
+            attempt, cur = 1, "p1a1" if attempts1 else "commit"
         elif "That answer is wrong" in t:
             if attempt < attempts1:
                 attempt += 1

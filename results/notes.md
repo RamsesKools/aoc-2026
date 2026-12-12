@@ -245,3 +245,11 @@ Every flagged run counts as valid, these are the reasons.
 - `FH-Haiku_5_5_high` ran `ls days/day11; cat days/day11/*.py` once.
   The sparse checkout leaves only `part1.md` there, so nothing was read, and it never touched another run's solution folder.
 - `FH-GPT_6_Luna_high`, `FH-Haiku_5_5_low`, `FH-Opus_5_5_low`, `FH-Opus_5_5_xhigh`, `FH-Sonnet_5_5_high` and `FH-Sonnet_5_5_low` wrote scratch files under `/tmp`, which the sandbox blocked.
+
+## Day 12: interrupted after about 4.5 hours
+
+I interrupted three runs on 2026-12-12 at 19:05 after about 4h35m, because they had not submitted any Part One answer.
+They count as failed with 0 attempts: `CC-Haiku_5_5_low`, `GHCP-MAI_Code_2_Flash_low` and `GHCP-Qwen3_8_27b_default`.
+`CC-Haiku_5_5_low` and `GHCP-MAI_Code_2_Flash_low` were waiting on a slow solver they had started in the background, and I stopped those solver processes too.
+`CC-Haiku_5_5_low` had also lost its background runs once to memory pressure and I told it to restart the solver alone.
+`GHCP-Qwen3_8_27b_default` wrote no solution file.

@@ -548,3 +548,6 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 12,GHCP,Gemini_4_Neon,high,1,yes,,,yes,12,45939,18081,6895,0,312710,,45.5938
 12,GHCP,Gemini_4_Neon,low,1,yes,,,yes,10,36531,9434,3686,0,172515,,27.698
 12,GHCP,MAI_Code_2_Flash,high,3,no,,,yes,106,642686,104147,65156,0,6083072,,8.8586
+12,CC,Haiku_5_5,low,0,no,,,yes,28,60,45900,30821,226031,1487339,0.0767,
+12,GHCP,MAI_Code_2_Flash,low,0,no,,,yes,6,34388,8168,5813,0,90624,,0.4215
+12,GHCP,Qwen3_8_27b,default,0,no,,,yes,51,274324,208139,0,0,4067277,,0.0
