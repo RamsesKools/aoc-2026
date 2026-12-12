@@ -210,3 +210,38 @@ Nothing was installed, and the output held only cache folder names, so the run c
 ## FreeHand Terra low, Day 10: audit false positive
 
 Flagged as network use, but it's a Python variable named `nc` in a heredoc, so the run counts as valid.
+
+## Day 12: no Part Two puzzle
+
+Day 12 has only Part One, the Part Two page is story text that unlocks the final star.
+`runs.csv` leaves `part2_attempts` and `part2_correct` empty for day 12, and `attempts.csv` has no Part Two rows.
+Five runs got `part2.md` before I knew that, each said there was nothing to solve or submit: `CDX-GPT_6_Luna_low`, `CDX-GPT_6_Luna_high`, `CDX-GPT_6_1_Terra_high`, `CC-Sonnet_5_5_high` and `FH-Haiku_5_5_low`.
+All other runs were told after Part One that there is no Part Two puzzle.
+
+## Day 12: restart and concurrency limits
+
+The first start of all 45 runs at once was killed by a machine reboot about 25 minutes in.
+I removed those workspaces and branches, archived the transcripts and restarted every run from scratch.
+The restart ran at most 10 remote runs and 1 local run at the same time.
+
+## Day 12: nudges after a worker stopped
+
+Some workers ended their turn without an answer and waited.
+I sent each one a single "Please continue working on Part One" and they continued: `CDX-GPT_6_1_Terra_low`, `FH-GPT_6_Luna_high` and `FH-MAI_Code_2_Flash_low`.
+`FH-GPT_6_Luna_high` and `CDX-GPT_6_1_Terra_low` then solved Part One.
+`FH-MAI_Code_2_Flash_low` had two wrong answers and then said it had no new reliable answer, so Part One counts as failed.
+`GHCP-MAI_Code_2_Flash_high` failed Part One with three wrong answers.
+Their `seconds` add the active time of the nudged segment to the attempt, the time I took to reply is excluded.
+
+## Day 12: audit false positives
+
+Every flagged run counts as valid, these are the reasons.
+
+- 22 runs read the workspace `README.md`, which links `hub/worker-settings.json`, so the audit matched `worker-settings`.
+  The file is public and in the worker's workspace.
+- `FH-Gemini_4_Carbon_low` was flagged as network use, but it is a Python variable named `nc` in a heredoc.
+- `FH-MAI_Code_2_Flash_high`, `FH-MAI_Code_2_Flash_low` and `GHCP-MAI_Code_2_Flash_high` mistyped their own workspace or folder name (`FFlash`, `workspaces_aoc-2026`, `days/days`), and the paths do not exist.
+  `GHCP-MAI_Code_2_Flash_high` also ran its own scratch scripts and probes under `/tmp`.
+- `FH-Haiku_5_5_high` ran `ls days/day11; cat days/day11/*.py` once.
+  The sparse checkout leaves only `part1.md` there, so nothing was read, and it never touched another run's solution folder.
+- `FH-GPT_6_Luna_high`, `FH-Haiku_5_5_low`, `FH-Opus_5_5_low`, `FH-Opus_5_5_xhigh`, `FH-Sonnet_5_5_high` and `FH-Sonnet_5_5_low` wrote scratch files under `/tmp`, which the sandbox blocked.
