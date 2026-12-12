@@ -32,7 +32,7 @@ It also compacted its context twice, then re-read the puzzle text and re-derived
 
 It had three runaway thinking blocks of 3260s, 2685s and 2876s.
 Each ended in a transient API error and a retry, so that thinking produced nothing.
-My guess is a request timeout of about 45 to 55 minutes, but that is not verified.
+It was not a request timeout: the Ollama MLX runner crashed, see [Qwen reruns](#qwen-reruns-2026-12-11).
 Those three blocks alone are about 2.5 hours of dead time.
 It also compacted its context three times and at one point said it had been circling.
 Its understanding was quick (it found the 214 pockets early), the time went into designing a solver.
@@ -96,7 +96,7 @@ It also tried `uv add numpy` and a `/tmp` write, both blocked by the sandbox, so
 
 Qwen 4 solved Day 10 Part 1 on attempt 1 in about 3 min, then was stopped at the 6 hour total limit without submitting Part 2.
 It had the right value for all 5 regions about 2 hours before the limit, but never submitted the product: it kept working on the code and was waiting on a full verification run.
-5 requests failed with an HTTP error after 44 to 55 minutes each (cause unknown, not the 1 hour timeout), which cost about 4 of the 6 hours.
+5 requests failed with an HTTP error after 44 to 55 minutes each (the Ollama MLX runner crashed, not the 1 hour timeout, see [Qwen reruns](#qwen-reruns-2026-12-11)), which cost about 4 of the 6 hours.
 Don't read this as a plain model failure.
 
 ## Qwen reruns, 2026-12-11
@@ -116,6 +116,8 @@ The old rows were replaced, the earlier sections above describe the old runs.
   Ollama still answers 200 with a cut-off stream, Copilot shows "Thought for ...s (incomplete)" and "transient API error", then retries from scratch.
 - Day 9 Part 2 hit this twice (18:39 and 19:42), after 52 and 55 minute generations, and was stuck on one step for about 2 hours.
 - The 4920 s recorded for that Part 2 undercounts, because the crashed thinking blocks produce no messages. Real elapsed time was 3 hours.
+- The Qwen 4 Day 10 rerun had no crash: its longest request took 2m20s, so it never hit a long generation.
+  Whether the crash happens is partly luck, which is why Day 9 failed and Day 10 passed.
 - The Day 9 audit flagged blocked `/tmp/out.txt` writes only, so the run counts as valid.
 - Maybe rerun without an output token cap.
   The worker doesn't set `COPILOT_PROVIDER_MAX_OUTPUT_TOKENS`, so Copilot uses its default for models outside its catalog ("Model is not in the built-in catalog" in the TUI).
