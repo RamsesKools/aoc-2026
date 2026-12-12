@@ -253,3 +253,12 @@ They count as failed with 0 attempts: `CC-Haiku_5_5_low`, `GHCP-MAI_Code_2_Flash
 `CC-Haiku_5_5_low` and `GHCP-MAI_Code_2_Flash_low` were waiting on a slow solver they had started in the background, and I stopped those solver processes too.
 `CC-Haiku_5_5_low` had also lost its background runs once to memory pressure and I told it to restart the solver alone.
 `GHCP-Qwen3_8_27b_default` wrote no solution file.
+
+## Day 12: GHCP Qwen 4 interrupted after 3 hours
+
+I interrupted `GHCP-Qwen4_35b_a3b_default` on 2026-12-12 at 22:08, after 3 hours, because it had not submitted any Part One answer.
+It counts as failed with 0 attempts, and it wrote no solution file, only scratch files and C solvers.
+The audit flag is the README false positive again: the worker read the public `README.md`, which links `hub/worker-settings.json`.
+It twice asked to write or read outside the workspace (the shared temp folder and a guessed absolute input path), and I denied both.
+One thought took about 50 minutes, and it hit one transient API error that it retried.
+I started no further Qwen runs, so `FH-Qwen3_8_27b_default` and `FH-Qwen4_35b_a3b_default` have no day 12 run.

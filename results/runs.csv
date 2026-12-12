@@ -551,3 +551,4 @@ day,harness,model,effort,part1_attempts,part1_correct,part2_attempts,part2_corre
 12,CC,Haiku_5_5,low,0,no,,,yes,28,60,45900,30821,226031,1487339,0.0767,
 12,GHCP,MAI_Code_2_Flash,low,0,no,,,yes,6,34388,8168,5813,0,90624,,0.4215
 12,GHCP,Qwen3_8_27b,default,0,no,,,yes,51,274324,208139,0,0,4067277,,0.0
+12,GHCP,Qwen4_35b_a3b,default,0,no,,,yes,81,376739,349386,0,0,6931652,,0.0
