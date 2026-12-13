@@ -267,7 +267,7 @@ I started no further Qwen runs, so `FH-Qwen3_8_27b_default` and `FH-Qwen4_35b_a3
 
 On 2026-12-12 and 2026-12-13 I ran `FH-Qwen3_8_27b_default` (days 1 to 10) and `FH-Qwen4_35b_a3b_default` (days 1 to 11), one at a time with a 3 hour cap each.
 Before that, FreeHand Qwen had only a day 11 run (Qwen 3.8), and neither FreeHand Qwen model has a day 12 run.
-Both models got every part right on the first try on days 1 to 6, 8 and 11, and Qwen 3.8 also on day 10.
+Both models got every part right on the first try on days 1 to 6, 8 and 11, and Qwen 3.8 also on days 7 and 10.
 `FH-Qwen4_35b_a3b_default` on day 7 got Part One right, then gave up on Part Two without an answer, saying `X` is not defined in the input. Qwen 3.8 solved that part.
 Both models solved day 9 Part One and then hit the 3 hour cap on Part Two, and so did Qwen 4 on day 10 Part Two. I interrupted those runs and they count as unfinished with 0 attempts.
 The Qwen 4 day 10 run had a background BFS still running at the cap, and I stopped that process.
