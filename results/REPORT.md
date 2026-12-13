@@ -46,10 +46,10 @@ Output tokens per second, over responses with 500+ output tokens, pooled across 
 | Argon 4 | GitHub Copilot | 215 | 62 |
 | Carbon 4 | GitHub Copilot | 354 | 59 |
 | MAI Code 2 | GitHub Copilot | 396 | 82 |
-| Qwen 3.8 | Ollama (local) | 366 | 20 |
-| Qwen 4 | Ollama (local) | 221 | 56 |
+| Qwen 3.8 | Ollama (local) | 528 | 21 |
+| Qwen 4 | Ollama (local) | 494 | 55 |
 
-- Fastest: Haiku 5.5 via Anthropic at 221 tokens/s. Slowest: Qwen 3.8 via Ollama (local) at 20 tokens/s.
+- Fastest: Haiku 5.5 via Anthropic at 221 tokens/s. Slowest: Qwen 3.8 via Ollama (local) at 21 tokens/s.
 - Claude Code and Codex derive call time from timestamps, so Claude Code may come out up to 15% too fast.
 - FreeHand and Copilot CLI log the duration of each call.
 
