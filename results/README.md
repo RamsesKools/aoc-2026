@@ -41,9 +41,16 @@ One row per model and provider, from `uv run python -m hub.speed` (reads the tra
 - `provider` is Anthropic (Claude Code), Foundry gateway (Codex), GitHub Copilot (Copilot CLI and FreeHand), or Ollama (local Qwen).
 - A transcript whose call count doesn't match `runs.csv` is skipped, so a rerun that isn't recorded yet doesn't count.
 
+## audit.csv
+
+One row per run, from `uv run python -m hub.audit_counts` (re-audits every transcript, writes counts only).
+
+- `<category>_blocked` and `<category>_unblocked` count `hub.audit_run` findings per category: git, network, other solutions, hub files, outside paths, gh or orca, other.
+- `output_noise` counts findings from tool output that merely mentioned a hub file name, or the public README linking `worker-settings`. The report ignores them.
+
 ## Report
 
-`uv run results/report.py` builds `charts/*.svg`, [REPORT.md](REPORT.md) and [report.html](report.html) from `runs.csv` and `speed.csv`.
+`uv run results/report.py` builds `charts/*.svg`, [REPORT.md](REPORT.md) and [report.html](report.html) from `runs.csv`, `speed.csv` and `audit.csv`.
 
 ## Adding a day
 
