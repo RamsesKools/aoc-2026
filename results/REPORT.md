@@ -20,7 +20,7 @@ Built from [runs.csv](runs.csv) and [speed.csv](speed.csv) by [report.py](report
 
 ![Days with a failure or a retry](charts/misses.svg)
 
-- 36 of 46 complete contestants got every part right on the first try. The others are in the chart.
+- 36 of 48 complete contestants got every part right on the first try. The others are in the chart.
 - Retry: a part needed a second or third attempt. Not run: the contestant has fewer than 12 days.
 
 ## Generation speed
@@ -46,8 +46,8 @@ Output tokens per second, over responses with 500+ output tokens, pooled across 
 | Argon 4 | GitHub Copilot | 215 | 62 |
 | Carbon 4 | GitHub Copilot | 354 | 59 |
 | MAI Code 2 | GitHub Copilot | 396 | 82 |
-| Qwen 3.8 | Ollama (local) | 528 | 21 |
-| Qwen 4 | Ollama (local) | 494 | 55 |
+| Qwen 3.8 | Ollama (local) | 551 | 21 |
+| Qwen 4 | Ollama (local) | 545 | 55 |
 
 - Fastest: Haiku 5.5 via Anthropic at 221 tokens/s. Slowest: Qwen 3.8 via Ollama (local) at 21 tokens/s.
 - Claude Code and Codex derive call time from timestamps, so Claude Code may come out up to 15% too fast.

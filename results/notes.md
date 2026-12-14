@@ -282,3 +282,10 @@ It submitted `306027858409734` after 2h14m, which was too low, and I interrupted
 Part One counts as failed with 1 wrong attempt, like the Copilot Qwen runs on day 12.
 The audit only flagged a sandbox-blocked write to `/tmp/chk.py`, so the run is valid.
 My wrong-answer reply used my own wording instead of the usual one, with the same content (wrong, too low, keep working).
+
+I ran `FH-Qwen4_35b_a3b_default` right after, on 2026-12-14 from 12:17, with the same 3 hour cap.
+It never asked to submit an answer, and I interrupted it at the cap at 15:18.
+Part One counts as failed with 0 attempts, like the Copilot Qwen runs on day 12.
+It made 107 model calls and wrote only scratch and probe scripts, no `solution.py`.
+The audit was clean.
+Both FreeHand Qwen models failed day 12 Part One, so FreeHand and Copilot Qwen now match on day 12.
