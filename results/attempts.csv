@@ -1088,3 +1088,4 @@ day,harness,model,effort,part,attempt,outcome,seconds
 10,FH,Qwen4_35b_a3b,default,1,1,correct,519.8
 11,FH,Qwen4_35b_a3b,default,1,1,correct,107.1
 11,FH,Qwen4_35b_a3b,default,2,1,correct,337.0
+12,FH,Qwen3_8_27b,default,1,1,wrong,8023.0

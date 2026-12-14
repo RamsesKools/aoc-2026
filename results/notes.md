@@ -261,12 +261,12 @@ It counts as failed with 0 attempts, and it wrote no solution file, only scratch
 The audit flag is the README false positive again: the worker read the public `README.md`, which links `hub/worker-settings.json`.
 It twice asked to write or read outside the workspace (the shared temp folder and a guessed absolute input path), and I denied both.
 One thought took about 50 minutes, and it hit one transient API error that it retried.
-I started no further Qwen runs, so `FH-Qwen3_8_27b_default` and `FH-Qwen4_35b_a3b_default` have no day 12 run.
+I first started no further Qwen runs, the two FreeHand Qwen day 12 runs came later, see [FreeHand Qwen day 12](#freehand-qwen-day-12).
 
 ## FreeHand Qwen runs for days 1 to 11
 
 On 2026-12-12 and 2026-12-13 I ran `FH-Qwen3_8_27b_default` (days 1 to 10) and `FH-Qwen4_35b_a3b_default` (days 1 to 11), one at a time with a 3 hour cap each.
-Before that, FreeHand Qwen had only a day 11 run (Qwen 3.8), and neither FreeHand Qwen model has a day 12 run.
+Before that, FreeHand Qwen had only a day 11 run (Qwen 3.8).
 Both models got every part right on the first try on days 1 to 6, 8 and 11, and Qwen 3.8 also on days 7 and 10.
 `FH-Qwen4_35b_a3b_default` on day 7 got Part One right, then gave up on Part Two without an answer, saying `X` is not defined in the input. Qwen 3.8 solved that part.
 Both models solved day 9 Part One and then hit the 3 hour cap on Part Two, and so did Qwen 4 on day 10 Part Two. I interrupted those runs and they count as unfinished with 0 attempts.
@@ -274,3 +274,11 @@ The Qwen 4 day 10 run had a background BFS still running at the cap, and I stopp
 Most audit flags were the README false positive.
 The rest were sandbox-blocked writes to `/tmp`, a relative input path that stayed inside the workspace, one that went a level too deep and failed, and the word `solution-lists` in a docstring.
 I marked those runs valid, and the PR bodies say why.
+
+## FreeHand Qwen day 12
+
+I ran `FH-Qwen3_8_27b_default` on 2026-12-14 from 09:16, with a 3 hour cap.
+It submitted `306027858409734` after 2h14m, which was too low, and I interrupted it at the cap at 12:17 without a second answer.
+Part One counts as failed with 1 wrong attempt, like the Copilot Qwen runs on day 12.
+The audit only flagged a sandbox-blocked write to `/tmp/chk.py`, so the run is valid.
+My wrong-answer reply used my own wording instead of the usual one, with the same content (wrong, too low, keep working).
