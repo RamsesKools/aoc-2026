@@ -181,7 +181,7 @@ def cost_aside(f):
 
 def chart_cost(f):
     rows = cost_rows(f)
-    w, x0, top, gap, bar = 440, 78, 20, 15, 11
+    w, x0, top, gap, bar = 440, 96, 20, 15, 11
     peak = 6
     sc = lambda v: x0 + v / peak * (w - x0 - 120)
     base = top + len(rows) * gap

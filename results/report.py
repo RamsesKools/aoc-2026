@@ -29,7 +29,7 @@ NAMES = {
     "Haiku_5_5": "Haiku 5.5", "Sonnet_5_5": "Sonnet 5.5", "Opus_5_5": "Opus 5.5",
     "GPT_6_Luna": "Luna 6", "GPT_6_1_Terra": "Terra 6.1", "GPT_6_2_Sol": "Sol 6.2",
     "Gemini_4_Hydrogen": "Hydrogen 4", "Gemini_4_Neon": "Neon 4", "Gemini_4_Argon": "Argon 4", "Gemini_4_Carbon": "Carbon 4",
-    "MAI_Code_2_Flash": "MAI Code 2", "Qwen3_8_27b": "Qwen 3.8", "Qwen4_35b_a3b": "Qwen 4",
+    "MAI_Code_2_Flash": "MAI Code 2 Flash", "Qwen3_8_27b": "Qwen 3.8", "Qwen4_35b_a3b": "Qwen 4",
 }
 MODELS = list(NAMES)
 PREFIX = [("Haiku", "Claude"), ("Sonnet", "Claude"), ("Opus", "Claude"), ("GPT", "GPT"), ("Gemini", "Gemini"), ("MAI", "MAI"), ("Qwen", "Qwen")]
@@ -933,7 +933,7 @@ def story_md(groups, pairs, speed):
 ![Cost of raising the effort](charts/effort.svg)
 
 - Going from low to high (xhigh for Opus 5.5 and Sol 6.2) costs a median {up(med['Cost'])} per run over {len({r['model'] for r in er})} models, writes {up(med['Output tokens'])} output tokens and processes {up(med['Total tokens'])} total tokens.
-- The extra tokens are paid whether or not they were needed. A case is one puzzle part for one harness and model pair, so day 10 Part Two on Copilot CLI with MAI Code 2 is one case. Of {cases} cases, low effort failed {needed} that high solved first try, and {sum(map(len, retry.values()))} more needed a retry at low only. The reverse happened {reverse} times.\n- The {needed} cases: {effort_detail(worse)}.
+- The extra tokens are paid whether or not they were needed. A case is one puzzle part for one harness and model pair, so day 10 Part Two on Copilot CLI with MAI Code 2 Flash is one case. Of {cases} cases, low effort failed {needed} that high solved first try, and {sum(map(len, retry.values()))} more needed a retry at low only. The reverse happened {reverse} times.\n- The {needed} cases: {effort_detail(worse)}.
 - Each model pools all its harnesses and days, since effort is not tied to a harness.
 
 ## 3. Frontier intelligence was not needed

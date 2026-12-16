@@ -21,8 +21,8 @@ Built from [runs.csv](runs.csv), [attempts.csv](attempts.csv), [speed.csv](speed
 - 1,078 of 1,104 parts (97.6%) were right on the first try, 1,081 (97.9%) were solved in the end, and 36 of 48 contestants never missed a part.
 - Spotless, on every harness and effort: mid tier and up models from Anthropic, OpenAI and Gemini all aced it (Anthropic: Sonnet 5.5, Opus 5.5; OpenAI: Terra 6.1, Sol 6.2; Gemini: Hydrogen 4, Neon 4, Argon 4, Carbon 4).
 - Some models struggled, 12 contestants had a retry or a failed part:
-  - Low effort, 5 contestants: Haiku 5.5 on Claude Code (day 7, 12) and FreeHand (day 7, 10); Luna 6 on FreeHand (day 10, 12); MAI Code 2 on Copilot CLI (day 7, 9, 10, 12) and FreeHand (day 7, 9, 12).
-  - Higher effort, still missed, 3 contestants: Haiku 5.5 on FreeHand (day 7); MAI Code 2 on Copilot CLI (day 12) and FreeHand (day 9, 12).
+  - Low effort, 5 contestants: Haiku 5.5 on Claude Code (day 7, 12) and FreeHand (day 7, 10); Luna 6 on FreeHand (day 10, 12); MAI Code 2 Flash on Copilot CLI (day 7, 9, 10, 12) and FreeHand (day 7, 9, 12).
+  - Higher effort, still missed, 3 contestants: Haiku 5.5 on FreeHand (day 7); MAI Code 2 Flash on Copilot CLI (day 12) and FreeHand (day 9, 12).
   - Local Qwen, which has no effort setting, 4 contestants: Qwen 3.8 on Copilot CLI (day 12) and FreeHand (day 9, 12); Qwen 4 on Copilot CLI (day 9, 12) and FreeHand (day 7, 9, 10, 12).
   - FreeHand is on 7 of the 12, and runs 24 of the 48 contestants, so the harness is not the main cause. The models are.
 - The chart lists only the contestants with a miss. Retry: a part needed a second or third attempt. Not run: the contestant has fewer than 12 days.
@@ -32,8 +32,8 @@ Built from [runs.csv](runs.csv), [attempts.csv](attempts.csv), [speed.csv](speed
 ![Cost of raising the effort](charts/effort.svg)
 
 - Going from low to high (xhigh for Opus 5.5 and Sol 6.2) costs a median +99% per run over 11 models, writes +152% output tokens and processes +83% total tokens.
-- The extra tokens are paid whether or not they were needed. A case is one puzzle part for one harness and model pair, so day 10 Part Two on Copilot CLI with MAI Code 2 is one case. Of 506 cases, low effort failed 7 that high solved first try, and 2 more needed a retry at low only. The reverse happened 0 times.
-- The 7 cases: Haiku 5.5 on Claude Code: day 7 Part Two, day 12 Part One; Haiku 5.5 on FreeHand: day 10 Part Two; Luna 6 on FreeHand: day 10 Part Two; MAI Code 2 on Copilot CLI: day 7 Part Two, day 9 Part Two, day 10 Part Two.
+- The extra tokens are paid whether or not they were needed. A case is one puzzle part for one harness and model pair, so day 10 Part Two on Copilot CLI with MAI Code 2 Flash is one case. Of 506 cases, low effort failed 7 that high solved first try, and 2 more needed a retry at low only. The reverse happened 0 times.
+- The 7 cases: Haiku 5.5 on Claude Code: day 7 Part Two, day 12 Part One; Haiku 5.5 on FreeHand: day 10 Part Two; Luna 6 on FreeHand: day 10 Part Two; MAI Code 2 Flash on Copilot CLI: day 7 Part Two, day 9 Part Two, day 10 Part Two.
 - Each model pools all its harnesses and days, since effort is not tied to a harness.
 
 ## 3. Frontier intelligence was not needed
@@ -65,7 +65,7 @@ Built from [runs.csv](runs.csv), [attempts.csv](attempts.csv), [speed.csv](speed
 - That is after I stripped the vendor harnesses: own config home, no global instructions, memory, skills or MCP servers, only file and shell tools (see the README). FreeHand is the minimal harness in this comparison.
 - Cost follows: FreeHand is cheaper in 20 of 22 matchups, median -35%, see the appendix. Cached tokens are cheap, so the token gap is bigger than the cost gap.
 - Wall time is a different story: Copilot CLI and FreeHand both call GitHub Copilot, and Copilot CLI is +7% in wall time on average (-2% median over 10 model and effort pairs) despite +178% total tokens. The extra tokens are mostly re-sent context, so they add little time.
-- Not free: FreeHand failed 7 parts the other harness solved (Haiku 5.5 x2, Luna 6 x1, MAI Code 2 x1, Qwen 3.8 x1, Qwen 4 x2) and won 4 (Haiku 5.5 x1, MAI Code 2 x3).
+- Not free: FreeHand failed 7 parts the other harness solved (Haiku 5.5 x2, Luna 6 x1, MAI Code 2 Flash x1, Qwen 3.8 x1, Qwen 4 x2) and won 4 (Haiku 5.5 x1, MAI Code 2 Flash x3).
 
 ## 6. The benchmark no longer separates the models
 
@@ -147,7 +147,7 @@ Built from [runs.csv](runs.csv), [attempts.csv](attempts.csv), [speed.csv](speed
 
 - For the same model and effort, FreeHand makes a median 0.68x of Claude Code, 0.68x of Codex, 0.78x of Copilot CLI in model calls, and 0.86x of Claude Code, 0.80x of Codex, 0.91x of Copilot CLI in output tokens.
 - Total tokens are 0.26x of Claude Code, 0.37x of Codex, 0.36x of Copilot CLI, but each harness reports caching differently, so read that with care.
-- FreeHand was worse on correctness: it failed 7 parts the other harness solved (Haiku 5.5 x2, Luna 6 x1, MAI Code 2 x1, Qwen 3.8 x1, Qwen 4 x2) and needed a retry on 1 more. It was better on 4 parts the other harness failed (Haiku 5.5 x1, MAI Code 2 x3). It used more than 1.3x the other harness for: Luna 6 high (output 2.4x, total 1.6x); MAI Code 2 low (output 1.8x); MAI Code 2 high (output 1.5x); Qwen 4 (calls 1.7x, total 1.7x).
+- FreeHand was worse on correctness: it failed 7 parts the other harness solved (Haiku 5.5 x2, Luna 6 x1, MAI Code 2 Flash x1, Qwen 3.8 x1, Qwen 4 x2) and needed a retry on 1 more. It was better on 4 parts the other harness failed (Haiku 5.5 x1, MAI Code 2 Flash x3). It used more than 1.3x the other harness for: Luna 6 high (output 2.4x, total 1.6x); MAI Code 2 Flash low (output 1.8x); MAI Code 2 Flash high (output 1.5x); Qwen 4 (calls 1.7x, total 1.7x).
 
 ### How failures ended
 
@@ -193,7 +193,7 @@ Output tokens per second, over responses with 500+ output tokens, pooled across 
 | Neon 4 | GitHub Copilot | 234 | 97 |
 | Argon 4 | GitHub Copilot | 215 | 62 |
 | Carbon 4 | GitHub Copilot | 354 | 59 |
-| MAI Code 2 | GitHub Copilot | 396 | 82 |
+| MAI Code 2 Flash | GitHub Copilot | 396 | 82 |
 | Qwen 3.8 | Ollama (local) | 551 | 21 |
 | Qwen 4 | Ollama (local) | 545 | 55 |
 
