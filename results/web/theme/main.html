@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% if page.is_homepage %}{{ config.site_name }}{% else %}{{ page.title }} | {{ config.site_name }}{% endif %}</title>
+<meta name="description" content="{{ config.site_description }}">
+<script>
+(() => {
+  let saved = null;
+  try { saved = localStorage.getItem("aoc-theme"); } catch (e) {}
+  if (saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme = "dark";
+})();
+</script>
+<link rel="stylesheet" href="{{ 'assets/onepager.css'|url }}">
+<link rel="stylesheet" href="{{ 'assets/site.css'|url }}">
+</head>
+<body>
+<nav class="site-nav">
+  <a class="brand" href="{{ nav.homepage.url|url }}">aoc 2026 / agent benchmark</a>
+  <ul>
+    {%- for item in nav %}
+    <li><a href="{{ item.url|url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+    {%- endfor %}
+  </ul>
+  <a class="gh" href="{{ config.repo_url }}">GitHub</a>
+  <button class="theme-toggle pill" type="button">light / dark</button>
+</nav>
+{{ page.content }}
+<script src="{{ 'assets/site.js'|url }}"></script>
+</body>
+</html>

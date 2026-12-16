@@ -257,6 +257,7 @@ def chart_bloat(f):
 
 FREEHAND = "https://github.com/microsoft/FreeHand"
 REPO = "https://github.com/RamsesKools/aoc-2026"
+TITLE = "Things I learned from letting AI agents solve Advent of Code 2026"
 OLLAMA = {"Qwen 4": "qwen4:35b-a3b-nvfp4", "Qwen 3.8": "qwen3.8:27b"}
 
 
@@ -325,10 +326,10 @@ def cost_card():
     return f'<div class="card text cost"><h4>Lessons learned</h4><p class="lead">I didn\'t get to experience the fun of solving these puzzles myself.</p><p class="lead"><b>I\'m impressed with how capable these agents were at solving these relatively hard puzzles.</b></p><ul>{items}</ul></div>'
 
 
-def font_face():
+def font_face(inline=True):
     def face(name, file, weight):
-        data = base64.b64encode((OUT / "fonts" / file).read_bytes()).decode()
-        return f"@font-face{{font-family:'{name}';font-weight:{weight};font-style:normal;src:url(data:font/woff2;base64,{data}) format('woff2')}}"
+        url = "data:font/woff2;base64," + base64.b64encode((OUT / "fonts" / file).read_bytes()).decode() if inline else f"fonts/{file}"
+        return f"@font-face{{font-family:'{name}';font-weight:{weight};font-style:normal;src:url({url}) format('woff2')}}"
     return face("Geist", "geist-latin.woff2", "300 600") + face("Geist Mono", "geist-mono-latin.woff2", "400 500")
 
 
@@ -464,7 +465,7 @@ def tile(num, title, sub, body, wide=False, note=""):
     return f'<section class="card tile{" wide" if wide else ""}"><h3><span>{num}</span>{esc(title)}</h3><p>{sub}</p>{extra}{body}</section>'
 
 
-def build():
+def body(toggle=True, sources=None):
     f = facts()
     q38, q4 = f["local"]["Qwen3_8_27b"], f["local"]["Qwen4_35b_a3b"]
     hard = ", ".join(map(str, f["hard"][:-1])) + f" and {f['hard'][-1]}"
@@ -481,20 +482,13 @@ def build():
     cards = "".join(f'<div class="card kpi {k}">{"<div class=eyebrow>winner</div>" if k else ""}<div class="big">{esc(big)}</div><div class="lab">{esc(lab)}</div><div class="sub">{esc(sub)}</div></div>' for k, big, lab, sub in kpis(f))
     formula = (f'<div class="formula">4 harnesses x {f["models"]} models x 2 effort levels (low, high) = {f["contestants"]} agent contestants*'
                '<span class="fn">* Not every combination ran: a selection was made by compatibility and availability.</span></div>')
-    src = ", ".join(f'<a href="{REPO}/blob/main/results/{n}">{n}</a>' for n in ("runs.csv", "attempts.csv", "speed.csv"))
-    doc = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Things I learned from letting AI agents solve Advent of Code 2026</title>
-<style>{font_face()}{CSS.replace('LAYOUT', LAYOUT)}</style>
-</head>
-<body>
-<div class="wrap">
+    links = sources or {n: f"{REPO}/blob/main/results/{n}" for n in ("runs.csv", "attempts.csv", "speed.csv")}
+    src = ", ".join(f'<a href="{href}">{n}</a>' for n, href in links.items())
+    button = ' <button class="theme-toggle pill" type="button">light / dark</button>' if toggle else ""
+    return f"""<div class="wrap">
 <pre class="ascii stars" aria-hidden="true">{A.starfield().html()}</pre>
 <header>
-<div class="head-text"><div><div class="eyebrow"><span><a href="https://adventofcode.com/2026">advent of code 2026</a> / benchmark / 12 days, {f['runs']} runs, 3 attempts per part</span> <button class="theme-toggle pill" type="button">light / dark</button></div><h1>Things I learned from letting AI agents solve Advent of Code 2026</h1></div>
+<div class="head-text"><div><div class="eyebrow"><span><a href="https://adventofcode.com/2026">advent of code 2026</a> / benchmark / 12 days, {f['runs']} runs, 3 attempts per part</span>{button}</div><h1>{TITLE}</h1></div>
 {formula}</div>
 <pre class="ascii scene-head" aria-hidden="true">{A.scene_head().html()}</pre>
 </header>
@@ -503,7 +497,20 @@ def build():
 {cost_card()}
 <div class="scene-foot" aria-hidden="true"><pre class="ascii">{A.scene_foot().html()}</pre></div>
 <footer><span>Source: {src}. Costs are list prices, local models are free.</span><span>Full report: <a href="{REPO}/blob/main/results/REPORT.md">github.com/RamsesKools/aoc-2026</a></span></footer>
-</div>
+</div>"""
+
+
+def build():
+    doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{TITLE}</title>
+<style>{font_face()}{CSS.replace('LAYOUT', LAYOUT)}</style>
+</head>
+<body>
+{body()}
 <script>{JS}</script>
 </body>
 </html>

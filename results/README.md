@@ -59,3 +59,11 @@ One row per run, from `uv run python -m hub.audit_counts` (re-audits every trans
 3. Timing: `uv run python -m hub.timing <transcript> <labels>`, labels in the order of the hub's prompts.
 4. The hub agent appends the rows to both CSVs.
    Keep track of every worker submission and reply while the runs go, the outcomes and attempt counts are not logged anywhere else.
+
+## Website
+
+The one-pager and the three CSVs are published with MkDocs at https://aoc-2026-agent-benchmark.ramseskools.nl/ by [pages.yml](../.github/workflows/pages.yml) on every push to `main`.
+Nothing generated is committed: `results/web/hooks.py` builds the home page from `onepager.py` and the table pages from the CSVs.
+
+- Build: `uv run --group site mkdocs build --strict`
+- Preview: `uv run --group site mkdocs serve`
