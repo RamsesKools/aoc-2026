@@ -63,6 +63,7 @@ One row per run, from `uv run python -m hub.audit_counts` (re-audits every trans
 ## Website
 
 The one-pager and the three CSVs as tables are published with MkDocs at https://aoc-2026-agent-benchmark.ramseskools.nl/ by [pages.yml](../.github/workflows/pages.yml) on every push to `main`.
+[method.md](method.md) is the "How I ran the agents" page, and also page 2 of the one-pager PDF.
 Nothing generated is committed: `results/web/hooks.py` builds the home page from `onepager.py` and the table pages from the CSVs.
 
 - Build: `uv run --group site mkdocs build --strict`

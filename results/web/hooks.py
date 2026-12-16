@@ -47,6 +47,8 @@ def on_page_context(context, page, config, nav):
 def on_page_content(content, page, config, files):
     if page.meta.get("home"):
         return onepager.body(toggle=False, footer=False)
+    if page.meta.get("method"):
+        return onepager.method_page()
     if name := page.meta.get("table"):
         return f'<main class="page">{content}{table_card(name)}</main>'
     return content
@@ -55,6 +57,6 @@ def on_page_content(content, page, config, files):
 def on_post_build(config):
     out = Path(config["site_dir"]) / "assets"
     (out / "fonts").mkdir(parents=True, exist_ok=True)
-    (out / "onepager.css").write_text(onepager.font_face(inline=False) + onepager.CSS.replace("LAYOUT", onepager.LAYOUT))
+    (out / "onepager.css").write_text(onepager.font_face(inline=False) + onepager.css())
     for font in (onepager.OUT / "fonts").glob("*.woff2"):
         shutil.copy(font, out / "fonts" / font.name)

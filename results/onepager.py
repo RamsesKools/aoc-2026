@@ -1,11 +1,11 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["altair>=5.4", "vl-convert-python>=1.7"]
+# dependencies = ["altair>=5.4", "vl-convert-python>=1.7", "markdown>=3.5"]
 # ///
 """One-page summary of the benchmark: results/onepager.html, and with --export a PDF and PNG previews.
 
-The HTML is self-contained and responsive on screen, and prints as one A4 page.
-Open it with #dark or #light to force a theme, and #a4 to preview the print layout on screen.
+The HTML is self-contained and responsive on screen, and prints as two A4 pages: the one-pager and results/method.md.
+Open it with #dark or #light to force a theme, #a4 to preview the print layout of page 1 and #p2 for page 2.
 
 Usage: uv run results/onepager.py [--export]
 """
@@ -18,6 +18,8 @@ import statistics
 import subprocess
 import sys
 from pathlib import Path
+
+import markdown
 
 import ascii_art as A
 import report as R
@@ -259,6 +261,7 @@ FREEHAND = "https://github.com/microsoft/FreeHand"
 REPO = "https://github.com/RamsesKools/aoc-2026"
 SITE = "https://aoc-2026-agent-benchmark.ramseskools.nl/"
 GH_ICON = '<svg class="gh-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>'
+METHOD = HERE / "method.md"
 TITLE = "Things I learned from letting AI agents solve Advent of Code 2026"
 OLLAMA = {"Qwen 4": "qwen4:35b-a3b-nvfp4", "Qwen 3.8": "qwen3.8:27b"}
 
@@ -328,6 +331,36 @@ def cost_card():
     return f'<div class="card text cost"><h4>Lessons learned</h4><p class="lead">I didn\'t get to experience the fun of solving these puzzles myself.</p><p class="lead"><b>I\'m impressed with how capable these agents were at solving these relatively hard puzzles.</b></p><ul>{items}</ul></div>'
 
 
+def render(text):
+    return markdown.markdown(text, extensions=["tables", "fenced_code"])
+
+
+def method_parts():
+    head, *sections = re.split(r"^## ", METHOD.read_text(), flags=re.M)
+    title, lead = head.split("\n", 1)
+    cards = []
+    for i, section in enumerate(sections, 1):
+        name, text = section.split("\n", 1)
+        body = render(text)
+        wide = " wide" if "<table" in body else ""
+        cards.append(f'<section class="card mcard{wide}"><h3><span>{i:02d}</span>{esc(name)}</h3>{body}</section>')
+    return title.removeprefix("# "), render(lead), f'<div class="mgrid">{"".join(cards)}</div>'
+
+
+def method_page():
+    title, lead, grid = method_parts()
+    return f'<main class="page"><h1>{esc(title)}</h1><div class="mlead">{lead}</div>{grid}</main>'
+
+
+def method_sheet():
+    title, lead, grid = method_parts()
+    return (f'<section class="method"><header><div class="head-text"><div><div class="eyebrow"><span><a href="https://adventofcode.com/2026">advent of code 2026</a> / benchmark / method</span></div><h1>{esc(title)}</h1></div></div></header>'
+            f'<div class="mlead">{lead}</div>{grid}'
+            f'<div class="scene-foot" aria-hidden="true"><pre class="ascii">{A.scene_foot().html()}</pre></div>'
+            f'<footer><span>Source: <a href="{REPO}/blob/main/results/method.md">method.md</a>, scripts in <a href="{REPO}/tree/main/hub">hub/</a></span>'
+            f'<span>Online: <a href="{SITE}method/">{SITE.split("//")[1]}method/</a> <a class="gh" href="{REPO}" aria-label="GitHub repository">{GH_ICON}</a></span></footer></section>')
+
+
 def font_face(inline=True):
     def face(name, file, weight):
         url = "data:font/woff2;base64," + base64.b64encode((OUT / "fonts" / file).read_bytes()).decode() if inline else f"fonts/{file}"
@@ -352,6 +385,19 @@ header h1 { font-size: 1.4rem; }
 .cost ul { font-size: 0.7rem; line-height: 1.25; }
 .cost p.lead { font-size: 0.8rem; margin-bottom: 0; }
 .cost li { margin-bottom: 0; }
+"""
+
+PAGE2 = """
+.method { display: flex; flex-direction: column; gap: 2.2mm; width: 210mm; height: 297mm; padding: 7mm 9mm 4mm; overflow: hidden; break-before: page; }
+.method header h1 { font-size: 1.4rem; }
+.method .mgrid { gap: 2.2mm; }
+.method .scene-foot { margin-top: auto; }
+.method .mcard { padding: 0.4rem 0.65rem 0.45rem; }
+.method .mcard p, .method .mcard li { font-size: 0.8rem; line-height: 1.38; }
+.method .mcard li { margin-bottom: 0.12rem; }
+.method .mcard td { font-size: 0.74rem; }
+.method .mcard blockquote p { font-size: 0.76rem; }
+.method .mlead p { font-size: 0.9rem; }
 """
 
 CSS = """
@@ -440,12 +486,39 @@ footer .gh { margin-left: 0.2rem; }
 .theme-toggle { font: 500 0.72rem var(--mono); color: var(--text2); background: var(--surface); border: 1px solid var(--line2); cursor: pointer; }
 @media (max-width: 1180px) { .kpis { grid-template-columns: repeat(3, 1fr); } .charts { grid-template-columns: repeat(2, 1fr); } .scene-head { display: none; } }
 @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } .charts { grid-template-columns: 1fr; } .tile.wide { grid-column: auto; } .split { grid-template-columns: 1fr; } .cost ul { columns: 1; } }
+.method { display: none; }
+.mlead p { margin: 0; max-width: 62rem; font-size: 0.9rem; color: var(--text2); }
+.mlead code, .mcard code { font-family: var(--mono); font-size: 0.92em; padding: 0 0.25em; border-radius: 3px; background: var(--blue-light); color: var(--blue-text); }
+.mgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(8px, 0.7vw, 16px); align-items: stretch; }
+.mcard { padding: 0.55rem 0.8rem 0.6rem; min-width: 0; }
+.mcard.wide { grid-column: span 2; }
+.mcard h3 { margin: 0 0 0.3rem; font-size: 0.86rem; font-weight: 600; letter-spacing: -0.01em; }
+.mcard h3 span { font-family: var(--mono); color: var(--muted); font-weight: 500; margin-right: 0.35rem; }
+.mcard p { margin: 0 0 0.35rem; }
+.mcard p, .mcard li { font-size: 0.78rem; color: var(--text2); line-height: 1.45; }
+.mcard ul, .mcard ol { margin: 0 0 0.2rem; padding-left: 1.1rem; }
+.mcard li { margin-bottom: 0.25rem; }
+.mcard b, .mcard strong { color: var(--text); font-weight: 600; }
+.mcard a { color: var(--blue); text-decoration: none; border-bottom: 1px dotted var(--blue); }
+.mcard blockquote { margin: 0 0 0.4rem; padding: 0.3rem 0.7rem; border-left: 2px solid var(--blue); background: var(--neutral); }
+.mcard blockquote p { margin: 0; font-size: 0.74rem; }
+.mcard table { width: 100%; border-collapse: collapse; }
+.mcard th { padding: 0 0.6rem 0.3rem 0; text-align: left; font: 500 0.66rem var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--blue); border-bottom: 1px solid var(--line2); }
+.mcard td { padding: 0.28rem 0.6rem 0.28rem 0; vertical-align: top; font-size: 0.74rem; color: var(--text2); border-bottom: 1px solid var(--line); }
+.mcard tr:last-child td { border-bottom: 0; }
+@media screen and (max-width: 900px) { html:not(.p2) .mgrid { grid-template-columns: 1fr; } html:not(.p2) .mcard.wide { grid-column: auto; } }
 @page { size: A4; margin: 0; }
-html.a4 { font-size: 10px; }
-html.a4 body { background: var(--bg); }
+html.a4, html.p2 { font-size: 10px; }
+html.a4 body, html.p2 body { background: var(--bg); }
 html.a4 { LAYOUT }
-@media print { html { font-size: 10px; } body { background: var(--bg); } html { LAYOUT } }
+html.p2 { LAYOUT PAGE2 }
+html.p2 .wrap { display: none; }
+@media print { html { font-size: 10px; } body { background: var(--bg); } html { LAYOUT PAGE2 } }
 """
+
+def css():
+    return CSS.replace("LAYOUT", LAYOUT).replace("PAGE2", PAGE2)
+
 
 JS = """
 (() => {
@@ -454,7 +527,8 @@ JS = """
   const dark = flags.includes("dark") || (!flags.includes("light") && (saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches));
   if (dark) root.dataset.theme = "dark";
   if (flags.includes("a4")) root.classList.add("a4");
-  addEventListener("load", () => { const w = document.querySelector(".wrap"); root.dataset.h = document.body.scrollHeight; root.dataset.over = w.scrollHeight - w.clientHeight; });
+  if (flags.includes("p2")) root.classList.add("p2");
+  addEventListener("load", () => { const w = document.querySelector(flags.includes("p2") ? ".method" : ".wrap"); root.dataset.h = document.body.scrollHeight; root.dataset.over = w.scrollHeight - w.clientHeight; });
   document.querySelector(".theme-toggle").addEventListener("click", () => {
     const next = root.dataset.theme === "dark" ? "light" : "dark";
     if (next === "dark") root.dataset.theme = "dark"; else delete root.dataset.theme;
@@ -512,10 +586,11 @@ def build():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{TITLE}</title>
-<style>{font_face()}{CSS.replace('LAYOUT', LAYOUT)}</style>
+<style>{font_face()}{css()}</style>
 </head>
 <body>
 {body()}
+{method_sheet()}
 <script>{JS}</script>
 </body>
 </html>
@@ -548,6 +623,7 @@ def export(page):
     for theme in ("light", "dark"):
         shoot(browser, f"{url}#{theme}", OUT / f"screen-{theme}.png", screen)
         shoot(browser, f"{url}#{theme},a4", OUT / f"a4-{theme}.png", A4)
+        shoot(browser, f"{url}#{theme},p2", OUT / f"a4-method-{theme}.png", A4)
         subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-sandbox", "--no-pdf-header-footer", f"--print-to-pdf={OUT / f'a4-{theme}.pdf'}", f"{url}#{theme}"], check=True, capture_output=True)
 
 

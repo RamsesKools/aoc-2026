@@ -15,9 +15,11 @@ nav:
   - Runs: runs.md
   - Attempts: attempts.md
   - Speed: speed.md
+  - How I ran the agents: method.md
 watch:
   - results/onepager.py
   - results/report.py
   - results/runs.csv
   - results/attempts.csv
   - results/speed.csv
+  - results/method.md
