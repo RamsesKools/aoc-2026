@@ -1,0 +1,23 @@
+site_name: AoC 2026 agent benchmark
+site_url: https://aoc-2026-agent-benchmark.ramseskools.nl/
+site_description: Benchmark of AI coding agents on Advent of Code 2026
+repo_url: https://github.com/RamsesKools/aoc-2026
+docs_dir: results/web/docs
+site_dir: site
+theme:
+  name: null
+  custom_dir: results/web/theme
+plugins: []
+hooks:
+  - results/web/hooks.py
+nav:
+  - Home: index.md
+  - Runs: runs.md
+  - Attempts: attempts.md
+  - Speed: speed.md
+watch:
+  - results/onepager.py
+  - results/report.py
+  - results/runs.csv
+  - results/attempts.csv
+  - results/speed.csv

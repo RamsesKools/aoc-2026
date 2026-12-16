@@ -257,6 +257,9 @@ def chart_bloat(f):
 
 FREEHAND = "https://github.com/microsoft/FreeHand"
 REPO = "https://github.com/RamsesKools/aoc-2026"
+SITE = "https://aoc-2026-agent-benchmark.ramseskools.nl/"
+GH_ICON = '<svg class="gh-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>'
+TITLE = "Things I learned from letting AI agents solve Advent of Code 2026"
 OLLAMA = {"Qwen 4": "qwen4:35b-a3b-nvfp4", "Qwen 3.8": "qwen3.8:27b"}
 
 
@@ -325,10 +328,10 @@ def cost_card():
     return f'<div class="card text cost"><h4>Lessons learned</h4><p class="lead">I didn\'t get to experience the fun of solving these puzzles myself.</p><p class="lead"><b>I\'m impressed with how capable these agents were at solving these relatively hard puzzles.</b></p><ul>{items}</ul></div>'
 
 
-def font_face():
+def font_face(inline=True):
     def face(name, file, weight):
-        data = base64.b64encode((OUT / "fonts" / file).read_bytes()).decode()
-        return f"@font-face{{font-family:'{name}';font-weight:{weight};font-style:normal;src:url(data:font/woff2;base64,{data}) format('woff2')}}"
+        url = "data:font/woff2;base64," + base64.b64encode((OUT / "fonts" / file).read_bytes()).decode() if inline else f"fonts/{file}"
+        return f"@font-face{{font-family:'{name}';font-weight:{weight};font-style:normal;src:url({url}) format('woff2')}}"
     return face("Geist", "geist-latin.woff2", "300 600") + face("Geist Mono", "geist-mono-latin.woff2", "400 500")
 
 
@@ -432,6 +435,8 @@ header .eyebrow { font-family: var(--mono); font-size: 0.78rem; color: var(--mut
 .aside p.note { margin: 0.4rem 0 0; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 1.5rem; font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
 footer a { color: var(--blue); text-decoration: none; }
+footer .gh { margin-left: 0.2rem; }
+.gh-icon { width: 1.15em; height: 1.15em; vertical-align: -0.2em; }
 .theme-toggle { font: 500 0.72rem var(--mono); color: var(--text2); background: var(--surface); border: 1px solid var(--line2); cursor: pointer; }
 @media (max-width: 1180px) { .kpis { grid-template-columns: repeat(3, 1fr); } .charts { grid-template-columns: repeat(2, 1fr); } .scene-head { display: none; } }
 @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } .charts { grid-template-columns: 1fr; } .tile.wide { grid-column: auto; } .split { grid-template-columns: 1fr; } .cost ul { columns: 1; } }
@@ -464,7 +469,7 @@ def tile(num, title, sub, body, wide=False, note=""):
     return f'<section class="card tile{" wide" if wide else ""}"><h3><span>{num}</span>{esc(title)}</h3><p>{sub}</p>{extra}{body}</section>'
 
 
-def build():
+def body(toggle=True, footer=True):
     f = facts()
     q38, q4 = f["local"]["Qwen3_8_27b"], f["local"]["Qwen4_35b_a3b"]
     hard = ", ".join(map(str, f["hard"][:-1])) + f" and {f['hard'][-1]}"
@@ -482,19 +487,13 @@ def build():
     formula = (f'<div class="formula">4 harnesses x {f["models"]} models x 2 effort levels (low, high) = {f["contestants"]} agent contestants*'
                '<span class="fn">* Not every combination ran: a selection was made by compatibility and availability.</span></div>')
     src = ", ".join(f'<a href="{REPO}/blob/main/results/{n}">{n}</a>' for n in ("runs.csv", "attempts.csv", "speed.csv"))
-    doc = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Things I learned from letting AI agents solve Advent of Code 2026</title>
-<style>{font_face()}{CSS.replace('LAYOUT', LAYOUT)}</style>
-</head>
-<body>
-<div class="wrap">
+    foot = (f'<footer><span>Source: {src}. Costs are list prices, local models are free.</span>'
+            f'<span>Full report: <a href="{SITE}">{SITE.split("//")[1].rstrip("/")}</a> <a class="gh" href="{REPO}" aria-label="GitHub repository">{GH_ICON}</a></span></footer>') if footer else ""
+    button = ' <button class="theme-toggle pill" type="button">light / dark</button>' if toggle else ""
+    return f"""<div class="wrap">
 <pre class="ascii stars" aria-hidden="true">{A.starfield().html()}</pre>
 <header>
-<div class="head-text"><div><div class="eyebrow"><span><a href="https://adventofcode.com/2026">advent of code 2026</a> / benchmark / 12 days, {f['runs']} runs, 3 attempts per part</span> <button class="theme-toggle pill" type="button">light / dark</button></div><h1>Things I learned from letting AI agents solve Advent of Code 2026</h1></div>
+<div class="head-text"><div><div class="eyebrow"><span><a href="https://adventofcode.com/2026">advent of code 2026</a> / benchmark / 12 days, {f['runs']} runs, 3 attempts per part</span>{button}</div><h1>{TITLE}</h1></div>
 {formula}</div>
 <pre class="ascii scene-head" aria-hidden="true">{A.scene_head().html()}</pre>
 </header>
@@ -502,8 +501,21 @@ def build():
 <div class="charts">{''.join(tiles)}</div>
 {cost_card()}
 <div class="scene-foot" aria-hidden="true"><pre class="ascii">{A.scene_foot().html()}</pre></div>
-<footer><span>Source: {src}. Costs are list prices, local models are free.</span><span>Full report: <a href="{REPO}/blob/main/results/REPORT.md">github.com/RamsesKools/aoc-2026</a></span></footer>
-</div>
+{foot}
+</div>"""
+
+
+def build():
+    doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{TITLE}</title>
+<style>{font_face()}{CSS.replace('LAYOUT', LAYOUT)}</style>
+</head>
+<body>
+{body()}
 <script>{JS}</script>
 </body>
 </html>
