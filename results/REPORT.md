@@ -2,13 +2,18 @@
 
 Built from [runs.csv](runs.csv), [attempts.csv](attempts.csv), [speed.csv](speed.csv) and [audit.csv](audit.csv) by [report.py](report.py). Hover and filters are in [report.html](report.html).
 
-12 days, 48 contestants (harness, model and effort), 576 runs.
+12 days, 576 runs, 3 attempts per part.
+
+4 harnesses x 13 models x 2 effort levels (low, high) = 48 agent contestants*
+
+\* Not every combination ran: a selection was made by compatibility and availability.
 
 ## At a glance
 
+- Winner: the cheapest contestant to solve all 12 days is Luna 6 low on Codex, for EUR 0.10.
 - 97.6% of all 1,104 parts were right on the first try, and 36 of 48 contestants never missed one.
 - High effort costs +99% per run and +152% output tokens against low, yet it changed the outcome in only 7 of 506 cases (a case is one puzzle part for one harness and model pair).
-- The largest model costs 16x (Claude) and 8x (GPT) the smallest at low effort, while the smallest solved 97% of parts against 100%.
+- Up to 16x more expensive for bigger models: the largest model costs 16x (Claude) and 8x (GPT) the smallest at low effort, while the smallest solved 97% of parts against 100%.
 - Total tokens the vendor harnesses need on top of FreeHand, same model and effort: +281% on Claude Code, +173% on Codex, +178% on Copilot CLI.
 - Wall time of Copilot CLI against FreeHand, same model, effort and provider: +7% on average, -2% median.
 - A hosted run takes a median 49 s on Claude Code, 59 s on Codex and 1.9 min on Copilot CLI.
@@ -27,7 +32,7 @@ Built from [runs.csv](runs.csv), [attempts.csv](attempts.csv), [speed.csv](speed
   - FreeHand is on 7 of the 12, and runs 24 of the 48 contestants, so the harness is not the main cause. The models are.
 - The chart lists only the contestants with a miss. Retry: a part needed a second or third attempt. Not run: the contestant has fewer than 12 days.
 
-## 2. Higher effort mostly costs more
+## 2. Effort costs extra, but was rarely needed here
 
 ![Cost of raising the effort](charts/effort.svg)
 
@@ -36,17 +41,21 @@ Built from [runs.csv](runs.csv), [attempts.csv](attempts.csv), [speed.csv](speed
 - The 7 cases: Haiku 5.5 on Claude Code: day 7 Part Two, day 12 Part One; Haiku 5.5 on FreeHand: day 10 Part Two; Luna 6 on FreeHand: day 10 Part Two; MAI Code 2 Flash on Copilot CLI: day 7 Part Two, day 9 Part Two, day 10 Part Two.
 - Each model pools all its harnesses and days, since effort is not tied to a harness.
 
-## 3. Frontier intelligence was not needed
+## 3. Bigger models cost far more
+
+![Cost of solving all 12 days, one bar per hosted model](charts/cost-model.svg)
 
 ![Cost of solving all 12 days per model](charts/cost-tier.svg)
 
+- Averaged over low and high effort, the cost of all 12 days per model runs, in EUR: Gemini 1.53 to 5.79, Anthropic 0.19 to 3.00, OpenAI 0.13 to 0.94, MAI 0.13. Gemini is the most expensive, then Anthropic, then OpenAI, with MAI the cheapest.
+- Each model in the chart is an aggregate of several contestants, over multiple harnesses and effort levels. The red labels mark models where contestants failed at least one part (MAI Code 2 Flash 4 / 4, Haiku 5.5 3 / 4, Luna 6 1 / 4), so it is important to choose the right model for the job to get a correct outcome.
 - At low effort, solving all 12 days costs EUR 0.12 on Haiku 5.5, 0.94 on Sonnet 5.5, 1.98 on Opus 5.5 (16x from smallest to largest). For GPT it is EUR 0.08 on Luna 6, 0.39 on Terra 6.1, 0.64 on Sol 6.2 (8x).
 - Gemini 4 spans 4x from Hydrogen to Carbon at low effort.
 - Raising the effort costs a median +97% per model, so the model tier moves the bill far more than the effort. The largest model at high effort costs 33x the smallest at low effort for Claude, 16x for GPT.
 - The smallest models (Haiku 5.5, Luna 6) solved 96.7% of their parts, the largest (Opus 5.5, Sol 6.2) 100.0%.
 - Costs are list prices, see the data notes.
 
-## 4. Difficulty by day
+## 4. Four days were significantly harder: 7, 9, 10 and 12
 
 ![Which days hurt](charts/difficulty.svg)
 
@@ -54,7 +63,7 @@ Built from [runs.csv](runs.csv), [attempts.csv](attempts.csv), [speed.csv](speed
 - On those days the median hosted run writes 10k to 13k output tokens, on the other days 2k to 7k. Day 12 takes the most.
 - 23 parts failed in the end, see the appendix for how.
 
-## 5. Harnesses add bloat
+## 5. Harnesses increase token usage
 
 ![What the vendor harness needs on top of FreeHand](charts/bloat.svg)
 
@@ -67,17 +76,19 @@ Built from [runs.csv](runs.csv), [attempts.csv](attempts.csv), [speed.csv](speed
 - Wall time is a different story: Copilot CLI and FreeHand both call GitHub Copilot, and Copilot CLI is +7% in wall time on average (-2% median over 10 model and effort pairs) despite +178% total tokens. The extra tokens are mostly re-sent context, so they add little time.
 - Not free: FreeHand failed 7 parts the other harness solved (Haiku 5.5 x2, Luna 6 x1, MAI Code 2 Flash x1, Qwen 3.8 x1, Qwen 4 x2) and won 4 (Haiku 5.5 x1, MAI Code 2 Flash x3).
 
-## 6. The benchmark no longer separates the models
+## 6. Most contestants solved every puzzle
 
-![Price does not buy correctness](charts/saturation.svg)
+![More expensive runs were mostly not needed](charts/saturation.svg)
 
 - 36 of 44 hosted contestants never missed a part. The cheapest ran all 12 days for EUR 0.10 (Luna 6 low, Codex), the dearest for EUR 7.96 (Carbon 4 high, Copilot CLI), 80x apart with the same score.
 - Only 4 of 12 days ever resisted any run, and every model family got through the rest.
 - One run per contestant on 12 puzzles is too few to rank models by correctness, so cost and time are what is left to compare.
 
-## 7. Generation speed decides the wall time
+## 7. Provider inference speed determines the pace
 
 ![Generation speed per model and provider](charts/speed.svg)
+
+The one-pager shows a small snippet of these provider speeds, this chart has the full result.
 
 - The same model is faster at the model maker: Claude via Anthropic against GitHub Copilot, in tokens/s: Haiku 5.5 221 vs 193, Sonnet 5.5 148 vs 117, Opus 5.5 117 vs 98.
 - Terra 6.1 and Sol 6.2 are about twice as fast via the Foundry gateway as via GitHub Copilot (Terra 6.1 118 vs 56, Sol 6.2 107 vs 52). Luna 6 is the exception (Luna 6 72 vs 107).
@@ -85,7 +96,7 @@ Built from [runs.csv](runs.csv), [attempts.csv](attempts.csv), [speed.csv](speed
 - Median time to finish a solved day, hosted models: 49 s on Claude Code (Anthropic), 59 s on Codex (Foundry gateway), 1.9 min on Copilot CLI (GitHub Copilot).
 - Claude Code and Codex derive call time from timestamps, so Claude Code may come out up to 15% too fast. Copilot CLI logs the duration of each call.
 
-## 8. Local models get the job done, slowly
+## 8. Local models get there, slowly
 
 ![Time to finish a day, local Qwen against hosted](charts/local.svg)
 
@@ -98,12 +109,23 @@ Built from [runs.csv](runs.csv), [attempts.csv](attempts.csv), [speed.csv](speed
 | Model calls | 1027 | 925 |
 | Total tokens | 56M | 47M |
 
-- Both ran on Ollama on a MacBook M5 Pro with 64 GB, each through Copilot CLI and FreeHand. Together they solved 90% of their parts, hosted models 98%.
+- Both ran directly with the ollama serve CLI on a MacBook M5 Pro with 64 GB (`qwen4:35b-a3b-nvfp4` and `qwen3.8:27b`), each through Copilot CLI and FreeHand. Together they solved 90% of their parts, hosted models 98%.
 - A median solved day takes 5.1 min on Qwen 4 and 11.3 min on Qwen 3.8, against 76 s on hosted models.
 - Qwen 4 is 2.6x faster at generating, and the two wrote about the same output tokens (1.51M and 1.53M). The speed explains the win, not better answers: Qwen 4 solved 40 parts, Qwen 3.8 43.
 - The tag `35b-a3b` reads as a 35B mixture-of-experts model with 3B active parameters, which would explain the speed against the dense 27B. That is my reading of the name, not something I measured.
 - Qwen 4 is not trouble free: Ollama's MLX runner crashed during long generations, see [notes.md](notes.md#qwen-reruns-2026-12-11).
 - Local Qwen is inflated by long runs: days 7, 9, 10, 12 hold 89% of its tokens (hosted 65%), and the 9 runs that left a part unsolved used 47% of all Qwen tokens (hosted 12%). Even on the other days its median run writes 3.5x the output tokens and makes 1.8x the calls of a hosted run. Each call re-sends the context (51k tokens on average vs 18k hosted), so long runs snowball.
+
+## Lessons learned
+
+I didn't get to experience the fun of solving these puzzles myself.
+
+**I'm impressed with how capable these agents were at solving these relatively hard puzzles.**
+
+- While I think it is fun letting agents work for me, it is not as much fun as solving the puzzles yourself.
+- In this case the provider harnesses were not needed, but did consume a lot more tokens, so it is interesting to try out a more 'lean' harness such as [FreeHand](https://github.com/microsoft/FreeHand).
+- Bigger, more intelligent models are often not needed, and only more expensive.
+- More effort is often not needed, and only more expensive.
 
 ## Data notes
 

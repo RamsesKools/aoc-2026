@@ -603,6 +603,55 @@ def tier_rows(groups):
     return rows
 
 
+PROVIDER_NAME = {"Claude": "Anthropic", "GPT": "OpenAI", "Gemini": "Gemini", "MAI": "MAI"}
+
+
+def model_cost_rows(groups):
+    """EUR to run all 12 days per hosted model, mean of its low and high effort, pooled over harnesses."""
+    acc = {}
+    for (_, m, e), days in groups.items():
+        if family(m) == "Qwen" or e not in ("low", "high", "xhigh"):
+            continue
+        s = sums(days)
+        a = acc.setdefault(m, {}).setdefault(e, dict.fromkeys(("cost", "runs", "n", "failed"), 0.0))
+        a["cost"] += s["cost"]
+        a["runs"] += s["runs"]
+        a["n"] += 1
+        a["failed"] += s["solved"] < s["possible"]
+    rows = []
+    for m, levels in acc.items():
+        per_level = [a["cost"] / a["runs"] * DAYS for a in levels.values()]
+        rows.append({"model": model_name(m), "family": family(m), "cost": sum(per_level) / len(per_level),
+                     "failed": int(sum(a["failed"] for a in levels.values())), "n": int(sum(a["n"] for a in levels.values()))})
+    return sorted(rows, key=lambda r: r["cost"])
+
+
+def model_cost_chart(groups):
+    rows = model_cost_rows(groups)
+    for r in rows:
+        r["text"] = f"{r['cost']:.2f}"
+        r["note"] = f"{r['failed']} / {r['n']} contestants failed at least one part" if r["failed"] else ""
+    order = [r["model"] for r in rows]
+    y = alt.Y("model:N", sort=order, title=None)
+    base = alt.Chart(alt.Data(values=rows))
+    bars = base.mark_bar().encode(
+        y=y, x=alt.X("cost:Q", title="EUR to solve all 12 days, mean of low and high effort"),
+        color=alt.Color("family:N", scale=fam_scale(FAMILIES[:-1]), legend=alt.Legend(title=None, orient="top")),
+        tooltip=["model:N", alt.Tooltip("cost:Q", format=".2f", title="EUR")])
+    labels = base.mark_text(align="left", dx=4, fontSize=10).encode(y=y, x="cost:Q", text="text:N")
+    notes = base.transform_filter("datum.failed > 0").mark_text(align="left", dx=34, fontSize=10, color=RED, fontWeight="bold").encode(y=y, x="cost:Q", text="note:N")
+    return alt.layer(bars, labels, notes).properties(
+        width=520, height=20 * len(rows), title="Bigger models cost far more, one bar per hosted model (xhigh for Opus 5.5 and Sol 6.2)")
+
+
+def provider_ranges(groups):
+    span = {}
+    for r in model_cost_rows(groups):
+        lo, hi = span.get(r["family"], (r["cost"], r["cost"]))
+        span[r["family"]] = (min(lo, r["cost"]), max(hi, r["cost"]))
+    return sorted(span.items(), key=lambda kv: sum(kv[1]), reverse=True)
+
+
 def tier_chart(groups):
     rows = tier_rows(groups)
     panels = []
@@ -910,9 +959,18 @@ def story_md(groups, pairs, speed):
     hosted_med = hosted_day_seconds_all(groups)
     q_solved = (q38["solved"] + q4["solved"]) / (q38["possible"] + q4["possible"])
 
-    glance = f"""- {first / possible:.1%} of all {possible:,} parts were right on the first try, and {len(spot)} of {len(groups)} contestants never missed one.
+    winner = min((sums(d)["cost"], k) for k, d in groups.items() if family(k[1]) != "Qwen" and len(d) == DAYS and sums(d)["solved"] == sums(d)["possible"])
+    ranges = provider_ranges(groups)
+    rank_text = ", ".join(f"{PROVIDER_NAME[fam]} {lo:.2f}" + (f" to {hi:.2f}" if hi != lo else "") for fam, (lo, hi) in ranges)
+    mean_cost = {r["model"]: r for r in model_cost_rows(groups)}
+    red_models = sorted((r for r in mean_cost.values() if r["failed"]), key=lambda r: -r["failed"] / r["n"])
+    red_text = ", ".join(f"{r['model']} {r['failed']} / {r['n']}" for r in red_models)
+    hard_text = ", ".join(map(str, hard[:-1])) + f" and {hard[-1]}"
+
+    glance = f"""- Winner: the cheapest contestant to solve all {DAYS} days is {label(winner[1]).replace(', ', ' on ')}, for EUR {winner[0]:.2f}.
+- {first / possible:.1%} of all {possible:,} parts were right on the first try, and {len(spot)} of {len(groups)} contestants never missed one.
 - High effort costs {up(med['Cost'])} per run and {up(med['Output tokens'])} output tokens against low, yet it changed the outcome in only {needed} of {cases} cases (a case is one puzzle part for one harness and model pair).
-- The largest model costs {spread['Claude']:.0f}x (Claude) and {spread['GPT']:.0f}x (GPT) the smallest at low effort, while the smallest solved {share(smallest):.0%} of parts against {share(largest):.0%}.
+- Up to {max(spread.values()):.0f}x more expensive for bigger models: the largest model costs {spread['Claude']:.0f}x (Claude) and {spread['GPT']:.0f}x (GPT) the smallest at low effort, while the smallest solved {share(smallest):.0%} of parts against {share(largest):.0%}.
 - Total tokens the vendor harnesses need on top of FreeHand, same model and effort: {extra('Total tokens')}.
 - Wall time of Copilot CLI against FreeHand, same model, effort and provider: {tst['mean'] - 1:+.0%} on average, {tst['median'] - 1:+.0%} median.
 - A hosted run takes a median {minutes(hs['CC'])} on Claude Code, {minutes(hs['CDX'])} on Codex and {minutes(hs['GHCP'])} on Copilot CLI.
@@ -928,7 +986,7 @@ def story_md(groups, pairs, speed):
 {struggle_lines(groups)}
 - The chart lists only the contestants with a miss. Retry: a part needed a second or third attempt. Not run: the contestant has fewer than {DAYS} days.
 
-## 2. Higher effort mostly costs more
+## 2. Effort costs extra, but was rarely needed here
 
 ![Cost of raising the effort](charts/effort.svg)
 
@@ -936,17 +994,21 @@ def story_md(groups, pairs, speed):
 - The extra tokens are paid whether or not they were needed. A case is one puzzle part for one harness and model pair, so day 10 Part Two on Copilot CLI with MAI Code 2 Flash is one case. Of {cases} cases, low effort failed {needed} that high solved first try, and {sum(map(len, retry.values()))} more needed a retry at low only. The reverse happened {reverse} times.\n- The {needed} cases: {effort_detail(worse)}.
 - Each model pools all its harnesses and days, since effort is not tied to a harness.
 
-## 3. Frontier intelligence was not needed
+## 3. Bigger models cost far more
+
+![Cost of solving all 12 days, one bar per hosted model](charts/cost-model.svg)
 
 ![Cost of solving all 12 days per model](charts/cost-tier.svg)
 
+- Averaged over low and high effort, the cost of all {DAYS} days per model runs, in EUR: {rank_text}. Gemini is the most expensive, then Anthropic, then OpenAI, with MAI the cheapest.
+- Each model in the chart is an aggregate of several contestants, over multiple harnesses and effort levels. The red labels mark models where contestants failed at least one part ({red_text}), so it is important to choose the right model for the job to get a correct outcome.
 - At low effort, solving all {DAYS} days costs EUR {ladder('Claude', 'low')} ({spread['Claude']:.0f}x from smallest to largest). For GPT it is EUR {ladder('GPT', 'low')} ({spread['GPT']:.0f}x).
 - Gemini 4 spans {spread['Gemini']:.0f}x from Hydrogen to Carbon at low effort.
 - Raising the effort costs a median {up(effort_x)} per model, so the model tier moves the bill far more than the effort. The largest model at high effort costs {top_bottom['Claude']:.0f}x the smallest at low effort for Claude, {top_bottom['GPT']:.0f}x for GPT.
 - The smallest models (Haiku 5.5, Luna 6) solved {share(smallest):.1%} of their parts, the largest (Opus 5.5, Sol 6.2) {share(largest):.1%}.
 - Costs are list prices, see the data notes.
 
-## 4. Difficulty by day
+## 4. Four days were significantly harder: {hard_text}
 
 ![Which days hurt](charts/difficulty.svg)
 
@@ -954,7 +1016,7 @@ def story_md(groups, pairs, speed):
 - On those days the median hosted run writes {short(min(hard_out))} to {short(max(hard_out))} output tokens, on the other days {short(min(easy_out))} to {short(max(easy_out))}. Day {top_out} takes the most.
 - {len(fails)} parts failed in the end, see the appendix for how.
 
-## 5. Harnesses add bloat
+## 5. Harnesses increase token usage
 
 ![What the vendor harness needs on top of FreeHand](charts/bloat.svg)
 
@@ -967,17 +1029,19 @@ def story_md(groups, pairs, speed):
 - Wall time is a different story: Copilot CLI and FreeHand both call GitHub Copilot, and Copilot CLI is {tst['mean'] - 1:+.0%} in wall time on average ({tst['median'] - 1:+.0%} median over {tst['pairs']} model and effort pairs) despite {1 / by_h[('Copilot CLI', 'Total tokens')] - 1:+.0%} total tokens. The extra tokens are mostly re-sent context, so they add little time.
 - Not free: FreeHand failed {sum(lost.values())} parts the other harness solved ({', '.join(f'{k} x{v}' for k, v in lost.items())}) and won {sum(won.values())} ({', '.join(f'{k} x{v}' for k, v in won.items())}).
 
-## 6. The benchmark no longer separates the models
+## 6. Most contestants solved every puzzle
 
-![Price does not buy correctness](charts/saturation.svg)
+![More expensive runs were mostly not needed](charts/saturation.svg)
 
 - {len(perfect_hosted)} of {sum(family(k[1]) != 'Qwen' for k in groups)} hosted contestants never missed a part. The cheapest ran all {DAYS} days for EUR {cheap[0]:.2f} ({label(cheap[1])}), the dearest for EUR {dear[0]:.2f} ({label(dear[1])}), {dear[0] / cheap[0]:.0f}x apart with the same score.
 - Only {len(hard)} of {DAYS} days ever resisted any run, and every model family got through the rest.
 - One run per contestant on {DAYS} puzzles is too few to rank models by correctness, so cost and time are what is left to compare.
 
-## 7. Generation speed decides the wall time
+## 7. Provider inference speed determines the pace
 
 ![Generation speed per model and provider](charts/speed.svg)
+
+The one-pager shows a small snippet of these provider speeds, this chart has the full result.
 
 - The same model is faster at the model maker: Claude via Anthropic against GitHub Copilot, in tokens/s: {faster(LADDERS['Claude'], 'Anthropic', 'GitHub Copilot')}.
 - Terra 6.1 and Sol 6.2 are about twice as fast via the Foundry gateway as via GitHub Copilot ({faster(['GPT_6_1_Terra', 'GPT_6_2_Sol'], 'Foundry gateway', 'GitHub Copilot')}). Luna 6 is the exception ({faster(['GPT_6_Luna'], 'Foundry gateway', 'GitHub Copilot')}).
@@ -985,7 +1049,7 @@ def story_md(groups, pairs, speed):
 - Median time to finish a solved day, hosted models: {minutes(hs['CC'])} on Claude Code (Anthropic), {minutes(hs['CDX'])} on Codex (Foundry gateway), {minutes(hs['GHCP'])} on Copilot CLI (GitHub Copilot).
 - Claude Code and Codex derive call time from timestamps, so Claude Code may come out up to 15% too fast. Copilot CLI logs the duration of each call.
 
-## 8. Local models get the job done, slowly
+## 8. Local models get there, slowly
 
 ![Time to finish a day, local Qwen against hosted](charts/local.svg)
 
@@ -998,12 +1062,23 @@ def story_md(groups, pairs, speed):
 | Model calls | {q38['calls']} | {q4['calls']} |
 | Total tokens | {q38['total'] / 1e6:.0f}M | {q4['total'] / 1e6:.0f}M |
 
-- Both ran on Ollama on a MacBook M5 Pro with 64 GB, each through Copilot CLI and FreeHand. Together they solved {q_solved:.0%} of their parts, hosted models {sum(counts[k] for k in ('ok', 'retry')) / possible:.0%}.
+- Both ran directly with the ollama serve CLI on a MacBook M5 Pro with 64 GB (`qwen4:35b-a3b-nvfp4` and `qwen3.8:27b`), each through Copilot CLI and FreeHand. Together they solved {q_solved:.0%} of their parts, hosted models {sum(counts[k] for k in ('ok', 'retry')) / possible:.0%}.
 - A median solved day takes {minutes(q4['median_s'])} on Qwen 4 and {minutes(q38['median_s'])} on Qwen 3.8, against {minutes(hosted_med)} on hosted models.
 - Qwen 4 is {q4['tps'] / q38['tps']:.1f}x faster at generating, and the two wrote about the same output tokens ({q38['output'] / 1e6:.2f}M and {q4['output'] / 1e6:.2f}M). The speed explains the win, not better answers: Qwen 4 solved {q4['solved']:.0f} parts, Qwen 3.8 {q38['solved']:.0f}.
 - The tag `35b-a3b` reads as a 35B mixture-of-experts model with 3B active parameters, which would explain the speed against the dense 27B. That is my reading of the name, not something I measured.
 - Qwen 4 is not trouble free: Ollama's MLX runner crashed during long generations, see [notes.md](notes.md#qwen-reruns-2026-12-11).
 - {qwen_note(groups)}
+
+## Lessons learned
+
+I didn't get to experience the fun of solving these puzzles myself.
+
+**I'm impressed with how capable these agents were at solving these relatively hard puzzles.**
+
+- While I think it is fun letting agents work for me, it is not as much fun as solving the puzzles yourself.
+- In this case the provider harnesses were not needed, but did consume a lot more tokens, so it is interesting to try out a more 'lean' harness such as [FreeHand](https://github.com/microsoft/FreeHand).
+- Bigger, more intelligent models are often not needed, and only more expensive.
+- More effort is often not needed, and only more expensive.
 """
     return glance, main_md
 
@@ -1126,7 +1201,7 @@ def main():
     speed = speed_rows()
     audit = read("audit.csv")
     charts = {
-        "misses": misses_chart(groups), "effort": effort_chart(groups), "cost-tier": tier_chart(groups),
+        "misses": misses_chart(groups), "effort": effort_chart(groups), "cost-model": model_cost_chart(groups), "cost-tier": tier_chart(groups),
         "difficulty": difficulty_chart(groups), "bloat": bloat_chart(groups), "saturation": saturation_chart(groups),
         "speed": speed_chart(speed), "time": time_chart(groups), "local": local_chart(groups),
         "tokens": tokens_chart(groups), "tokens-per-day": token_strip_chart(groups), "cost": cost_chart(pairs),
@@ -1144,7 +1219,11 @@ def main():
 
 Built from [runs.csv](runs.csv), [attempts.csv](attempts.csv), [speed.csv](speed.csv) and [audit.csv](audit.csv) by [report.py](report.py). Hover and filters are in [report.html](report.html).
 
-{DAYS} days, {len(groups)} contestants (harness, model and effort), {sum(map(len, groups.values()))} runs.
+{DAYS} days, {sum(map(len, groups.values()))} runs, 3 attempts per part.
+
+{len({k[0] for k in groups})} harnesses x {len({k[1] for k in groups})} models x 2 effort levels (low, high) = {len(groups)} agent contestants*
+
+\\* Not every combination ran: a selection was made by compatibility and availability.
 
 ## At a glance
 
