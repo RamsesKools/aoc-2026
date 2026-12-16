@@ -39,8 +39,8 @@ def t(x, y, s, cls="lbl", anchor="start", extra=""):
     return f'<text x="{x:.1f}" y="{y:.1f}" class="{cls}" text-anchor="{anchor}" {extra}>{esc(s)}</text>'
 
 
-def svg(w, h, body, label):
-    return f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{esc(label)}" class="chart">{body}</svg>'
+def svg(w, h, body, label, cls="chart"):
+    return f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{esc(label)}" class="{cls}">{body}</svg>'
 
 
 def pct(x):
@@ -100,8 +100,13 @@ def ytitle(x, y0, y1, s):
     return t(x, (y0 + y1) / 2, s, "lbl", "middle", f'transform="rotate(-90 {x} {(y0 + y1) / 2})"')
 
 
-def chart_saturation(f):
-    w, h, x0, x1, y0, y1 = 340, 128, 46, 326, 22, 86
+def both(fn, f):
+    return fn(f, False, "chart a4v") + fn(f, True, "chart sv")
+
+
+def chart_saturation(f, tall=False, cls="chart"):
+    dy = 100 if tall else 0
+    w, h, x0, x1, y0, y1 = 340, 128 + dy, 46, 326, 22, 86 + dy
     lx = lambda c: x0 + (math.log10(c) - math.log10(0.05)) / (math.log10(10) - math.log10(0.05)) * (x1 - x0)
     ly = lambda v: y1 - (v - 0.8) / 0.2 * (y1 - y0)
     b = []
@@ -117,23 +122,25 @@ def chart_saturation(f):
         lg += 58
     b.append(ytitle(8, y0, y1, "% parts solved"))
     b.append(t((x0 + x1) / 2, y1 + 28, "cost of all 12 days, log scale", "lbl", "middle"))
-    return svg(w, h, "".join(b), "Share of puzzle parts solved against cost per hosted contestant")
+    return svg(w, h, "".join(b), "Share of puzzle parts solved against cost per hosted contestant", cls)
 
 
-def chart_effort(f):
-    w, h, x0, x1, top = 340, 132, 98, 300, 8
+def chart_effort(f, tall=False, cls="chart"):
+    step, bh = (60, 20) if tall else (30, 14)
+    w, h, x0, x1, top = 340, 132 + 2 * (step - 30), 98, 300, 8
     scale = lambda v: x0 + v / 2.9 * (x1 - x0)
+    end = top + 14 + 2 * step
     b = []
     for v in (0, 1, 2):
-        b.append(f'<line x1="{scale(v):.1f}" x2="{scale(v):.1f}" y1="{top - 6}" y2="{top + 14 + 2 * 30 + 18}" class="grid"/>' + t(scale(v), top + 14 + 2 * 30 + 32, f"+{v * 100}%", "lbl", "middle"))
+        b.append(f'<line x1="{scale(v):.1f}" x2="{scale(v):.1f}" y1="{top - 6}" y2="{end + 18}" class="grid"/>' + t(scale(v), end + 32, f"+{v * 100}%", "lbl", "middle"))
     for i, (name, (med, lo, hi)) in enumerate(f["effort"].items()):
-        y = top + 14 + i * 30
+        y = top + 14 + i * step
         b.append(t(0, y + 4, name, "val2") + f'<line x1="{scale(lo):.1f}" x2="{scale(hi):.1f}" y1="{y}" y2="{y}" class="whisk"/>')
         b.append(f'<line x1="{scale(lo):.1f}" x2="{scale(lo):.1f}" y1="{y - 4}" y2="{y + 4}" class="whisk"/><line x1="{scale(hi):.1f}" x2="{scale(hi):.1f}" y1="{y - 4}" y2="{y + 4}" class="whisk"/>')
-        b.append(f'<rect x="{x0}" y="{y - 7}" width="{scale(med) - x0:.1f}" height="14" rx="2" fill="var(--blue)" opacity=".9"/>')
+        b.append(f'<rect x="{x0}" y="{y - bh / 2}" width="{scale(med) - x0:.1f}" height="{bh}" rx="2" fill="var(--blue)" opacity=".9"/>')
         b.append(t(scale(hi) + 6, y + 4, pct(med), "val"))
-    b.append(t((x0 + x1) / 2, top + 14 + 2 * 30 + 46, "percent increase from low to high effort", "lbl", "middle"))
-    return svg(w, h, "".join(b), "Median extra cost and tokens for high against low effort, with the range over 11 models")
+    b.append(t((x0 + x1) / 2, end + 46, "percent increase from low to high effort", "lbl", "middle"))
+    return svg(w, h, "".join(b), "Median extra cost and tokens for high against low effort, with the range over 11 models", cls)
 
 
 PROVIDER_NAME = {"Claude": "Anthropic", "GPT": "OpenAI", "Gemini": "Gemini", "MAI": "MAI"}
@@ -331,6 +338,8 @@ LAYOUT = """
 .kpi .big { font-size: 1.35rem; }
 .charts { grid-template-columns: repeat(2, 1fr); }
 .tile.wide { grid-column: span 2; }
+.chart.sv { display: none; }
+.chart.a4v { display: block; }
 .theme-toggle { display: none; }
 header h1 { font-size: 1.4rem; }
 .tile { padding: 0.45rem 0.7rem 0.4rem; }
@@ -390,6 +399,7 @@ header .eyebrow { font-family: var(--mono); font-size: 0.78rem; color: var(--mut
 .tile h3 span { font-family: var(--mono); color: var(--muted); font-weight: 500; margin-right: 0.35rem; }
 .tile p { margin: 0.1rem 0 0.35rem; font-size: 0.72rem; color: var(--text2); line-height: 1.35; }
 .chart { width: 100%; height: auto; display: block; margin-block: auto; }
+.chart.a4v { display: none; }
 .lbl { fill: var(--muted); font: 400 8.6px var(--mono); }
 .lbl2 { fill: var(--muted); font: 400 7.6px var(--mono); }
 .val { fill: var(--text); font: 600 10px var(--sans); }
@@ -460,8 +470,8 @@ def build():
     hard = ", ".join(map(str, f["hard"][:-1])) + f" and {f['hard'][-1]}"
     cost_body = f'<div class="split">{chart_cost(f)}{cost_aside(f)}</div>'
     tiles = [
-        tile("01", "Most contestants solved every puzzle", "Hosted contestants, one dot each, parts solved within 3 attempts. More expensive runs were mostly not needed.", chart_saturation(f)),
-        tile("02", "Effort costs extra, but was rarely needed here", f"Median extra per run, whisker is the range over 11 models. Needed in {f['needed']} of {f['cases']} cases, a case is one part for one harness and model.", chart_effort(f)),
+        tile("01", "Most contestants solved every puzzle", "Hosted contestants, one dot each, parts solved within 3 attempts. More expensive runs were mostly not needed.", both(chart_saturation, f)),
+        tile("02", "Effort costs extra, but was rarely needed here", f"Median extra per run, whisker is the range over 11 models. Needed in {f['needed']} of {f['cases']} cases, a case is one part for one harness and model.", both(chart_effort, f)),
         tile("03", "Bigger models cost far more", "Cost of solving all 12 days, one bar per hosted model, the mean of its low and high effort.", cost_body, wide=True),
         tile("04", f"Four days were significantly harder: {hard}", "Agent performance per day. The number is how many of the 48 contestants missed.", chart_days(f)),
         tile("05", "Harnesses increase token usage", f'Extra total tokens vs <a href="{FREEHAND}">FreeHand</a>, same model and effort.', chart_bloat(f), note="Compared to a default stock harness."),
