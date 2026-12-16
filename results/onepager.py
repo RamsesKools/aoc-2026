@@ -263,14 +263,31 @@ def chart_time(f):
     return svg(340, ht + 18, body + note, "Median time to finish a day per provider")
 
 
+PROVIDER_VAR = {"Anthropic": "var(--claude)", "Foundry gateway": "var(--gpt)", "GitHub Copilot": "var(--gemini)", "Ollama (local)": "var(--qwen)"}
+
+
 def chart_local(f):
-    q38, q4 = f["local"]["Qwen3_8_27b"], f["local"]["Qwen4_35b_a3b"]
     sp = f["sp"]
-    rows = [("Haiku 5.5", sp[("Haiku_5_5", "Anthropic")], "var(--claude)", "hosted, fastest"), ("Sol 6.2", sp[("GPT_6_2_Sol", "GitHub Copilot")], "var(--gpt)", "hosted, slowest"),
-            ("Qwen 4", q4["tps"], "var(--qwen)", OLLAMA["Qwen 4"]), ("Qwen 3.8", q38["tps"], "var(--qwen)", OLLAMA["Qwen 3.8"])]
-    body, ht = hbars(rows, fmt=lambda v: f"{v:.0f}", top=24)
-    body += t(0, 10, "output tokens per second", "lbl")
-    return svg(340, ht + 4, body, "Generation speed")
+    rows = [("Haiku 5.5", "Haiku_5_5", ""), ("Sonnet 5.5", "Sonnet_5_5", ""), ("Terra 6.1", "GPT_6_1_Terra", ""),
+            ("Qwen 4", "Qwen4_35b_a3b", OLLAMA["Qwen 4"]), ("Qwen 3.8", "Qwen3_8_27b", OLLAMA["Qwen 3.8"])]
+    w, x0, top, gap, bar = 340, 92, 18, 21, 11
+    peak = max(v for (_, _), v in sp.items())
+    sc = lambda v: v / peak * (w - x0 - 84)
+    b = []
+    lg = 0
+    for name, color in PROVIDER_VAR.items():
+        short = name.split()[0] if name != "GitHub Copilot" else name
+        b.append(f'<rect x="{lg}" y="1" width="8" height="8" rx="1.5" fill="{color}"/>' + t(lg + 12, 9, short))
+        lg += 12 + 5.3 * len(short) + 14
+    for i, (name, model, sub) in enumerate(rows):
+        y = top + i * gap
+        vals = sorted(((v, prov) for (m, prov), v in sp.items() if m == model), reverse=True)
+        b.append(t(0, y + 10, name, "val2") + (t(0, y + 20, sub, "lbl2") if sub else ""))
+        for v, prov in vals:
+            b.append(f'<rect x="{x0}" y="{y}" width="{sc(v):.1f}" height="{bar}" rx="2" fill="{PROVIDER_VAR[prov]}"><title>{esc(name)} on {prov}: {v:.0f} tokens per second</title></rect>')
+        label = "".join(f'<tspan fill="{PROVIDER_VAR[prov]}" dx="{0 if j == 0 else 6}">{v:.0f}</tspan>' for j, (v, prov) in enumerate(vals))
+        b.append(f'<text x="{x0 + sc(vals[0][0]) + 6:.1f}" y="{y + 11}" class="val">{label}</text>')
+    return svg(w, top + len(rows) * gap + 2, "".join(b), "Output tokens per second for five models, per provider")
 
 
 def kpis(f):
@@ -449,7 +466,7 @@ def build():
         tile("04", f"Four days were significantly harder: {hard}", "Agent performance per day. The number is how many of the 48 contestants missed.", chart_days(f)),
         tile("05", "Harnesses increase token usage", f'Extra total tokens vs <a href="{FREEHAND}">FreeHand</a>, same model and effort.', chart_bloat(f), note="Compared to a default stock harness."),
         tile("06", "Provider inference speed determines the pace", "Copilot CLI and FreeHand share a provider, and a pace. Local Qwen is far slower.", chart_time(f)),
-        tile("07", "Local models get there, slowly", f"Run directly with the ollama serve CLI on a MacBook M5 Pro, 64 GB. A solved day takes {secs(q4['median_s'])} on Qwen 4 and {secs(q38['median_s'])} on Qwen 3.8.", chart_local(f)),
+        tile("07", "Local models get there, slowly", f"Output tokens per second, a small snippet of the provider speeds (all in <a href=\"{REPO}/blob/main/results/charts/speed.svg\">speed.svg</a>). Qwen ran with ollama serve on a MacBook M5 Pro, 64 GB: a solved day takes {secs(q4['median_s'])} on Qwen 4, {secs(q38['median_s'])} on Qwen 3.8.", chart_local(f)),
     ]
     cards = "".join(f'<div class="card kpi {k}">{"<div class=eyebrow>winner</div>" if k else ""}<div class="big">{esc(big)}</div><div class="lab">{esc(lab)}</div><div class="sub">{esc(sub)}</div></div>' for k, big, lab, sub in kpis(f))
     formula = (f'<div class="formula">4 harnesses x {f["models"]} models x 2 effort levels (low, high) = {f["contestants"]} agent contestants*'
