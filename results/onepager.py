@@ -13,6 +13,7 @@ Usage: uv run results/onepager.py [--export]
 import base64
 import html
 import math
+import re
 import statistics
 import subprocess
 import sys
@@ -52,15 +53,9 @@ def secs(s):
 
 def facts():
     g = R.contestants()
-    pairs = R.matchups(g)
     speed = R.speed_rows()
     counts = R.part_counts(g)
     possible = sum(counts.values())
-    by_model = {}
-    for k, d in g.items():
-        flaws = by_model.setdefault(k[1], [0, 0])
-        flaws[1] += 1
-        flaws[0] += not R.spotless(d)
     er = R.effort_rows(g)
     effort = {}
     for name in ("Cost", "Output tokens", "Total tokens"):
@@ -75,17 +70,20 @@ def facts():
     tst = R.time_stats(g)
     local = R.local_stats(g, speed)
     sp = {(r["model"], r["provider"]): r["tokens_per_second"] for r in speed}
-    sat = R.saturation_rows(g)
+    sat = [{"label": R.label(k), "family": R.family(k[1]), "cost": R.sums(d)["cost"], "solved": R.sums(d)["solved"] / R.sums(d)["possible"]}
+           for k, d in g.items() if R.family(k[1]) != "Qwen"]
+    complete = sorted((R.sums(d)["cost"], k) for k, d in g.items() if len(d) == R.DAYS and R.sums(d)["solved"] == R.sums(d)["possible"])
+    qwen_secs = statistics.median(R.run_seconds(r) for (_, m, _), days in g.items() if R.family(m) == "Qwen" for d, r in days.items() if R.day_done(r, d) and R.run_seconds(r))
+    laddered = {m for ms in R.LADDERS.values() for m in ms}
+    unmapped = sorted({R.model_name(k[1]) for k in g if R.family(k[1]) != "Qwen" and k[1] not in laddered})
     spot = [k for k, d in g.items() if R.spotless(d)]
-    perfect_hosted = sorted((R.sums(g[k])["cost"], R.label(k)) for k in spot if R.family(k[1]) != "Qwen")
     return {
         "groups": g, "counts": counts, "possible": possible, "spotless": len(spot), "contestants": len(g), "runs": sum(map(len, g.values())),
-        "models": len(by_model), "flawless_models": sum(1 for f, _ in by_model.values() if not f), "effort": effort, "needed": sum(map(len, worse.values())), "cases": R.matched_cases(g),
+        "models": len({k[1] for k in g}), "effort": effort, "needed": sum(map(len, worse.values())), "cases": R.matched_cases(g),
         "tiers": tiers, "miss": miss, "out": {o["day"]: o["tokens"] for o in outs}, "extra": extra,
         "hosted_secs": R.hosted_day_seconds(g), "hosted_all": R.hosted_day_seconds_all(g), "local": local, "sp": sp, "sat": sat,
-        "perfect_hosted": perfect_hosted, "wins": (sum(p["freehand"] < p["vendor"] for p in pairs), len(pairs)),
-        "time_vs_fh": tst,
-        "n_hosted": sum(R.family(k[1]) != "Qwen" for k in g), "hard": sorted(d for d, n in miss.items() if n),
+        "time_vs_fh": tst, "winner": complete[0], "qwen_secs": qwen_secs, "unmapped": unmapped,
+        "hard": sorted(d for d, n in miss.items() if n),
     }
 
 
@@ -98,13 +96,12 @@ def tier_ratio(f, fam, level="low", top_level="low"):
     return tier_cost(f, ms[-1], top_level)["cost"] / tier_cost(f, ms[0], level)["cost"]
 
 
-def small_share(f, ms):
-    rows = [r for m in ms for r in f["tiers"] if r["model"] == R.model_name(m)]
-    return sum(r["solved"] for r in rows) / sum(r["possible"] for r in rows)
+def ytitle(x, y0, y1, s):
+    return t(x, (y0 + y1) / 2, s, "lbl", "middle", f'transform="rotate(-90 {x} {(y0 + y1) / 2})"')
 
 
 def chart_saturation(f):
-    w, h, x0, x1, y0, y1 = 340, 132, 34, 326, 22, 96
+    w, h, x0, x1, y0, y1 = 340, 128, 46, 326, 22, 86
     lx = lambda c: x0 + (math.log10(c) - math.log10(0.05)) / (math.log10(10) - math.log10(0.05)) * (x1 - x0)
     ly = lambda v: y1 - (v - 0.8) / 0.2 * (y1 - y0)
     b = []
@@ -113,70 +110,120 @@ def chart_saturation(f):
     for c in (0.1, 1, 10):
         b.append(f'<line x1="{lx(c):.1f}" x2="{lx(c):.1f}" y1="{y0}" y2="{y1}" class="grid"/>' + t(lx(c) if c < 10 else x1, y1 + 12, f"EUR {c:g}", "lbl", "middle" if c < 10 else "end"))
     for r in f["sat"]:
-        b.append(f'<circle cx="{lx(r["cost"]):.1f}" cy="{ly(r["first"]):.1f}" r="3.4" fill="{FAMILY_VAR[r["family"]]}" opacity=".78"><title>{esc(r["label"])}</title></circle>')
+        b.append(f'<circle cx="{lx(r["cost"]):.1f}" cy="{ly(r["solved"]):.1f}" r="3.4" fill="{FAMILY_VAR[r["family"]]}" opacity=".78"><title>{esc(r["label"])}</title></circle>')
     lg = x0
     for fam in FAMILY_VAR:
         b.append(f'<circle cx="{lg + 3}" cy="8" r="3.2" fill="{FAMILY_VAR[fam]}"/>' + t(lg + 9, 11, fam))
         lg += 58
-    b.append(t(x0, y1 + 24, "cost of all 12 days, log scale", "lbl", "start"))
-    return svg(w, h, "".join(b), "First-try share against cost per hosted contestant")
+    b.append(ytitle(8, y0, y1, "% parts solved"))
+    b.append(t((x0 + x1) / 2, y1 + 28, "cost of all 12 days, log scale", "lbl", "middle"))
+    return svg(w, h, "".join(b), "Share of puzzle parts solved against cost per hosted contestant")
 
 
 def chart_effort(f):
-    w, h, x0, x1, top = 340, 132, 98, 300, 10
+    w, h, x0, x1, top = 340, 132, 98, 300, 8
     scale = lambda v: x0 + v / 2.9 * (x1 - x0)
     b = []
     for v in (0, 1, 2):
-        b.append(f'<line x1="{scale(v):.1f}" x2="{scale(v):.1f}" y1="{top - 6}" y2="108" class="grid"/>' + t(scale(v), 124, f"+{v * 100}%", "lbl", "middle"))
+        b.append(f'<line x1="{scale(v):.1f}" x2="{scale(v):.1f}" y1="{top - 6}" y2="{top + 14 + 2 * 30 + 18}" class="grid"/>' + t(scale(v), top + 14 + 2 * 30 + 32, f"+{v * 100}%", "lbl", "middle"))
     for i, (name, (med, lo, hi)) in enumerate(f["effort"].items()):
         y = top + 14 + i * 30
         b.append(t(0, y + 4, name, "val2") + f'<line x1="{scale(lo):.1f}" x2="{scale(hi):.1f}" y1="{y}" y2="{y}" class="whisk"/>')
         b.append(f'<line x1="{scale(lo):.1f}" x2="{scale(lo):.1f}" y1="{y - 4}" y2="{y + 4}" class="whisk"/><line x1="{scale(hi):.1f}" x2="{scale(hi):.1f}" y1="{y - 4}" y2="{y + 4}" class="whisk"/>')
         b.append(f'<rect x="{x0}" y="{y - 7}" width="{scale(med) - x0:.1f}" height="14" rx="2" fill="var(--blue)" opacity=".9"/>')
         b.append(t(scale(hi) + 6, y + 4, pct(med), "val"))
+    b.append(t((x0 + x1) / 2, top + 14 + 2 * 30 + 46, "percent increase from low to high effort", "lbl", "middle"))
     return svg(w, h, "".join(b), "Median extra cost and tokens for high against low effort, with the range over 11 models")
 
 
-def chart_tier(f):
-    w, h, base, top = 340, 132, 100, 36
-    peak = max(r["cost"] for r in f["tiers"] if r["family"] in ("Claude", "GPT"))
-    sc = lambda v: v / peak * (base - top)
-    b = [f'<line x1="14" x2="334" y1="{base}" y2="{base}" class="axis"/>']
-    names = ["Small", "Mid", "Large"]
-    for i, name in enumerate(names):
-        cx = 14 + 320 / 3 * (i + 0.5)
-        for j, fam in enumerate(("Claude", "GPT")):
-            m = R.LADDERS[fam][i]
-            lo, hi = tier_cost(f, m, "low")["cost"], tier_cost(f, m, "high")["cost"]
-            x = cx - 36 + j * 38
-            b.append(f'<rect x="{x:.1f}" y="{base - sc(hi):.1f}" width="32" height="{sc(hi):.1f}" fill="{FAMILY_VAR[fam]}" opacity=".35"><title>{R.model_name(m)} high {hi:.2f}</title></rect>')
-            b.append(f'<rect x="{x:.1f}" y="{base - sc(lo):.1f}" width="32" height="{max(sc(lo), 1.5):.1f}" fill="{FAMILY_VAR[fam]}"><title>{R.model_name(m)} low {lo:.2f}</title></rect>')
-            b.append(t(x + 16, base - sc(hi) - 4, f"{hi:.2f}", "val3", "middle"))
-            b.append(t(x + 16, base + 22, R.model_name(m).split()[0], "lbl2", "middle"))
-        b.append(t(cx, base + 12, name, "lbl", "middle"))
-    b.append(f'<rect x="14" y="2" width="8" height="8" fill="var(--text2)"/>' + t(26, 10, "low effort") + f'<rect x="84" y="2" width="8" height="8" fill="var(--text2)" opacity=".35"/>' + t(96, 10, "extra for high") + t(334, 10, "EUR for all 12 days", "lbl", "end"))
-    return svg(w, h, "".join(b), "Cost of all 12 days per model tier, low and high effort")
+PROVIDER_NAME = {"Claude": "Anthropic", "GPT": "OpenAI", "Gemini": "Gemini", "MAI": "MAI"}
+
+
+def cost_rows(f):
+    """EUR to run all 12 days per hosted model, mean of its low and high effort, pooled over harnesses."""
+    acc = {}
+    for (_, m, e), days in f["groups"].items():
+        if R.family(m) == "Qwen" or e not in ("low", "high", "xhigh"):
+            continue
+        s = R.sums(days)
+        a = acc.setdefault(m, {}).setdefault(e, dict.fromkeys(("cost", "runs", "solved", "possible"), 0.0))
+        for k in a:
+            a[k] += s[k]
+    rows = []
+    for m, levels in acc.items():
+        per_level = [a["cost"] / a["runs"] * R.DAYS for a in levels.values()]
+        rows.append({"model": R.model_name(m), "family": R.family(m), "cost": sum(per_level) / len(per_level),
+                     "missed": int(sum(a["possible"] - a["solved"] for a in levels.values())), "possible": int(sum(a["possible"] for a in levels.values()))})
+    return sorted(rows, key=lambda r: r["cost"])
+
+
+def cost_aside(f):
+    rows = cost_rows(f)
+    span = {}
+    for r in rows:
+        lo, hi = span.get(r["family"], (r["cost"], r["cost"]))
+        span[r["family"]] = (min(lo, r["cost"]), max(hi, r["cost"]))
+    order = sorted(span, key=lambda fam: sum(span[fam]), reverse=True)
+    lead = {0: "is the most expensive", len(order) - 1: "is the cheapest"}
+    items = ""
+    for i, fam in enumerate(order):
+        lo, hi = span[fam]
+        cost = f"EUR {lo:.2f}" if lo == hi else f"EUR {lo:.2f} to {hi:.2f}"
+        items += f"<li><b>{PROVIDER_NAME[fam]}</b> {lead.get(i, 'comes next')}, {cost}</li>"
+    return (f'<div class="aside"><h5>From the chart</h5><ul>{items}</ul>'
+            '<p class="note">Cost for all 12 days. High effort is xhigh for Opus 5.5 and Sol 6.2. Qwen is left out, it runs locally for free.</p>'
+            '<p class="note warn">Red: this model did not solve every part, so its low price is partly missed work.</p></div>')
+
+
+def chart_cost(f):
+    rows = cost_rows(f)
+    w, x0, top, gap, bar = 440, 78, 20, 15, 11
+    peak = 6
+    sc = lambda v: x0 + v / peak * (w - x0 - 120)
+    base = top + len(rows) * gap
+    b = []
+    for v in range(0, peak + 1, 2):
+        b.append(f'<line x1="{sc(v):.1f}" x2="{sc(v):.1f}" y1="{top - 4}" y2="{base}" class="grid"/>' + t(sc(v), base + 10, f"{v}", "lbl", "middle"))
+    for i, r in enumerate(rows):
+        y = top + i * gap
+        bad = r["missed"] > 0
+        b.append(t(x0 - 5, y + bar - 2, r["model"], "val3 red" if bad else "val3", "end"))
+        b.append(f'<rect x="{x0}" y="{y:.1f}" width="{sc(r["cost"]) - x0:.1f}" height="{bar}" rx="1.5" fill="{FAMILY_VAR[r["family"]]}"><title>{esc(r["model"])}: EUR {r["cost"]:.2f}</title></rect>')
+        b.append(t(sc(r["cost"]) + 4, y + bar - 2, f"{r['cost']:.2f}", "val3"))
+        if bad:
+            b.append(t(sc(r["cost"]) + 32, y + bar - 2, f"missed {r['missed']} of {r['possible']} parts", "val3 red"))
+    lg = x0
+    for fam, name in PROVIDER_NAME.items():
+        b.append(f'<rect x="{lg}" y="1" width="8" height="8" rx="1.5" fill="{FAMILY_VAR[fam]}"/>' + t(lg + 12, 9, name))
+        lg += 72
+    b.append(ytitle(8, top, base, "model"))
+    b.append(t((x0 + sc(peak)) / 2, base + 22, "EUR to solve all 12 days, mean of low and high effort", "lbl", "middle"))
+    return svg(w, base + 28, "".join(b), "Cost of solving all 12 days per model, averaged over effort levels, coloured by provider")
 
 
 def chart_days(f):
-    w, h, base, top = 340, 132, 96, 28
+    w, h, base, top, x0 = 340, 120, 80, 24, 40
     peak = 14000
-    b = [f'<line x1="14" x2="334" y1="{base}" y2="{base}" class="axis"/>']
-    step = 320 / R.DAYS
+    ly = lambda v: base - v / peak * (base - top)
+    b = []
+    for v in (0, 5000, 10000):
+        b.append(f'<line x1="{x0}" x2="334" y1="{ly(v):.1f}" y2="{ly(v):.1f}" class="{"axis" if v == 0 else "grid"}"/>' + t(x0 - 5, ly(v) + 3, f"{v // 1000}k", "lbl", "end"))
+    step = (334 - x0) / R.DAYS
     for d in range(1, R.DAYS + 1):
-        x = 14 + step * (d - 1) + 3
+        x = x0 + step * (d - 1) + 3
         hard = f["miss"][d] > 0
         bh = f["out"][d] / peak * (base - top)
-        b.append(f'<rect x="{x:.1f}" y="{base - bh:.1f}" width="{step - 6:.1f}" height="{bh:.1f}" rx="1.5" fill="{"var(--red)" if hard else "var(--blue)"}" opacity="{.95 if hard else .55}"><title>Day {d}: median {f["out"][d] / 1000:.1f}k output tokens, {f["miss"][d]} of 48 runs missed</title></rect>')
+        b.append(f'<rect x="{x:.1f}" y="{base - bh:.1f}" width="{step - 6:.1f}" height="{bh:.1f}" rx="1.5" fill="{"var(--red)" if hard else "var(--blue)"}" opacity="{.95 if hard else .55}"><title>Day {d}: median {f["out"][d] / 1000:.1f}k output tokens, {f["miss"][d]} of 48 contestants missed</title></rect>')
         b.append(t(x + (step - 6) / 2, base + 12, str(d), "lbl", "middle"))
         if hard:
             b.append(t(x + (step - 6) / 2, base - bh - 4, str(f["miss"][d]), "val3 red", "middle"))
-    b.append(f'<rect x="14" y="2" width="8" height="8" fill="var(--blue)" opacity=".55"/>' + t(26, 10, "median output tokens") + f'<rect x="150" y="2" width="8" height="8" fill="var(--red)"/>' + t(162, 10, "runs that missed, of 48"))
-    b.append(t(334, base + 26, "day", "lbl", "end"))
-    return svg(w, h, "".join(b), "Median output tokens per day, with the number of runs that retried or failed")
+    b.append(f'<rect x="{x0}" y="2" width="8" height="8" fill="var(--blue)" opacity=".55"/>' + t(x0 + 12, 10, "all contestants perfect") + f'<rect x="{x0 + 146}" y="2" width="8" height="8" fill="var(--red)"/>' + t(x0 + 158, 10, "some agents failed"))
+    b.append(ytitle(8, top, base, "median output tokens"))
+    b.append(t((x0 + 334) / 2, base + 26, "day", "lbl", "middle"))
+    return svg(w, h, "".join(b), "Median output tokens per day, with the number of contestants that missed")
 
 
-def hbars(rows, w=340, x0=92, fmt=str, top=10, gap=26, bar=12):
+def hbars(rows, w=340, x0=92, fmt=str, top=10, gap=23, bar=11):
     peak = max(v for _, v, _, _ in rows)
     sc = lambda v: v / peak * (w - x0 - 64)
     b = []
@@ -191,65 +238,63 @@ def hbars(rows, w=340, x0=92, fmt=str, top=10, gap=26, bar=12):
 def chart_bloat(f):
     order = ["Claude Code", "Codex", "Copilot CLI"]
     rows = [(n, f["extra"][(n, "Total tokens")], HARNESS_VAR[n], None) for n in order]
-    body, ht = hbars(rows, fmt=pct, top=24)
+    body, ht = hbars(rows, fmt=pct, top=8)
     calls = "  ".join(f"{n.split()[0]} {pct(f['extra'][(n, 'Model calls')])}" for n in order)
-    note = t(0, 10, "extra total tokens vs FreeHand, same model and effort", "lbl") + t(0, ht + 10, "model calls: " + calls, "lbl2")
+    note = t(0, ht + 10, "model calls: " + calls, "lbl2")
     return svg(340, ht + 18, body + note, "Extra total tokens of vendor harnesses against FreeHand")
+
+
+FREEHAND = "https://github.com/microsoft/FreeHand"
+REPO = "https://github.com/RamsesKools/aoc-2026"
+OLLAMA = {"Qwen 4": "qwen4:35b-a3b-nvfp4", "Qwen 3.8": "qwen3.8:27b"}
 
 
 def chart_time(f):
     hs = f["hosted_secs"]
-    order = [("Claude Code", "CC", "Anthropic"), ("Codex", "CDX", "Foundry gateway"), ("Copilot CLI", "GHCP", "GitHub Copilot")]
-    rows = [(n, hs[k], HARNESS_VAR[n], p) for n, k, p in order]
-    body, ht = hbars(rows, fmt=secs, top=24)
+    order = [("Anthropic", "Claude Code", hs["CC"], HARNESS_VAR["Claude Code"]), ("Foundry gateway", "Codex", hs["CDX"], HARNESS_VAR["Codex"]),
+             ("GitHub Copilot", "Copilot CLI", hs["GHCP"], HARNESS_VAR["Copilot CLI"]), ("Ollama (local)", "Qwen 3.8 and 4", f["qwen_secs"], "var(--qwen)")]
+    body, ht = hbars([(n, v, c, s) for n, s, v, c in order], fmt=secs, top=24)
     st = f["time_vs_fh"]
-    note = t(0, 10, "median time of a solved day, hosted models", "lbl") + t(0, ht + 10, f"Copilot CLI vs FreeHand, same provider: {pct(st['mean'] - 1)} mean, {pct(st['median'] - 1)} median", "lbl2")
-    return svg(340, ht + 18, body + note, "Median time to finish a day per harness")
+    note = t(0, 10, "median time of a solved day, per provider", "lbl") + t(0, ht + 10, f"Copilot CLI vs FreeHand, same provider: {pct(st['mean'] - 1)} mean, {pct(st['median'] - 1)} median", "lbl2")
+    return svg(340, ht + 18, body + note, "Median time to finish a day per provider")
 
 
 def chart_local(f):
     q38, q4 = f["local"]["Qwen3_8_27b"], f["local"]["Qwen4_35b_a3b"]
     sp = f["sp"]
-    speed_rows = [("Haiku 5.5", sp[("Haiku_5_5", "Anthropic")], "var(--claude)", "hosted, fastest"), ("Sol 6.2", sp[("GPT_6_2_Sol", "GitHub Copilot")], "var(--gpt)", "hosted, slowest"),
-                  ("Qwen 4", q4["tps"], "var(--qwen)", "local"), ("Qwen 3.8", q38["tps"], "var(--qwen)", "local")]
-    left, ht = hbars(speed_rows, fmt=lambda v: f"{v:.0f}", top=24)
-    left += t(0, 10, "output tokens per second", "lbl")
-    time_rows = [("Hosted", f["hosted_all"], "var(--text2)", "median solved day"), ("Qwen 4", q4["median_s"], "var(--qwen)", f"{q4['solved']:.0f} of {q4['possible']} parts"), ("Qwen 3.8", q38["median_s"], "var(--qwen)", f"{q38['solved']:.0f} of {q38['possible']} parts")]
-    right, ht2 = hbars(time_rows, fmt=secs, top=24)
-    right += t(0, 10, "median time of a solved day", "lbl")
-    return svg(340, ht + 4, left, "Generation speed"), svg(340, ht + 4, right, "Median time of a solved day, local against hosted")
+    rows = [("Haiku 5.5", sp[("Haiku_5_5", "Anthropic")], "var(--claude)", "hosted, fastest"), ("Sol 6.2", sp[("GPT_6_2_Sol", "GitHub Copilot")], "var(--gpt)", "hosted, slowest"),
+            ("Qwen 4", q4["tps"], "var(--qwen)", OLLAMA["Qwen 4"]), ("Qwen 3.8", q38["tps"], "var(--qwen)", OLLAMA["Qwen 3.8"])]
+    body, ht = hbars(rows, fmt=lambda v: f"{v:.0f}", top=24)
+    body += t(0, 10, "output tokens per second", "lbl")
+    return svg(340, ht + 4, body, "Generation speed")
 
 
 def kpis(f):
     c, e, tt = f["counts"], f["effort"], f["extra"]
     first = c["ok"] / f["possible"]
-    hs, q38, q4 = f["hosted_secs"], f["local"]["Qwen3_8_27b"], f["local"]["Qwen4_35b_a3b"]
-    small = small_share(f, [m for fam in ("Claude", "GPT") for m in R.LADDERS[fam][:1]])
+    q38, q4 = f["local"]["Qwen3_8_27b"], f["local"]["Qwen4_35b_a3b"]
+    ratios = {fam: tier_ratio(f, fam) for fam in R.LADDERS}
+    wcost, wkey = f["winner"]
+    wname = f"{R.model_name(wkey[1])} {wkey[2]}"
     return [
-        (f"{first:.1%}", "of parts right on the first try", f"{c['ok']:,} of {f['possible']:,}, and {f['spotless']} of {f['contestants']} contestants never missed"),
-        (pct(e["Cost"][0]), "cost of high against low effort", f"{pct(e['Output tokens'][0])} output tokens, changed {f['needed']} of {f['cases']} cases"),
-        (f"{tier_ratio(f, 'Claude'):.0f}x / {tier_ratio(f, 'GPT'):.0f}x", "largest vs smallest model", f"Claude / GPT at low effort, the smallest solved {small:.0%}"),
-        (pct(tt[("Claude Code", "Total tokens")]), "total tokens of Claude Code vs FreeHand", f"Codex {pct(tt[('Codex', 'Total tokens')])}, Copilot CLI {pct(tt[('Copilot CLI', 'Total tokens')])}, same model and effort"),
-        (f"{secs(hs['CC'])} : {secs(hs['GHCP'])}", "median hosted day, Claude Code vs Copilot CLI", f"Copilot CLI takes {pct(f['time_vs_fh']['mean'] - 1)} on average against FreeHand, same provider"),
-        (f"{q4['tps']:.0f} : {q38['tps']:.0f}", "tokens/s, Qwen 4 vs Qwen 3.8", f"a solved day takes {secs(q4['median_s'])} against {secs(q38['median_s'])}"),
+        ("", f"{first:.1%}", f"of {f['possible']:,} puzzle parts solved on the first try", f"{f['spotless']} of {f['contestants']} contestants never missed one"),
+        ("", pct(e["Cost"][0]), "more cost at high effort than at low effort", f"median over 11 models, {pct(e['Output tokens'][0])} output tokens, changed {f['needed']} of {f['cases']} cases"),
+        ("", f"Up to {max(ratios.values()):.0f}x", "more expensive for bigger models", f"largest vs smallest at low effort: Claude {ratios['Claude']:.0f}x, GPT {ratios['GPT']:.0f}x, Gemini {ratios['Gemini']:.0f}x"),
+        ("", pct(tt[("Claude Code", "Total tokens")]), "more total tokens for Claude Code than FreeHand", f"same model and effort, Codex {pct(tt[('Codex', 'Total tokens')])}, Copilot CLI {pct(tt[('Copilot CLI', 'Total tokens')])}"),
+        ("", f"{q4['tps']:.0f} vs {q38['tps']:.0f}", "tokens per second, Qwen 4 vs Qwen 3.8", f"a solved day takes {secs(q4['median_s'])} against {secs(q38['median_s'])}"),
+        ("win", wname, f"on {R.HARNESS[wkey[0]]}, EUR {wcost:.2f} for all 12 days", "cheapest to solve every part"),
     ]
 
 
-def texts(f):
-    c, e = f["counts"], f["effort"]
-    cheap, dear = f["perfect_hosted"][0], f["perfect_hosted"][-1]
-    tt, q4, q38 = f["extra"], f["local"]["Qwen4_35b_a3b"], f["local"]["Qwen3_8_27b"]
-    hard = ", ".join(map(str, f["hard"][:-1])) + f" and {f['hard'][-1]}"
-    return [
-        ("What worked", f"Cleanly scoped puzzles are solved. {c['ok'] / f['possible']:.1%} of {f['possible']:,} parts were right on the first try, and {f['flawless_models']} of {f['models']} models never missed one. "
-                        f"The misses cluster on days {hard}. Puzzle difficulty, not model choice, decided most of the outcome."),
-        ("What it cost", f"Effort and size are paid for in tokens. High effort costs {pct(e['Cost'][0])} and writes {pct(e['Output tokens'][0])} output tokens, and changed the outcome in {f['needed']} of {f['cases']} cases. "
-                         f"The largest model costs {tier_ratio(f, 'Claude'):.0f}x (Claude) and {tier_ratio(f, 'GPT'):.0f}x (GPT) the smallest. "
-                         f"Perfect scores ran from EUR {cheap[0]:.2f} to {dear[0]:.2f}, {dear[0] / cheap[0]:.0f}x apart."),
-        ("What it means", f"A clean harness needs far fewer tokens ({pct(tt[('Claude Code', 'Total tokens')])} on Claude Code), but wall time follows the provider's generation speed, not the harness. "
-                          f"Local Qwen 4 is {q4['tps'] / q38['tps']:.1f}x faster than Qwen 3.8, with the same output and no better answers. "
-                          f"Advent of Code no longer separates these models, only cost and speed do."),
+def cost_card():
+    bullets = [
+        "While I think it is fun letting agents work for me, it is not as much fun as solving the puzzles yourself.",
+        f'In this case the provider harnesses were not needed, but did consume a lot more tokens, so it is interesting to try out a more \'lean\' harness such as <a href="{FREEHAND}">FreeHand</a>.',
+        "Bigger, more intelligent models are often not needed, and only more expensive.",
+        "More effort is often not needed, and only more expensive.",
     ]
+    items = "".join(f"<li>{b}</li>" for b in bullets)
+    return f'<div class="card text cost"><h4>Lessons learned</h4><p class="lead">I didn\'t get to experience the fun of solving these puzzles myself.</p><ul>{items}</ul></div>'
 
 
 def font_face():
@@ -260,18 +305,18 @@ def font_face():
 
 
 LAYOUT = """
-.wrap { width: 210mm; height: 297mm; padding: 7mm 9mm 4mm; gap: 1.5mm; }
+.wrap { width: 210mm; height: 297mm; padding: 6mm 9mm 3mm; gap: 1mm; }
 .kpis { grid-template-columns: repeat(3, 1fr); }
-.kpi .big { font-size: 1.55rem; }
+.kpi .big { font-size: 1.35rem; }
 .charts { grid-template-columns: repeat(2, 1fr); }
 .tile.wide { grid-column: span 2; }
-.tile.wide .pair { grid-template-columns: 1fr 1fr; }
-.texts { grid-template-columns: repeat(3, 1fr); }
 .theme-toggle { display: none; }
-header h1 { font-size: 1.6rem; }
+header h1 { font-size: 1.4rem; }
+.tile { padding: 0.45rem 0.7rem 0.4rem; }
+.kpi { padding: 0.45rem 0.7rem; }
 .scene-head { font-size: 6.1px; display: block; margin-top: 0; }
-.pill.n { display: none; }
-.scene-foot { font-size: 5.4px; }
+.scene-foot { font-size: 4.9px; }
+.cost ul { font-size: 0.7rem; }
 """
 
 CSS = """
@@ -305,11 +350,8 @@ body { margin: 0; background: var(--glow), var(--bg); background-attachment: fix
 header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
 .head-text { display: flex; flex-direction: column; gap: 0.5rem; }
 header h1 { margin: 0; font-size: clamp(1.4rem, 1.2vw + 0.9rem, 2.1rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
-header .eyebrow { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; letter-spacing: .02em; }
-.pills { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+header .eyebrow { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; letter-spacing: .02em; display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
 .pill { font-family: var(--mono); font-size: 0.72rem; padding: 0.15rem 0.6rem; border-radius: 99px; background: var(--blue-light); color: var(--blue-text); border: 1px solid var(--line); white-space: nowrap; }
-.pill.g { background: var(--green-light); color: var(--green-text); }
-.pill.n { background: var(--neutral); color: var(--text2); }
 .card { background: color-mix(in srgb, var(--surface) 86%, transparent); border: 1px solid var(--line); border-radius: 8px; }
 .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: inherit; }
 .kpi { padding: 0.55rem 0.8rem; display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
@@ -323,7 +365,6 @@ header .eyebrow { font-family: var(--mono); font-size: 0.78rem; color: var(--mut
 .tile h3 span { font-family: var(--mono); color: var(--muted); font-weight: 500; margin-right: 0.35rem; }
 .tile p { margin: 0.1rem 0 0.35rem; font-size: 0.72rem; color: var(--text2); line-height: 1.35; }
 .chart { width: 100%; height: auto; display: block; margin-top: auto; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: auto; }
 .lbl { fill: var(--muted); font: 400 8.6px var(--mono); }
 .lbl2 { fill: var(--muted); font: 400 7.6px var(--mono); }
 .val { fill: var(--text); font: 600 10px var(--sans); }
@@ -333,15 +374,31 @@ header .eyebrow { font-family: var(--mono); font-size: 0.78rem; color: var(--mut
 .grid { stroke: var(--line); stroke-width: 1; }
 .axis { stroke: var(--line2); stroke-width: 1; }
 .whisk { stroke: var(--line2); stroke-width: 1.4; }
-.texts { display: grid; grid-template-columns: repeat(3, 1fr); gap: inherit; }
 .text { padding: 0.55rem 0.8rem; }
-.text h4 { margin: 0 0 0.25rem; font-family: var(--mono); font-size: 0.74rem; font-weight: 500; color: var(--blue); text-transform: uppercase; letter-spacing: .06em; }
-.text p { margin: 0; font-size: 0.8rem; color: var(--text2); line-height: 1.5; }
+.text h4, .kpi .eyebrow { margin: 0 0 0.25rem; font-family: var(--mono); font-size: 0.74rem; font-weight: 500; color: var(--blue); text-transform: uppercase; letter-spacing: .06em; }
+.kpi.win { border-color: var(--amber); }
+.aside p.warn { color: var(--red); }
+.kpi.win .eyebrow { margin: 0; color: var(--amber); }
+.kpi.win .big { color: var(--amber); }
+.text p.lead { margin: 0 0 0.3rem; font-size: 0.9rem; font-weight: 500; color: var(--text); }
+.cost ul { margin: 0; padding-left: 1.1rem; columns: 2; column-gap: 2rem; font-size: 0.8rem; color: var(--text2); line-height: 1.45; }
+.cost li { break-inside: avoid; margin-bottom: 0.2rem; }
+.formula { font-family: var(--mono); font-size: 0.8rem; color: var(--text); display: flex; flex-direction: column; gap: 0.2rem; }
+.fn { font-size: 0.66rem; color: var(--muted); max-width: 62rem; }
+.tile p a, .cost a { color: var(--blue); text-decoration: none; border-bottom: 1px dotted var(--blue); }
+.tile p.note { margin: -0.2rem 0 0.35rem; font-size: 0.66rem; color: var(--muted); font-family: var(--mono); }
+.split { display: grid; grid-template-columns: 1.75fr 1fr; gap: 1rem; align-items: center; margin-top: auto; }
+.split .chart { margin-top: 0; }
+.aside h5 { margin: 0 0 0.25rem; font-family: var(--mono); font-size: 0.7rem; font-weight: 500; color: var(--blue); text-transform: uppercase; letter-spacing: .06em; }
+.aside ul { margin: 0; padding-left: 1rem; font-size: 0.76rem; color: var(--text2); line-height: 1.4; }
+.aside li { margin-bottom: 0.25rem; }
+.aside b { color: var(--text); font-weight: 600; }
+.aside p.note { margin: 0.4rem 0 0; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 1.5rem; font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
 footer a { color: var(--blue); text-decoration: none; }
 .theme-toggle { font: 500 0.72rem var(--mono); color: var(--text2); background: var(--surface); border: 1px solid var(--line2); cursor: pointer; }
 @media (max-width: 1180px) { .kpis { grid-template-columns: repeat(3, 1fr); } .charts { grid-template-columns: repeat(2, 1fr); } .scene-head { display: none; } }
-@media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } .charts, .texts { grid-template-columns: 1fr; } .tile.wide { grid-column: auto; } .pair { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } .charts { grid-template-columns: 1fr; } .tile.wide { grid-column: auto; } .split { grid-template-columns: 1fr; } .cost ul { columns: 1; } }
 @page { size: A4; margin: 0; }
 html.a4 { font-size: 10px; }
 html.a4 body { background: var(--bg); }
@@ -366,28 +423,29 @@ JS = """
 """
 
 
-def tile(num, title, sub, body, wide=False):
-    return f'<section class="card tile{" wide" if wide else ""}"><h3><span>{num}</span>{esc(title)}</h3><p>{esc(sub)}</p>{body}</section>'
+def tile(num, title, sub, body, wide=False, note=""):
+    extra = f'<p class="note">{note}</p>' if note else ""
+    return f'<section class="card tile{" wide" if wide else ""}"><h3><span>{num}</span>{esc(title)}</h3><p>{sub}</p>{extra}{body}</section>'
 
 
 def build():
     f = facts()
-    c, e = f["counts"], f["effort"]
-    spot_ladder = f"{tier_ratio(f, 'Claude'):.0f}x and {tier_ratio(f, 'GPT'):.0f}x"
-    local_l, local_r = chart_local(f)
+    q38, q4 = f["local"]["Qwen3_8_27b"], f["local"]["Qwen4_35b_a3b"]
+    hard = ", ".join(map(str, f["hard"][:-1])) + f" and {f['hard'][-1]}"
+    cost_body = f'<div class="split">{chart_cost(f)}{cost_aside(f)}</div>'
     tiles = [
-        tile("01", "Everything sits at the ceiling", "Hosted contestants, one dot each. Price does not buy correctness.", chart_saturation(f)),
-        tile("02", "Effort is paid, rarely needed", f"Median extra per run, high vs low, whisker is the range over 11 models. Needed in {f['needed']} of {f['cases']} cases, a case is one part for one harness and model.", chart_effort(f)),
-        tile("03", "Bigger models cost far more", f"Smallest to largest costs {spot_ladder}. High effort adds about 2x.", chart_tier(f)),
-        tile("04", "Only 4 of 12 days bite", "Median output tokens per day, red days are where runs retried or failed.", chart_days(f)),
-        tile("05", "Harnesses add bloat", "Extra tokens a vendor harness needs on top of FreeHand.", chart_bloat(f)),
-        tile("06", "Provider sets the pace", "Copilot CLI and FreeHand share a provider, and a pace.", chart_time(f)),
-        tile("07", "Local models get there, slowly", "Qwen 3.8 and 4 on a MacBook M5 Pro, 64 GB. Same output tokens, 2.6x the speed.", f'<div class="pair">{local_l}{local_r}</div>', wide=True),
+        tile("01", "Most contestants solved every puzzle", "Hosted contestants, one dot each, parts solved within 3 attempts. More expensive runs were mostly not needed.", chart_saturation(f)),
+        tile("02", "Effort costs extra, but was rarely needed here", f"Median extra per run, whisker is the range over 11 models. Needed in {f['needed']} of {f['cases']} cases, a case is one part for one harness and model.", chart_effort(f)),
+        tile("03", "Bigger models cost far more", "Cost of solving all 12 days, one bar per hosted model, the mean of its low and high effort.", cost_body, wide=True),
+        tile("04", f"Four days were significantly harder: {hard}", "Agent performance per day. The number is how many of the 48 contestants missed.", chart_days(f)),
+        tile("05", "Harnesses increase token usage", f'Extra total tokens vs <a href="{FREEHAND}">FreeHand</a>, same model and effort.', chart_bloat(f), note="Compared to a default stock harness."),
+        tile("06", "Provider inference speed determines the pace", "Copilot CLI and FreeHand share a provider, and a pace. Local Qwen is far slower.", chart_time(f)),
+        tile("07", "Local models get there, slowly", f"Run directly with the ollama serve CLI on a MacBook M5 Pro, 64 GB. A solved day takes {secs(q4['median_s'])} on Qwen 4 and {secs(q38['median_s'])} on Qwen 3.8.", chart_local(f)),
     ]
-    cards = "".join(f'<div class="card kpi"><div class="big">{esc(big)}</div><div class="lab">{esc(lab)}</div><div class="sub">{esc(sub)}</div></div>' for big, lab, sub in kpis(f))
-    blocks = "".join(f'<div class="card text"><h4>{esc(h)}</h4><p>{esc(p)}</p></div>' for h, p in texts(f))
-    pills = [("12 days", ""), (f"{f['contestants']} contestants", ""), (f"{f['runs']} runs", ""), ("4 harnesses", "g"), (f"{f['models']} models", "g"), ("low and high effort", "g"), ("3 attempts per part", "n"), ("Python", "n")]
-    pill_html = "".join(f'<span class="pill {k}">{esc(v)}</span>' for v, k in pills)
+    cards = "".join(f'<div class="card kpi {k}">{"<div class=eyebrow>winner</div>" if k else ""}<div class="big">{esc(big)}</div><div class="lab">{esc(lab)}</div><div class="sub">{esc(sub)}</div></div>' for k, big, lab, sub in kpis(f))
+    formula = (f'<div class="formula">4 harnesses x {f["models"]} models x 2 effort levels (low, high) = {f["contestants"]} agent contestants*'
+               '<span class="fn">* Not every combination ran: a selection was made by compatibility and availability.</span></div>')
+    src = ", ".join(f'<a href="{REPO}/blob/main/results/{n}">{n}</a>' for n in ("runs.csv", "attempts.csv", "speed.csv"))
     doc = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -400,15 +458,15 @@ def build():
 <div class="wrap">
 <pre class="ascii stars" aria-hidden="true">{A.starfield().html()}</pre>
 <header>
-<div class="head-text"><div><div class="eyebrow">advent of code 2026 / benchmark</div><h1>Things I learned from letting AI agents solve Advent of Code 2026</h1></div>
-<div class="pills">{pill_html}<button class="theme-toggle pill" type="button">light / dark</button></div></div>
+<div class="head-text"><div><div class="eyebrow">advent of code 2026 / benchmark / 12 days, {f['runs']} runs, 3 attempts per part <button class="theme-toggle pill" type="button">light / dark</button></div><h1>Things I learned from letting AI agents solve Advent of Code 2026</h1></div>
+{formula}</div>
 <pre class="ascii scene-head" aria-hidden="true">{A.scene_head().html()}</pre>
 </header>
 <div class="kpis">{cards}</div>
 <div class="charts">{''.join(tiles)}</div>
-<div class="texts">{blocks}</div>
+{cost_card()}
 <div class="scene-foot" aria-hidden="true"><pre class="ascii">{A.scene_foot().html()}</pre></div>
-<footer><span>Source: runs.csv, attempts.csv, speed.csv. Costs are list prices, local models are free.</span><span>Full report: <a href="https://github.com/RamsesKools/aoc-2026/blob/main/results/REPORT.md">github.com/RamsesKools/aoc-2026</a></span></footer>
+<footer><span>Source: {src}. Costs are list prices, local models are free.</span><span>Full report: <a href="{REPO}/blob/main/results/REPORT.md">github.com/RamsesKools/aoc-2026</a></span></footer>
 </div>
 <script>{JS}</script>
 </body>
@@ -431,10 +489,16 @@ def shoot(browser, url, out, size, scale=2):
                     f"--force-device-scale-factor={scale}", "--virtual-time-budget=2000", f"--screenshot={out}", url], check=True, capture_output=True)
 
 
+def page_height(browser, url, size):
+    dom = subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-sandbox", f"--window-size={size[0]},{size[1]}", "--virtual-time-budget=2000", "--dump-dom", url], check=True, capture_output=True, text=True).stdout
+    return int(re.search(r'data-h="(\d+)"', dom).group(1))
+
+
 def export(page):
     browser, url = chrome(), page.as_uri()
+    screen = (SCREEN[0], max(SCREEN[1], page_height(browser, f"{url}#dark", SCREEN)))
     for theme in ("light", "dark"):
-        shoot(browser, f"{url}#{theme}", OUT / f"screen-{theme}.png", SCREEN)
+        shoot(browser, f"{url}#{theme}", OUT / f"screen-{theme}.png", screen)
         shoot(browser, f"{url}#{theme},a4", OUT / f"a4-{theme}.png", A4)
         subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-sandbox", "--no-pdf-header-footer", f"--print-to-pdf={OUT / f'a4-{theme}.pdf'}", f"{url}#{theme}"], check=True, capture_output=True)
 
