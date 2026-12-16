@@ -389,7 +389,7 @@ header .eyebrow { font-family: var(--mono); font-size: 0.78rem; color: var(--mut
 .tile h3 { margin: 0; font-size: 0.86rem; font-weight: 600; letter-spacing: -0.01em; }
 .tile h3 span { font-family: var(--mono); color: var(--muted); font-weight: 500; margin-right: 0.35rem; }
 .tile p { margin: 0.1rem 0 0.35rem; font-size: 0.72rem; color: var(--text2); line-height: 1.35; }
-.chart { width: 100%; height: auto; display: block; margin-top: auto; }
+.chart { width: 100%; height: auto; display: block; margin-block: auto; }
 .lbl { fill: var(--muted); font: 400 8.6px var(--mono); }
 .lbl2 { fill: var(--muted); font: 400 7.6px var(--mono); }
 .val { fill: var(--text); font: 600 10px var(--sans); }
@@ -413,8 +413,8 @@ header .eyebrow { font-family: var(--mono); font-size: 0.78rem; color: var(--mut
 .fn { font-size: 0.66rem; color: var(--muted); max-width: 62rem; }
 .tile p a, .cost a { color: var(--blue); text-decoration: none; border-bottom: 1px dotted var(--blue); }
 .tile p.note { margin: -0.2rem 0 0.35rem; font-size: 0.66rem; color: var(--muted); font-family: var(--mono); }
-.split { display: grid; grid-template-columns: 1.75fr 1fr; gap: 1rem; align-items: center; margin-top: auto; }
-.split .chart { margin-top: 0; }
+.split { display: grid; grid-template-columns: 1.75fr 1fr; gap: 1rem; align-items: center; margin-block: auto; }
+.split .chart { margin-block: 0; }
 .aside h5 { margin: 0 0 0.25rem; font-family: var(--mono); font-size: 0.7rem; font-weight: 500; color: var(--blue); text-transform: uppercase; letter-spacing: .06em; }
 .aside ul { margin: 0; padding-left: 1rem; font-size: 0.76rem; color: var(--text2); line-height: 1.4; }
 .aside li { margin-bottom: 0.25rem; }
