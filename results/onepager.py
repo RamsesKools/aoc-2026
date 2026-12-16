@@ -174,7 +174,9 @@ def cost_aside(f):
         items += f"<li><b>{PROVIDER_NAME[fam]}</b> {lead.get(i, 'comes next')}, {cost}</li>"
     return (f'<div class="aside"><h5>From the chart</h5><ul>{items}</ul>'
             '<p class="note">Cost for all 12 days. High effort is xhigh for Opus 5.5 and Sol 6.2. Qwen is left out, it runs locally for free.</p>'
-            '<p class="note warn">Red: this model did not solve every part, so its low price is partly missed work.</p></div>')
+            '<h5 class="red">Red labels</h5><ul class="small">'
+            '<li>Each model is an aggregate of several contestants, over multiple harnesses and effort levels.</li>'
+            '<li>These models did not always solve every part, so it is important to choose the right model for the job to get a correct outcome.</li></ul></div>')
 
 
 def chart_cost(f):
@@ -194,10 +196,6 @@ def chart_cost(f):
         b.append(t(sc(r["cost"]) + 4, y + bar - 2, f"{r['cost']:.2f}", "val3"))
         if bad:
             b.append(t(sc(r["cost"]) + 32, y + bar - 2, f"{r['failed']} / {r['n']} contestants failed at least one part", "val3 red"))
-    bx, by = 186, 68
-    b.append(f'<rect x="{bx}" y="{by}" width="{w - bx - 2}" height="53" rx="3" class="keybox"/>')
-    for j, line in enumerate(("- Each model is an aggregate of several", "  contestants, over multiple harnesses", "  and effort levels.", "- Bar is the mean of its low and high", "  effort cost.")):
-        b.append(t(bx + 6, by + 10 + j * 9, line, "val3 key"))
     lg = x0
     for fam, name in PROVIDER_NAME.items():
         b.append(f'<rect x="{lg}" y="1" width="8" height="8" rx="1.5" fill="{FAMILY_VAR[fam]}"/>' + t(lg + 12, 9, name))
@@ -288,7 +286,7 @@ def kpis(f):
         ("", f"Up to {max(ratios.values()):.0f}x", "more expensive for bigger models", f"largest vs smallest at low effort: Claude {ratios['Claude']:.0f}x, GPT {ratios['GPT']:.0f}x, Gemini {ratios['Gemini']:.0f}x"),
         ("", pct(tt[("Claude Code", "Total tokens")]), "more total tokens for Claude Code than FreeHand", f"same model and effort, Codex {pct(tt[('Codex', 'Total tokens')])}, Copilot CLI {pct(tt[('Copilot CLI', 'Total tokens')])}"),
         ("", f"{q4['tps']:.0f} vs {q38['tps']:.0f}", "tokens per second, Qwen 4 vs Qwen 3.8", f"a solved day takes {secs(q4['median_s'])} against {secs(q38['median_s'])}"),
-        ("win", wname, f"on {R.HARNESS[wkey[0]]}, EUR {wcost:.2f} for all 12 days", "cheapest to solve every part"),
+        ("win", wname, f"{R.HARNESS[wkey[0]]} harness, EUR {wcost:.2f}", "cheapest contestant to solve all 12 days"),
     ]
 
 
@@ -300,7 +298,7 @@ def cost_card():
         "More effort is often not needed, and only more expensive.",
     ]
     items = "".join(f"<li>{b}</li>" for b in bullets)
-    return f'<div class="card text cost"><h4>Lessons learned</h4><p class="lead">I didn\'t get to experience the fun of solving these puzzles myself.</p><ul>{items}</ul></div>'
+    return f'<div class="card text cost"><h4>Lessons learned</h4><p class="lead">I didn\'t get to experience the fun of solving these puzzles myself.</p><p class="lead"><b>I\'m impressed with how capable these agents were at solving these relatively hard puzzles.</b></p><ul>{items}</ul></div>'
 
 
 def font_face():
@@ -322,7 +320,9 @@ header h1 { font-size: 1.4rem; }
 .kpi { padding: 0.45rem 0.7rem; }
 .scene-head { font-size: 6.1px; display: block; margin-top: 0; }
 .scene-foot { font-size: 4.9px; }
-.cost ul { font-size: 0.7rem; }
+.cost ul { font-size: 0.7rem; line-height: 1.25; }
+.cost p.lead { font-size: 0.8rem; margin-bottom: 0; }
+.cost li { margin-bottom: 0; }
 """
 
 CSS = """
@@ -378,8 +378,6 @@ header .eyebrow { font-family: var(--mono); font-size: 0.78rem; color: var(--mut
 .val { fill: var(--text); font: 600 10px var(--sans); }
 .val2 { fill: var(--text2); font: 500 9.6px var(--sans); }
 .val3 { fill: var(--text2); font: 500 8.4px var(--mono); }
-.keybox { fill: none; stroke: var(--grid, currentColor); stroke-opacity: .35; }
-.val3.key { fill: var(--muted); font-weight: 400; }
 .val3.red { fill: var(--red); font-weight: 600; }
 .grid { stroke: var(--line); stroke-width: 1; }
 .axis { stroke: var(--line2); stroke-width: 1; }
@@ -387,7 +385,8 @@ header .eyebrow { font-family: var(--mono); font-size: 0.78rem; color: var(--mut
 .text { padding: 0.55rem 0.8rem; }
 .text h4, .kpi .eyebrow { margin: 0 0 0.25rem; font-family: var(--mono); font-size: 0.74rem; font-weight: 500; color: var(--blue); text-transform: uppercase; letter-spacing: .06em; }
 .kpi.win { border-color: var(--amber); }
-.aside p.warn { color: var(--red); }
+.aside h5.red { margin-top: 0.7rem; color: var(--red); }
+.aside ul.small { font-size: 0.68rem; color: var(--muted); line-height: 1.35; }
 .kpi.win .eyebrow { margin: 0; color: var(--amber); }
 .kpi.win .big { color: var(--amber); }
 .text p.lead { margin: 0 0 0.3rem; font-size: 0.9rem; font-weight: 500; color: var(--text); }
