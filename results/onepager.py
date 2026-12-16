@@ -146,14 +146,16 @@ def cost_rows(f):
         if R.family(m) == "Qwen" or e not in ("low", "high", "xhigh"):
             continue
         s = R.sums(days)
-        a = acc.setdefault(m, {}).setdefault(e, dict.fromkeys(("cost", "runs", "solved", "possible"), 0.0))
-        for k in a:
+        a = acc.setdefault(m, {}).setdefault(e, dict.fromkeys(("cost", "runs", "solved", "possible", "n", "failed"), 0.0))
+        for k in ("cost", "runs", "solved", "possible"):
             a[k] += s[k]
+        a["n"] += 1
+        a["failed"] += s["solved"] < s["possible"]
     rows = []
     for m, levels in acc.items():
         per_level = [a["cost"] / a["runs"] * R.DAYS for a in levels.values()]
         rows.append({"model": R.model_name(m), "family": R.family(m), "cost": sum(per_level) / len(per_level),
-                     "missed": int(sum(a["possible"] - a["solved"] for a in levels.values())), "possible": int(sum(a["possible"] for a in levels.values()))})
+                     "failed": int(sum(a["failed"] for a in levels.values())), "n": int(sum(a["n"] for a in levels.values()))})
     return sorted(rows, key=lambda r: r["cost"])
 
 
@@ -186,12 +188,16 @@ def chart_cost(f):
         b.append(f'<line x1="{sc(v):.1f}" x2="{sc(v):.1f}" y1="{top - 4}" y2="{base}" class="grid"/>' + t(sc(v), base + 10, f"{v}", "lbl", "middle"))
     for i, r in enumerate(rows):
         y = top + i * gap
-        bad = r["missed"] > 0
+        bad = r["failed"] > 0
         b.append(t(x0 - 5, y + bar - 2, r["model"], "val3 red" if bad else "val3", "end"))
         b.append(f'<rect x="{x0}" y="{y:.1f}" width="{sc(r["cost"]) - x0:.1f}" height="{bar}" rx="1.5" fill="{FAMILY_VAR[r["family"]]}"><title>{esc(r["model"])}: EUR {r["cost"]:.2f}</title></rect>')
         b.append(t(sc(r["cost"]) + 4, y + bar - 2, f"{r['cost']:.2f}", "val3"))
         if bad:
-            b.append(t(sc(r["cost"]) + 32, y + bar - 2, f"missed {r['missed']} of {r['possible']} parts", "val3 red"))
+            b.append(t(sc(r["cost"]) + 32, y + bar - 2, f"{r['failed']} / {r['n']} contestants failed at least one part", "val3 red"))
+    bx, by = 186, 68
+    b.append(f'<rect x="{bx}" y="{by}" width="{w - bx - 2}" height="53" rx="3" class="keybox"/>')
+    for j, line in enumerate(("- Each model is an aggregate of several", "  contestants, over multiple harnesses", "  and effort levels.", "- Bar is the mean of its low and high", "  effort cost.")):
+        b.append(t(bx + 6, by + 10 + j * 9, line, "val3 key"))
     lg = x0
     for fam, name in PROVIDER_NAME.items():
         b.append(f'<rect x="{lg}" y="1" width="8" height="8" rx="1.5" fill="{FAMILY_VAR[fam]}"/>' + t(lg + 12, 9, name))
@@ -350,6 +356,8 @@ body { margin: 0; background: var(--glow), var(--bg); background-attachment: fix
 header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
 .head-text { display: flex; flex-direction: column; gap: 0.5rem; }
 header h1 { margin: 0; font-size: clamp(1.4rem, 1.2vw + 0.9rem, 2.1rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+header .eyebrow a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+header .eyebrow a:hover { color: var(--blue); }
 header .eyebrow { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); margin-bottom: 0.3rem; letter-spacing: .02em; display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
 .pill { font-family: var(--mono); font-size: 0.72rem; padding: 0.15rem 0.6rem; border-radius: 99px; background: var(--blue-light); color: var(--blue-text); border: 1px solid var(--line); white-space: nowrap; }
 .card { background: color-mix(in srgb, var(--surface) 86%, transparent); border: 1px solid var(--line); border-radius: 8px; }
@@ -370,6 +378,8 @@ header .eyebrow { font-family: var(--mono); font-size: 0.78rem; color: var(--mut
 .val { fill: var(--text); font: 600 10px var(--sans); }
 .val2 { fill: var(--text2); font: 500 9.6px var(--sans); }
 .val3 { fill: var(--text2); font: 500 8.4px var(--mono); }
+.keybox { fill: none; stroke: var(--grid, currentColor); stroke-opacity: .35; }
+.val3.key { fill: var(--muted); font-weight: 400; }
 .val3.red { fill: var(--red); font-weight: 600; }
 .grid { stroke: var(--line); stroke-width: 1; }
 .axis { stroke: var(--line2); stroke-width: 1; }
@@ -458,7 +468,7 @@ def build():
 <div class="wrap">
 <pre class="ascii stars" aria-hidden="true">{A.starfield().html()}</pre>
 <header>
-<div class="head-text"><div><div class="eyebrow">advent of code 2026 / benchmark / 12 days, {f['runs']} runs, 3 attempts per part <button class="theme-toggle pill" type="button">light / dark</button></div><h1>Things I learned from letting AI agents solve Advent of Code 2026</h1></div>
+<div class="head-text"><div><div class="eyebrow"><span><a href="https://adventofcode.com/2026">advent of code 2026</a> / benchmark / 12 days, {f['runs']} runs, 3 attempts per part</span> <button class="theme-toggle pill" type="button">light / dark</button></div><h1>Things I learned from letting AI agents solve Advent of Code 2026</h1></div>
 {formula}</div>
 <pre class="ascii scene-head" aria-hidden="true">{A.scene_head().html()}</pre>
 </header>
