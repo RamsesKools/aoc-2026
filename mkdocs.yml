@@ -4,7 +4,6 @@ site_description: Benchmark of AI coding agents on Advent of Code 2026
 repo_url: https://github.com/RamsesKools/aoc-2026
 docs_dir: results/web/docs
 site_dir: site
-use_directory_urls: false
 theme:
   name: null
   custom_dir: results/web/theme
