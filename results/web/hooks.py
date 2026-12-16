@@ -4,13 +4,10 @@ import shutil
 import sys
 from pathlib import Path
 
-from mkdocs.structure.files import File
-
 RESULTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RESULTS))
 import onepager  # noqa: E402
 
-CSVS = ("runs.csv", "attempts.csv", "speed.csv")
 OK, BAD = {"yes", "correct"}, {"no", "wrong"}
 
 
@@ -37,20 +34,19 @@ def table_card(name):
     return (
         '<section class="card data-card">'
         f'<div class="toolbar"><input class="filter" type="search" placeholder="Filter, e.g. CC haiku high" aria-label="Filter rows"><span class="count"></span>'
-        f'<span class="links"><a href="{name}" download>{name}</a><a href="{github}">view on GitHub</a></span></div>'
+        f'<span class="links"><a href="{github}">view on GitHub</a></span></div>'
         f'<div class="scroll"><table class="data"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div></section>'
     )
 
 
-def on_files(files, config):
-    for name in CSVS:
-        files.append(File(name, str(RESULTS), config["site_dir"], False))
-    return files
+def on_page_context(context, page, config, nav):
+    context["gh_icon"] = onepager.GH_ICON
+    return context
 
 
 def on_page_content(content, page, config, files):
     if page.meta.get("home"):
-        return onepager.body(toggle=False, sources={n: n.replace(".csv", ".html") for n in CSVS})
+        return onepager.body(toggle=False, footer=False)
     if name := page.meta.get("table"):
         return f'<main class="page">{content}{table_card(name)}</main>'
     return content

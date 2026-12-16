@@ -1,12 +1,18 @@
-.site-nav { max-width: 1700px; margin: 0 auto; padding: 0.8rem clamp(10px, 1.4vw, 26px) 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; font-family: var(--mono); font-size: 0.78rem; }
-.site-nav .brand { color: var(--text); font-weight: 500; letter-spacing: .02em; }
+.site-nav { --nav-bg: #1B2629; --nav-text: #e8eaee; --nav-dim: #aab4b9; background: var(--nav-bg); border-bottom: 1px solid var(--line2); font-family: var(--mono); font-size: 0.78rem; }
+html[data-theme="dark"] .site-nav { --nav-bg: #161d21; }
+.site-nav .in { max-width: 1700px; margin: 0 auto; padding: 0.55rem clamp(10px, 1.4vw, 26px); display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; }
+.site-nav .brand { color: var(--nav-text); font-weight: 500; letter-spacing: .02em; text-decoration: none; }
 .site-nav ul { display: flex; flex-wrap: wrap; gap: 0.3rem; list-style: none; margin: 0 auto 0 0.6rem; padding: 0; }
-.site-nav a { color: var(--text2); text-decoration: none; padding: 0.2rem 0.65rem; border-radius: 99px; border: 1px solid transparent; }
-.site-nav a:hover { color: var(--text); border-color: var(--line2); }
-.site-nav a[aria-current] { background: var(--blue-light); color: var(--blue-text); border-color: var(--line); }
-.site-nav .brand, .site-nav .gh { padding: 0; border: 0; }
-.site-nav .gh { color: var(--muted); }
-.site-nav .gh:hover { color: var(--blue); }
+.site-nav ul a { color: var(--nav-dim); text-decoration: none; padding: 0.2rem 0.65rem; border-radius: 99px; border: 1px solid transparent; }
+.site-nav ul a:hover { color: #fff; border-color: rgba(255,255,255,.28); }
+.site-nav ul a[aria-current] { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.2); }
+.site-nav .gh { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--nav-dim); text-decoration: none; }
+.site-nav .gh:hover { color: #fff; }
+.site-nav .gh-icon { width: 1.25rem; height: 1.25rem; vertical-align: 0; }
+.site-nav .theme-toggle { display: inline-flex; padding: 0.3rem; color: var(--nav-text); background: none; border: 0; border-radius: 50%; cursor: pointer; }
+.site-nav .theme-toggle:hover { background: rgba(255,255,255,.14); }
+.site-nav .theme-toggle svg { width: 1.3rem; height: 1.3rem; fill: currentColor; }
+html[data-theme="dark"] .i-moon, html:not([data-theme="dark"]) .i-sun { display: none; }
 .page { max-width: 1700px; margin: 0 auto; padding: clamp(10px, 1.4vw, 26px); display: flex; flex-direction: column; gap: 0.7rem; }
 .page h1 { margin: 0; font-size: clamp(1.4rem, 1.2vw + 0.9rem, 2.1rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
 .page p { margin: 0; max-width: 62rem; font-size: 0.9rem; color: var(--text2); }
