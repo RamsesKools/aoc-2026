@@ -8,6 +8,10 @@ theme:
   name: null
   custom_dir: results/web/theme
 plugins: []
+markdown_extensions:
+  - toc:
+      permalink: "#"
+      permalink_title: Link to this section
 hooks:
   - results/web/hooks.py
 nav:
