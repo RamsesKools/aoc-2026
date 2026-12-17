@@ -66,5 +66,6 @@ The one-pager and the three CSVs as tables are published with MkDocs at https://
 [method.md](method.md) is the "How I ran the agents" page, and also page 2 of the one-pager PDF.
 Nothing generated is committed: `results/web/hooks.py` builds the home page from `onepager.py` and the table pages from the CSVs.
 
+- Home page stats (PRs merged, commits, lines of code): `uv run results/repo_stats.py` rewrites [repostats.json](repostats.json), run it after merging.
 - Build: `uv run --group site mkdocs build --strict`
 - Preview: `uv run --group site mkdocs serve`

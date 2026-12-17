@@ -13,6 +13,7 @@ Usage: uv run results/onepager.py [--export] [--og]
 
 import base64
 import html
+import json
 import math
 import re
 import statistics
@@ -27,6 +28,7 @@ import report as R
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "onepager"
+STATS = json.loads((HERE / "repostats.json").read_text())
 SCREEN = (1512, 900)
 A4 = (794, 1123)
 
@@ -85,7 +87,7 @@ def facts():
         "models": len({k[1] for k in g}), "effort": effort, "needed": sum(map(len, worse.values())), "cases": R.matched_cases(g),
         "tiers": tiers, "miss": miss, "out": {o["day"]: o["tokens"] for o in outs}, "extra": extra,
         "hosted_secs": R.hosted_day_seconds(g), "hosted_all": R.hosted_day_seconds_all(g), "local": local, "sp": sp, "sat": sat,
-        "time_vs_fh": tst, "winner": complete[0], "qwen_secs": qwen_secs, "unmapped": unmapped,
+        "all_tokens": sum(R.sums(d)["total"] for d in g.values()), "time_vs_fh": tst, "winner": complete[0], "qwen_secs": qwen_secs, "unmapped": unmapped,
         "hard": sorted(d for d, n in miss.items() if n),
     }
 
@@ -304,6 +306,15 @@ def chart_local(f):
     return svg(w, top + len(rows) * gap + 2, "".join(b), "Output tokens per second for five models, per provider")
 
 
+def kpi_card(k, big, lab, sub):
+    if k == "stats":
+        cells = "".join(f'<div><div class="big">{esc(n)}</div><div class="lab">{esc(t)}</div></div>' for n, t in big)
+        return f'<div class="card kpi stats"><div class="stat-grid">{cells}</div><div class="sub">written and spent by the agents</div></div>'
+    eyebrow = "<div class=eyebrow>winner</div>" if k else ""
+    link = f'<a href="{SITE}contestants/">{esc(sub)}</a>' if k else esc(sub)
+    return f'<div class="card kpi {k}">{eyebrow}<div class="big">{esc(big)}</div><div class="lab">{esc(lab)}</div><div class="sub">{link}</div></div>'
+
+
 def kpis(f):
     c, e, tt = f["counts"], f["effort"], f["extra"]
     first = c["ok"] / f["possible"]
@@ -316,7 +327,7 @@ def kpis(f):
         ("", pct(e["Cost"][0]), "more cost at high effort than at low effort", f"median over 11 models, {pct(e['Output tokens'][0])} output tokens, changed {f['needed']} of {f['cases']} cases"),
         ("", f"Up to {max(ratios.values()):.0f}x", "more expensive for bigger models", f"largest vs smallest at low effort: Claude {ratios['Claude']:.0f}x, GPT {ratios['GPT']:.0f}x, Gemini {ratios['Gemini']:.0f}x"),
         ("", pct(tt[("Claude Code", "Total tokens")]), "more total tokens for Claude Code than FreeHand", f"same model and effort, Codex {pct(tt[('Codex', 'Total tokens')])}, Copilot CLI {pct(tt[('Copilot CLI', 'Total tokens')])}"),
-        ("", f"{q4['tps']:.0f} vs {q38['tps']:.0f}", "tokens per second, Qwen 4 vs Qwen 3.8", f"a solved day takes {secs(q4['median_s'])} against {secs(q38['median_s'])}"),
+        ("stats", [(f"{STATS['prs_merged']:,}", "PRs merged"), (f"{STATS['commits']:,}", "commits"), (f"{STATS['loc'] / 1000:.0f}k", "lines of code"), (f"{f['all_tokens'] / 1e6:.0f}M", "tokens burned")], "", ""),
         ("win", wname, f"{R.HARNESS[wkey[0]]} harness, EUR {wcost:.2f}", f"ranked 1 of {f['contestants']}, see the ranking"),
     ]
 
@@ -381,6 +392,10 @@ header h1 { font-size: 1.4rem; }
 .cost ul { font-size: 0.7rem; line-height: 1.25; }
 .cost p.lead { font-size: 0.8rem; margin-bottom: 0; }
 .cost li { margin-bottom: 0; }
+.stat-grid { grid-template-columns: repeat(4, auto); gap: 0 0.5rem; }
+.kpi.stats .big { font-size: 1.1rem; }
+.kpi.stats .lab { font-size: 0.6rem; white-space: nowrap; }
+.kpi.stats .sub { display: none; }
 """
 
 PAGE2 = """
@@ -459,6 +474,10 @@ header .eyebrow { font-family: var(--mono); font-size: 0.78rem; color: var(--mut
 .kpi.win { border-color: var(--amber); }
 .aside h5.red { margin-top: 0.7rem; color: var(--red); }
 .aside ul.small { font-size: 0.68rem; color: var(--muted); line-height: 1.35; }
+.kpi.stats { justify-content: center; gap: 0.4rem; }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem 0.8rem; }
+.kpi.stats .big { font-size: clamp(1.1rem, 0.6vw + 0.8rem, 1.5rem); }
+.kpi.stats .lab { font-size: 0.74rem; font-weight: 400; color: var(--text2); }
 .kpi.win .eyebrow { margin: 0; color: var(--amber); }
 .kpi.win .big { color: var(--amber); }
 .text p.lead { margin: 0 0 0.3rem; font-size: 0.9rem; font-weight: 500; color: var(--text); }
@@ -553,7 +572,7 @@ def body(toggle=True, footer=True):
         tile("06", "Provider inference speed determines the pace", "Copilot CLI and FreeHand share a provider, and a pace. Local Qwen is far slower.", chart_time(f)),
         tile("07", "Local models get there, slowly", f"Output tokens per second, a small snippet of the provider speeds (all in <a href=\"{REPO}/blob/main/results/charts/speed.svg\">speed.svg</a>). Qwen ran with ollama serve on a MacBook M5 Pro, 64 GB: a solved day takes {secs(q4['median_s'])} on Qwen 4, {secs(q38['median_s'])} on Qwen 3.8.", chart_local(f)),
     ]
-    cards = "".join(f'<div class="card kpi {k}">{"<div class=eyebrow>winner</div>" if k else ""}<div class="big">{esc(big)}</div><div class="lab">{esc(lab)}</div><div class="sub">{f'<a href="{SITE}contestants/">{esc(sub)}</a>' if k else esc(sub)}</div></div>' for k, big, lab, sub in kpis(f))
+    cards = "".join(kpi_card(*c) for c in kpis(f))
     formula = (f'<div class="formula">4 harnesses x {f["models"]} models x 2 effort levels (low, high) = {f["contestants"]} agent contestants*'
                '<span class="fn">* Not every combination ran: a selection was made by compatibility and availability.</span></div>')
     src = ", ".join(f'<a href="{REPO}/blob/main/results/{n}">{n}</a>' for n in ("runs.csv", "attempts.csv", "speed.csv"))
@@ -595,7 +614,7 @@ html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
 
 def og_card():
     f = facts()
-    cards = "".join(f'<div class="card kpi {k}">{"<div class=eyebrow>winner</div>" if k else ""}<div class="big">{esc(big)}</div><div class="lab">{esc(lab)}</div><div class="sub">{esc(sub)}</div></div>' for k, big, lab, sub in (kpis(f)[i] for i in (0, 2, 5)))
+    cards = "".join(kpi_card(*kpis(f)[i]) for i in (0, 2, 5))
     return f"""<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
