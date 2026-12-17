@@ -19,8 +19,6 @@ html[data-theme="dark"] .site-nav { --nav-bg: #161d21; }
 .site-nav .theme-toggle svg { width: 1.3rem; height: 1.3rem; fill: currentColor; }
 html[data-theme="dark"] .i-moon, html:not([data-theme="dark"]) .i-sun { display: none; }
 .page { max-width: 1700px; margin: 0 auto; padding: clamp(10px, 1.4vw, 26px); display: flex; flex-direction: column; gap: 0.7rem; }
-.page h1 { margin: 0; font-size: clamp(1.4rem, 1.2vw + 0.9rem, 2.1rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
-.page > p { margin: 0; max-width: 62rem; font-size: 0.9rem; color: var(--text2); }
 .data-card { overflow: hidden; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.2rem; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--line); font: 400 0.74rem var(--mono); color: var(--muted); }
 .toolbar input { min-width: min(22rem, 100%); padding: 0.3rem 0.6rem; font: 400 0.8rem var(--mono); color: var(--text); background: var(--bg); border: 1px solid var(--line2); border-radius: 6px; }
@@ -45,8 +43,8 @@ table.data td.bad { color: var(--red); }
 .reader h1 + p { font-size: 1.25rem; color: var(--text); font-weight: 500; }
 .reader h2 { margin: 3rem 0 0.8rem; padding-top: 1.2rem; border-top: 1px solid var(--line); font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
 .reader p { margin: 0 0 1.1rem; }
-.reader a, .page > p a { color: var(--blue-text); text-decoration: none; border-bottom: 1px dotted var(--blue-text); }
-.reader a:hover, .page > p a:hover { color: var(--text); }
+.reader a { color: var(--blue-text); text-decoration: none; border-bottom: 1px dotted var(--blue-text); }
+.reader a:hover { color: var(--text); }
 .reader code { padding: 0.08em 0.25em; font: 400 0.86em var(--mono); color: var(--text); background: var(--neutral); border-radius: 4px; }
 .reader blockquote { margin: 1.3rem 0; padding: 0.7rem 1.1rem; border-left: 3px solid var(--blue); background: var(--blue-light); border-radius: 0 8px 8px 0; }
 .reader blockquote p { margin: 0; font-size: 15.5px; color: var(--text); }
@@ -89,5 +87,9 @@ html[data-theme="dark"] table.data td.bronze { color: #e0a070; }
 html[data-theme="dark"] table.data td.silver { color: #d0d5dc; }
 td.model .prov { display: inline-flex; vertical-align: -0.2em; margin-right: 0.45rem; }
 td.model .prov svg { width: 1.1em; height: 1.1em; }
-.page h2 { margin: 0.6rem 0 0; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; }
-.page > ol, .page > ul { margin: 0; max-width: 62rem; padding-left: 1.3rem; font-size: 0.9rem; color: var(--text2); }
+.reader ol, .reader ul { margin: 0 0 1.1rem; padding-left: 1.4rem; }
+.reader li { margin: 0 0 0.3rem; }
+.page > .reader { width: 100%; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
+.page > .reader:first-child { padding-top: clamp(8px, 2vw, 30px); }
+.page > .reader:last-child { padding-bottom: 4rem; }
+.page > .data-card { margin-top: 1.2rem; }

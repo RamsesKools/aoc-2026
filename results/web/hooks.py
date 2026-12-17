@@ -76,6 +76,10 @@ def contestants_card():
     return card(thead, "".join(tr), f"{onepager.REPO}/blob/main/results/runs.csv")
 
 
+def prose(content):
+    return f'<div class="reader">{content}</div>' if content.strip() else ""
+
+
 def logo_svg():
     svg = (Path(__file__).parent / "docs/favicon.svg").read_text().strip()
     svg = svg.replace('rx="12" fill="#1B2629"', 'rx="12" class="logo-bg"').replace('stroke="#1B2629"', 'class="logo-line"').replace('<rect x="36.5" y="41.5" width="21" height="12.5" rx="3" fill="#1B2629"/>', '<rect x="36.5" y="41.5" width="21" height="12.5" rx="3" class="logo-bg"/>')
@@ -96,9 +100,9 @@ def on_page_content(content, page, config, files):
         return f'<main class="reader">{figures.render(content)}</main>'
     if page.meta.get("contestants"):
         intro, _, outro = content.partition("<!-- table -->")
-        return f'<main class="page">{intro}{contestants_card()}{outro}</main>'
+        return f'<main class="page">{prose(intro)}{contestants_card()}{prose(outro)}</main>'
     if name := page.meta.get("table"):
-        return f'<main class="page">{content}{table_card(name)}</main>'
+        return f'<main class="page">{prose(content)}{table_card(name)}</main>'
     return content
 
 
