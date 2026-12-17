@@ -95,7 +95,8 @@ def on_page_content(content, page, config, files):
     if page.meta.get("reader"):
         return f'<main class="reader">{figures.render(content)}</main>'
     if page.meta.get("contestants"):
-        return f'<main class="page">{content}{contestants_card()}</main>'
+        intro, _, outro = content.partition("<!-- table -->")
+        return f'<main class="page">{intro}{contestants_card()}{outro}</main>'
     if name := page.meta.get("table"):
         return f'<main class="page">{content}{table_card(name)}</main>'
     return content

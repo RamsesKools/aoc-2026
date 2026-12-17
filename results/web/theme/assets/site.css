@@ -45,8 +45,8 @@ table.data td.bad { color: var(--red); }
 .reader h1 + p { font-size: 1.25rem; color: var(--text); font-weight: 500; }
 .reader h2 { margin: 3rem 0 0.8rem; padding-top: 1.2rem; border-top: 1px solid var(--line); font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
 .reader p { margin: 0 0 1.1rem; }
-.reader a { color: var(--blue-text); text-decoration: none; border-bottom: 1px dotted var(--blue-text); }
-.reader a:hover { color: var(--text); }
+.reader a, .page > p a { color: var(--blue-text); text-decoration: none; border-bottom: 1px dotted var(--blue-text); }
+.reader a:hover, .page > p a:hover { color: var(--text); }
 .reader code { padding: 0.08em 0.25em; font: 400 0.86em var(--mono); color: var(--text); background: var(--neutral); border-radius: 4px; }
 .reader blockquote { margin: 1.3rem 0; padding: 0.7rem 1.1rem; border-left: 3px solid var(--blue); background: var(--blue-light); border-radius: 0 8px 8px 0; }
 .reader blockquote p { margin: 0; font-size: 15.5px; color: var(--text); }

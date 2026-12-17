@@ -23,3 +23,15 @@ These solved everything with the fewest tokens, all on FreeHand at low effort:
 1. Sol 6.2, 0.49M tokens
 2. Terra 6.1, 0.55M tokens
 3. Neon 4, 0.59M tokens
+
+<!-- table -->
+
+## About the cost
+
+The cost column is the list price of everything a contestant used over all 12 days, both parts included.
+It is what the tokens would have cost through the API, not what I paid, because the agents ran on subscriptions.
+
+For Claude Code and Codex I let [codeburn](https://github.com/getagentseal/codeburn) price the session transcripts, in EUR.
+Copilot CLI and FreeHand report AI credits instead, which I converted at USD 0.01 per credit and USD 1 = EUR 0.92123.
+That makes two different sources, so small gaps between harnesses are not worth reading too much into.
+Local Qwen costs nothing to run, so it shows 0.00, but it still ranks low because it solved fewer parts.
