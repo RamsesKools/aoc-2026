@@ -87,6 +87,39 @@ The same four layers had to be built for four different harnesses, each with its
 
 Every harness runs from a config folder of its own, so my skills, memory, hooks, MCP servers and global instructions never reach a run.
 
+## How cost was estimated
+
+The cost of a run is a list price, not a bill.
+The agents ran on subscriptions and a company gateway, so nothing was charged per token.
+Instead I count the tokens each session used and price them as if they went through the API.
+The four harnesses leave different traces, so the estimate comes from two sources that I combined into one number in EUR.
+
+Claude Code and Codex write full session transcripts.
+[codeburn](https://github.com/getagentseal/codeburn) reads them, splits the tokens into input, output, reasoning, cache write and cache read, and prices each call from a public model price table, in EUR.
+For Claude Code it reads the benchmark config folder, so my own sessions never mix in.
+Codex goes through the Foundry gateway, which names its models `ai4ci-gpt-6-luna` and so on.
+Codeburn does not know those names, so a throwaway config maps each one back to the public model name and the gateway runs get priced at list price, like the Claude runs.
+This is what [cost.py](https://github.com/RamsesKools/aoc-2026/blob/main/hub/cost.py) does.
+
+Copilot CLI and FreeHand run on GitHub Copilot, which bills in AI credits instead of euros.
+Copilot CLI writes a usage record for every model call, including the credits it charged, and [copilot_cost.py](https://github.com/RamsesKools/aoc-2026/blob/main/hub/copilot_cost.py) sums those.
+FreeHand logs only the tokens per call, so [freehand_cost.py](https://github.com/RamsesKools/aoc-2026/blob/main/hub/freehand_cost.py) prices them itself from the Copilot list prices of 2026-12-11, in credits per million tokens for input, cache write, cache read and output.
+It follows two quirks of that price list: the MAI Code 2 Flash prices include a 50% launch promo, and Haiku 5.5 costs more once a prompt passes 100k tokens.
+Local Qwen on Ollama costs nothing, so those runs count as 0.
+
+| Harness | Source of the cost | Unit | How |
+|---|---|---|---|
+| Claude Code | codeburn | EUR | Transcript tokens times list price |
+| Codex | codeburn | EUR | Same, with the gateway model names mapped to public ones |
+| Copilot CLI | Copilot usage records | AI credits | Credits charged per call, summed |
+| FreeHand | Copilot list prices | AI credits | Logged tokens times the credit price table |
+
+To put everything on one scale, a credit is worth USD 0.01 and USD 1 is EUR 0.92123, so the cost in EUR of a Copilot CLI or FreeHand run is its credits times 0.0092123.
+The cost of a run covers both parts, and the cost of a contestant is the sum over its 12 days.
+
+These are two different sources, so their prices do not have to agree exactly.
+That is fine for the big differences in the results, such as a small model against a large one, but a gap of a few percent between two harnesses is within the noise.
+
 ## The audit
 
 After every run, [audit_run.py](https://github.com/RamsesKools/aoc-2026/blob/main/hub/audit_run.py) reads the whole transcript, not just the code.

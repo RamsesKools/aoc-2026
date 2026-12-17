@@ -34,4 +34,5 @@ It is what the tokens would have cost through the API, not what I paid, because 
 For Claude Code and Codex I let [codeburn](https://github.com/getagentseal/codeburn) price the session transcripts, in EUR.
 Copilot CLI and FreeHand report AI credits instead, which I converted at USD 0.01 per credit and USD 1 = EUR 0.92123.
 That makes two different sources, so small gaps between harnesses are not worth reading too much into.
+The details are in [how cost was estimated](method.md#how-cost-was-estimated).
 Local Qwen costs nothing to run, so it shows 0.00, but it still ranks low because it solved fewer parts.
