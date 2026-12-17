@@ -7,7 +7,8 @@
 The HTML is self-contained and responsive on screen, and prints as two A4 pages: the one-pager and results/method.md.
 Open it with #dark or #light to force a theme, #a4 to preview the print layout of page 1 and #p2 for page 2.
 
-Usage: uv run results/onepager.py [--export]
+Usage: uv run results/onepager.py [--export] [--og]
+--og writes the 1200x630 link preview results/web/docs/og.png.
 """
 
 import base64
@@ -579,6 +580,47 @@ def body(toggle=True, footer=True):
 </div>"""
 
 
+OG = (1200, 630)
+OG_CSS = """
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+.og { position: relative; width: 1200px; height: 630px; padding: 48px 56px 0; display: flex; flex-direction: column; gap: 22px; }
+.og .eyebrow { font-family: var(--mono); font-size: 20px; color: var(--muted); letter-spacing: .02em; }
+.og h1 { margin: 10px 0 0; font-size: 62px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.08; max-width: 800px; }
+.og .top { display: flex; justify-content: space-between; align-items: flex-start; }
+.og .scene-head { font-size: 11px; margin-top: 8px; }
+.og .kpis { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.og .kpi { padding: 14px 20px; gap: 4px; }
+.og .kpi .big { font-size: 40px; }
+.og .kpi .lab { font-size: 17px; }
+.og .kpi .sub { font-size: 14px; }
+.og .scene-foot { position: absolute; left: 0; right: 0; bottom: 0; font-size: 9px; margin: 0; }
+.og .url { position: absolute; right: 56px; bottom: 110px; font-family: var(--mono); font-size: 18px; color: var(--muted); }
+"""
+
+
+def og_card():
+    f = facts()
+    cards = "".join(f'<div class="card kpi {k}">{"<div class=eyebrow>winner</div>" if k else ""}<div class="big">{esc(big)}</div><div class="lab">{esc(lab)}</div><div class="sub">{esc(sub)}</div></div>' for k, big, lab, sub in (kpis(f)[i] for i in (0, 2, 5)))
+    return f"""<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<style>{font_face()}{css()}{OG_CSS}</style>
+</head>
+<body>
+<div class="og">
+<pre class="ascii stars" aria-hidden="true">{A.starfield(w=220, h=70).html()}</pre>
+<div class="top"><div><div class="eyebrow">advent of code 2026 / benchmark / 12 days, {f['runs']} runs</div><h1>{TITLE}</h1></div>
+<pre class="ascii scene-head" aria-hidden="true">{A.scene_head().html()}</pre></div>
+<div class="kpis">{cards}</div>
+<div class="url">{SITE.split("//")[1].rstrip("/")}</div>
+<div class="scene-foot" aria-hidden="true"><pre class="ascii">{A.scene_foot().html()}</pre></div>
+</div>
+</body>
+</html>
+"""
+
+
 def build():
     doc = f"""<!DOCTYPE html>
 <html lang="en">
@@ -627,9 +669,19 @@ def export(page):
         subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-sandbox", "--no-pdf-header-footer", f"--print-to-pdf={OUT / f'a4-{theme}.pdf'}", f"{url}#{theme}"], check=True, capture_output=True)
 
 
+def export_og():
+    card = OUT / "og.html"
+    card.write_text(og_card())
+    shoot(chrome(), card.as_uri(), HERE / "web/docs/og.png", OG, scale=1)
+    card.unlink()
+
+
 def main():
     page = build()
     print(f"wrote {page}")
+    if "--og" in sys.argv:
+        export_og()
+        print("exported results/web/docs/og.png")
     if "--export" in sys.argv:
         export(page)
         print(f"exported PNG and PDF to {OUT}")
