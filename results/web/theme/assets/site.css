@@ -3,9 +3,9 @@ html[data-theme="dark"] .site-nav { --nav-bg: #161d21; }
 .site-nav .in { max-width: 1700px; margin: 0 auto; padding: 0.55rem clamp(10px, 1.4vw, 26px); display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; }
 .site-nav .brand { color: var(--nav-text); font-weight: 500; letter-spacing: .02em; text-decoration: none; }
 .site-nav ul { display: flex; flex-wrap: wrap; gap: 0.3rem; list-style: none; margin: 0 auto 0 0.6rem; padding: 0; }
-.site-nav ul a { color: var(--nav-dim); text-decoration: none; padding: 0.2rem 0.65rem; border-radius: 99px; border: 1px solid transparent; }
-.site-nav ul a:hover { color: #fff; border-color: rgba(255,255,255,.28); }
-.site-nav ul a[aria-current] { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.2); }
+.site-nav ul a { color: var(--nav-dim); text-decoration: none; padding: 0.2rem 0.65rem; }
+.site-nav ul a:hover { color: #fff; }
+.site-nav ul a[aria-current] { color: #fff; font-weight: 600; }
 .site-nav .gh { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--nav-dim); text-decoration: none; }
 .site-nav .gh:hover { color: #fff; }
 .site-nav .gh-icon { width: 1.25rem; height: 1.25rem; vertical-align: 0; }
