@@ -10,8 +10,7 @@ html[data-theme="dark"] .site-nav { --nav-bg: #161d21; }
 .site-nav ul a:hover { color: #fff; }
 .site-nav ul a[aria-current] { color: #fff; font-weight: 600; }
 .site-nav .tools { grid-area: tools; display: flex; align-items: center; gap: 0.5rem; min-height: 2rem; }
-@media (max-width: 780px) { .site-nav ul { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; } }
-@media (max-width: 640px) { .site-nav .in { grid-template-columns: 1fr auto; grid-template-areas: "brand tools" "links links"; } .site-nav ul { display: flex; flex-wrap: nowrap; overflow-x: auto; margin-left: 0; } .site-nav ul a { min-height: 1.8rem; padding: 0 0.5rem; } }
+@media (max-width: 720px) { .site-nav .in { grid-template-columns: 1fr auto; grid-template-areas: "brand tools" "links links"; } .site-nav ul { display: flex; flex-wrap: nowrap; overflow-x: auto; margin-left: 0; } .site-nav ul a { min-height: 1.8rem; padding: 0 0.5rem; } }
 .site-nav .gh { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--nav-dim); text-decoration: none; }
 .site-nav .gh:hover { color: #fff; }
 .site-nav .gh-icon { width: 1.25rem; height: 1.25rem; vertical-align: 0; }

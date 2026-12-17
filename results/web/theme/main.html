@@ -34,7 +34,7 @@
   <div class="in">
     <a class="brand" href="{{ nav.homepage.url|url }}" aria-label="Home">{{ logo_svg|safe }}<span>aoc 2026 / agent benchmark</span></a>
     <ul>
-      {%- for item in nav %}
+      {%- for item in nav if not item.is_homepage %}
       <li><a href="{{ item.url|url }}"{% if item.active %} aria-current="page"{% endif %}>[{{ item.title }}]</a></li>
       {%- endfor %}
     </ul>
