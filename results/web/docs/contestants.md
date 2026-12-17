@@ -24,6 +24,18 @@ These solved everything with the fewest tokens, all on FreeHand at low effort:
 2. Terra 6.1, 0.55M tokens
 3. Neon 4, 0.59M tokens
 
+## Provider ranking
+
+Maybe not so surprisingly, OpenAI did best in my ranking, then Anthropic, then Gemini.
+Qwen and MAI are left out, because I tested only a few of their models and none solved everything.
+
+1. OpenAI: the winner, 8 of the top 10 places, 11 of 12 contestants solved every part, median cost EUR 0.49.
+2. Anthropic: 2 of the top 10 places, 9 of 12 contestants solved every part, median cost EUR 1.17.
+3. Gemini: no top 10 place, but all 16 contestants solved every part, median cost EUR 3.00.
+
+This is basically a cost per task ranking, since contestants are ordered on what it cost to solve everything.
+Even so, I'm still a bit surprised by the outcome!
+
 <!-- table -->
 
 ## About the cost
