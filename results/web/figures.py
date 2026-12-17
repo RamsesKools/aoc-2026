@@ -24,17 +24,17 @@ def arrow(x1, y1, x2, y2):
 
 
 def roles():
-    b = ['<rect x="4" y="20" width="240" height="190" rx="10" class="box hub"/>', text(22, 48, "Hub", "fh")]
-    for i, line in enumerate(["prepares the puzzle files", "starts the workers", "checks every answer", "audits and records", "never solves a puzzle"]):
+    b = ['<rect x="4" y="20" width="290" height="190" rx="10" class="box hub"/>', text(22, 48, "Hub agent", "fh")]
+    for i, line in enumerate(["prepares the puzzle files", "starts the contestant agents", "checks every answer", "audits and records", "never solves a puzzle"]):
         b.append(text(22, 80 + i * 22, line, "fs"))
     for k, d in enumerate((16, 8, 0)):
         b.append(f'<rect x="{500 + d}" y="{50 - d}" width="244" height="160" rx="10" class="box worker{" back" if d else ""}"/>')
-    b += [text(520, 94, "Worker", "fh"), text(520, 124, "one harness", "fs"), text(520, 146, "one model, one effort level", "fs"), text(520, 168, "one day, a fresh session", "fs"),
+    b += [text(520, 94, "Contestant agent", "fh"), text(520, 124, "one harness", "fs"), text(520, 146, "one model, one effort level", "fs"), text(520, 168, "one day, a fresh session", "fs"),
           text(622, 232, "x 576, each in its own workspace", "fs", "middle")]
     for y, label, direction in ((70, "prompt, part1.md, input", 1), (112, "the answer", -1), (154, "correct or wrong + hint", 1), (190, "unlocks part2.md", 1)):
-        b.append(arrow(250, y, 490, y) if direction > 0 else arrow(490, y, 250, y))
-        b.append(text(370, y - 8, label, "fs", "middle"))
-    return svg(244, "".join(b), "The hub sends prompts and checks answers, each of the 576 workers only talks to the hub")
+        b.append(arrow(300, y, 490, y) if direction > 0 else arrow(490, y, 300, y))
+        b.append(text(395, y - 8, label, "fs", "middle"))
+    return svg(244, "".join(b), "The hub agent sends prompts and checks answers, each of the 576 contestant agents only talks to the hub agent")
 
 
 def flow():
@@ -66,8 +66,8 @@ def layers():
         b.append(text(x + 16, y + 22, name, "fh") + text(x + 16 + 8.4 * len(name) + 14, y + 22, sub, "fs"))
     x, y = 4 * 36, 4 * 28
     b.append(f'<rect x="{x}" y="{y}" width="{W - 2 * x}" height="{330 - 2 * y}" rx="10" class="box worker"/>')
-    b.append(text(W / 2, y + 36, "Worker", "fh", "middle") + text(W / 2, y + 58, "sees part1.md, part2.md once unlocked, the input and AGENTS.md", "fs", "middle"))
-    return svg(334, "".join(b), "A worker sits inside four layers of restrictions")
+    b.append(text(W / 2, y + 36, "Contestant agent", "fh", "middle") + text(W / 2, y + 58, "sees part1.md, part2.md once unlocked, the input and AGENTS.md", "fs", "middle"))
+    return svg(334, "".join(b), "A contestant agent sits inside four layers of restrictions")
 
 
 def audit_stats():
@@ -108,9 +108,9 @@ def audit(s):
     return svg(ly + 22, "".join(b), "Audit outcome per run and findings per category")
 
 
-CAPTIONS = {"roles": "The hub talks to every worker, the workers never talk to each other.",
-            "flow": "A run in five steps, a wrong answer sends the worker back to step 3 up to three times.",
-            "layers": "A worker works inside four layers of restrictions.",
+CAPTIONS = {"roles": "The hub agent talks to every contestant agent, the contestant agents never talk to each other.",
+            "flow": "A run in five steps, a wrong answer sends the contestant agent back to step 3 up to three times.",
+            "layers": "A contestant agent works inside four layers of restrictions.",
             "audit": "Most runs were clean. A run can show up in both kinds of finding."}
 
 

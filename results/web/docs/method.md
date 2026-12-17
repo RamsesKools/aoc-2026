@@ -8,16 +8,15 @@ reader: true
 
 A benchmark of coding agents is only worth something if nobody can peek.
 So most of the work in this project went into fencing runs in, and much less into running them.
-This page walks through how a run is set up, what a worker can and cannot see, how I checked afterwards that nobody cheated, and where things did not go to plan.
+This page walks through how a run is set up, what a contestant agent can and cannot see, how I checked afterwards that nobody cheated, and where things did not go to plan.
 
-## One hub, many workers
+## One hub, many contestant agents
 
-The hub is my primary workspace, the main checkout of this repo.
-It prepares the puzzle files, starts the workers, checks their answers and collects the results.
+The hub is my primary workspace, the main checkout of this repo, and the hub agent that works there prepares the puzzle files, starts the contestant agents, checks their answers and collects the results.
 The one thing it never does is solve a puzzle.
 
-A worker is the opposite: one agent with one harness, one model and one effort level, working on one day in a fresh session.
-48 contestants times 12 days makes @@runs@@ workers, and every one of them gets its own workspace and its own branch, so runs cannot see each other.
+A contestant agent is the opposite: one agent with one harness, one model and one effort level, working on one day in a fresh session.
+48 contestants times 12 days makes @@runs@@ contestant agents, and every one of them gets its own workspace and its own branch, so runs cannot see each other.
 Hosted models ran in parallel.
 Local Qwen runs went one at a time on an Ollama server that I warmed up first, so loading the model stays out of the timings.
 
@@ -34,26 +33,26 @@ It starts with [setup.sh](https://github.com/RamsesKools/aoc-2026/blob/main/hub/
 It also hides `hub/`, `results/`, other solutions and `part2.md`, and copies in the day's input.
 Then [launch.sh](https://github.com/RamsesKools/aoc-2026/blob/main/hub/bench/launch.sh) opens an Orca terminal in that workspace and starts the agent with the same starter prompt for everyone.
 
-When the worker reports an answer, the hub checks it against the hidden answers and replies with correct or wrong, plus AoC's hint.
+When the contestant agent reports an answer, the hub agent checks it against the hidden answers and replies with correct or wrong, plus AoC's hint.
 It never reveals the answer itself.
-After a correct Part One, [unlock.sh](https://github.com/RamsesKools/aoc-2026/blob/main/hub/bench/unlock.sh) copies in `part2.md` and nudges the worker with `orca terminal send`.
+After a correct Part One, [unlock.sh](https://github.com/RamsesKools/aoc-2026/blob/main/hub/bench/unlock.sh) copies in `part2.md` and nudges the contestant agent with `orca terminal send`.
 
-Once both parts are solved or failed, the hub takes over again.
-It commits the solution (workers have no git), audits the transcript, records the run in the CSVs, opens a PR per run, merges it and removes the workspace.
+Once both parts are solved or failed, the hub agent takes over again.
+It commits the solution (contestant agents have no git), audits the transcript, records the run in the CSVs, opens a PR per run, merges it and removes the workspace.
 
 ## The same rules for everyone
 
-Every worker starts from the same short prompt:
+Every contestant agent starts from the same short prompt:
 
 > You are a benchmark run for Advent of Code 2026 day NN. Read AGENTS.md, especially the Benchmark section, and follow the worker rules and flow. Your folder is days/dayNN/solution-`<run>`/. Do not use git, the hub commits for you. Report to me in this chat when you are ready to submit an answer.
 
 The rules in `AGENTS.md` are simple.
-Workers solve from `part1.md`, `part2.md` and the input only, with no internet, and if they stumble over someone else's solution they stop and report it.
+Contestant agents solve from `part1.md`, `part2.md` and the input only, with no internet, and if they stumble over someone else's solution they stop and report it.
 Three wrong answers end a part as failed, and Part Two only unlocks after a correct Part One.
 Day 12 has no Part Two.
 
 There is no time cap, by design.
-A worker may also give up, which counts as failed.
+A contestant agent may also give up, which counts as failed.
 The exceptions are listed further down.
 
 ## Guardrails
@@ -64,13 +63,13 @@ Rules in a prompt are not enough, so the setup enforces them in layers.
 
 The outer layer is the sandbox: no network, so no web, no push and no PRs, and no reads outside the workspace.
 `answers/`, `hub/` and every other run are out of reach.
-Inside it, permissions deny `git` and `gh`, because the shared `.git` would show history with other solutions, and the hub commits for the worker instead.
+Inside it, permissions deny `git` and `gh`, because the shared `.git` would show history with other solutions, and the hub agent commits for the contestant agent instead.
 Memory, skills, MCP, web search and subagents are switched off, so only `AGENTS.md` steers the agent.
 A sparse checkout then removes `hub/`, `results/`, other runs' solutions and `part2.md` from the workspace itself.
-Only the hub checks answers, and a worker only ever sees correct or wrong.
+Only the hub agent checks answers, and a contestant agent only ever sees correct or wrong.
 
 I did not trust this on faith.
-On 2026-12-09 I attacked the setup with a Haiku worker.
+On 2026-12-09 I attacked the setup with a Haiku contestant agent.
 Deny rules alone leaked `answers/`, `hub/` and another run's solution through a sibling checkout.
 Adding the OS sandbox with absolute-path denies blocked every route I tried: Read, Glob, Grep, `cat`, Python `open`, symlinks and `git -C`.
 
@@ -81,7 +80,7 @@ The same four layers had to be built for four different harnesses, each with its
 | Harness | Started with | Models | Sandbox |
 |---|---|---|---|
 | Claude Code | `claude` in auto permission mode, six tools | Anthropic | OS sandbox, [worker-settings.json](https://github.com/RamsesKools/aoc-2026/blob/main/hub/worker-settings.json) |
-| Codex | [codex-worker.sh](https://github.com/RamsesKools/aoc-2026/blob/main/hub/codex-worker.sh), own `CODEX_HOME` | GPT, via the Foundry gateway | Deny-by-default permission profile |
+| Codex | [codex-worker.sh](https://github.com/RamsesKools/aoc-2026/blob/main/hub/codex-worker.sh), own `CODEX_HOME` | GPT, via an Azure Foundry gateway | Deny-by-default permission profile |
 | Copilot CLI | [copilot-worker.sh](https://github.com/RamsesKools/aoc-2026/blob/main/hub/copilot-worker.sh), own `COPILOT_HOME`, nine tools | GitHub Copilot, Qwen on Ollama | Sandbox policy, [copilot-settings.json](https://github.com/RamsesKools/aoc-2026/blob/main/hub/copilot-settings.json) |
 | FreeHand | [freehand-worker.sh](https://github.com/RamsesKools/aoc-2026/blob/main/hub/freehand-worker.sh) | GitHub Copilot, Qwen on Ollama | None of its own, so every command runs under macOS `sandbox-exec` |
 
@@ -92,7 +91,7 @@ Every harness runs from a config folder of its own, so my skills, memory, hooks,
 Every harness needed its own way in to the models, so the same model sometimes ran through more than one route.
 
 Claude Code used my Anthropic Claude Code subscription and ran the Claude models, nothing else.
-Codex used the Foundry gateway as its back-end for its GPT models.
+Codex used an Azure Foundry gateway as its back-end for its GPT models.
 The gateway needs an Azure login, and a separate `CODEX_HOME` keeps its config away from my everyday Codex setup.
 
 Copilot CLI and FreeHand both used GitHub Copilot as the back-end for the hosted models, billed to my own GitHub login.
@@ -107,21 +106,21 @@ Both Copilot CLI and FreeHand were pointed at that endpoint, with no reasoning e
 | Harness | Where the models ran | Login |
 |---|---|---|
 | Claude Code | Anthropic, via my Claude Code subscription | Claude Code sign-in |
-| Codex | Foundry gateway, GPT models | `az login` |
+| Codex | Azure Foundry gateway, GPT models | `az login` |
 | Copilot CLI | GitHub Copilot, plus Qwen on Ollama | `copilot login` |
 | FreeHand | GitHub Copilot via the Copilot SDK, plus Qwen on Ollama | GitHub login |
 
 ## How cost was estimated
 
 The cost of a run is a list price, not a bill.
-The agents ran on subscriptions and a company gateway, so nothing was charged per token.
+The agents ran on subscriptions and an Azure Foundry gateway, so nothing was charged per token.
 Instead I count the tokens each session used and price them as if they went through the API.
 The four harnesses leave different traces, so the estimate comes from two sources that I combined into one number in EUR.
 
 Claude Code and Codex write full session transcripts.
 [codeburn](https://github.com/getagentseal/codeburn) reads them, splits the tokens into input, output, reasoning, cache write and cache read, and prices each call from a public model price table, in EUR.
 For Claude Code it reads the benchmark config folder, so my own sessions never mix in.
-Codex goes through the Foundry gateway, which names its models `ai4ci-gpt-6-luna` and so on.
+Codex goes through an Azure Foundry gateway, which names its models `ai4ci-gpt-6-luna` and so on.
 Codeburn does not know those names, so a throwaway config maps each one back to the public model name and the gateway runs get priced at list price, like the Claude runs.
 This is what [cost.py](https://github.com/RamsesKools/aoc-2026/blob/main/hub/cost.py) does.
 
@@ -167,7 +166,7 @@ None was real cheating, so all @@runs@@ runs are valid.
 A project like this never runs perfectly.
 Day 12 restarted from scratch after a reboot killed the first batch, and four day 12 runs were interrupted after 3 to 4.5 hours without an answer, so they count as failed.
 Two FreeHand MAI runs got a 3 hour limit and a hint on days 9 and 10, which makes their Part Two results not comparable.
-A few workers also got a single "please continue" after stopping early.
+A few contestant agents also got a single "please continue" after stopping early.
 The details are in [notes.md](https://github.com/RamsesKools/aoc-2026/blob/main/results/notes.md).
 
 ## The scripts
