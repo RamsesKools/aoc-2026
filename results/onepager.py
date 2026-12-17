@@ -272,15 +272,15 @@ OLLAMA = {"Qwen 4": "qwen4:35b-a3b-nvfp4", "Qwen 3.8": "qwen3.8:27b"}
 
 def chart_time(f):
     hs = f["hosted_secs"]
-    order = [("Anthropic", "Claude Code", hs["CC"], HARNESS_VAR["Claude Code"]), ("Foundry gateway", "Codex", hs["CDX"], HARNESS_VAR["Codex"]),
+    order = [("Anthropic", "Claude Code", hs["CC"], HARNESS_VAR["Claude Code"]), ("Azure Foundry gateway", "Codex", hs["CDX"], HARNESS_VAR["Codex"]),
              ("GitHub Copilot", "Copilot CLI", hs["GHCP"], HARNESS_VAR["Copilot CLI"]), ("Ollama (local)", "Qwen 3.8 and 4", f["qwen_secs"], "var(--qwen)")]
-    body, ht = hbars([(n, v, c, s) for n, s, v, c in order], fmt=secs, top=24)
+    body, ht = hbars([(n, v, c, s) for n, s, v, c in order], fmt=secs, top=24, x0=120)
     st = f["time_vs_fh"]
     note = t(0, 10, "median time of a solved day, per provider", "lbl") + t(0, ht + 10, f"Copilot CLI vs FreeHand, same provider: {pct(st['mean'] - 1)} mean, {pct(st['median'] - 1)} median", "lbl2")
     return svg(340, ht + 18, body + note, "Median time to finish a day per provider")
 
 
-PROVIDER_VAR = {"Anthropic": "var(--claude)", "Foundry gateway": "var(--gpt)", "GitHub Copilot": "var(--gemini)", "Ollama (local)": "var(--qwen)"}
+PROVIDER_VAR = {"Anthropic": "var(--claude)", "Azure Foundry gateway": "var(--gpt)", "GitHub Copilot": "var(--gemini)", "Ollama (local)": "var(--qwen)"}
 
 
 def chart_local(f):
@@ -293,7 +293,7 @@ def chart_local(f):
     b = []
     lg = 0
     for name, color in PROVIDER_VAR.items():
-        short = name.split()[0] if name != "GitHub Copilot" else name
+        short = name.replace(" gateway", "").split(" (")[0]
         b.append(f'<rect x="{lg}" y="1" width="8" height="8" rx="1.5" fill="{color}"/>' + t(lg + 12, 9, short))
         lg += 12 + 5.3 * len(short) + 14
     for i, (name, model, sub) in enumerate(rows):

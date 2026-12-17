@@ -38,7 +38,7 @@ One row per submitted answer: `day`, `harness`, `model`, `effort`, `part`, `atte
 One row per model and provider, from `uv run python -m hub.speed` (reads the transcripts, writes aggregates only).
 
 - Only responses with 500+ output tokens count, pooled over effort levels and days.
-- `provider` is Anthropic (Claude Code), Foundry gateway (Codex), GitHub Copilot (Copilot CLI and FreeHand), or Ollama (local Qwen).
+- `provider` is Anthropic (Claude Code), Azure Foundry gateway (Codex), GitHub Copilot (Copilot CLI and FreeHand), or Ollama (local Qwen).
 - A transcript whose call count doesn't match `runs.csv` is skipped, so a rerun that isn't recorded yet doesn't count.
 
 ## audit.csv
