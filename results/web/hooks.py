@@ -74,8 +74,16 @@ def contestants_card():
     return card(thead, "".join(tr), f"{onepager.REPO}/blob/main/results/runs.csv")
 
 
+def logo_svg():
+    svg = (Path(__file__).parent / "docs/favicon.svg").read_text().strip()
+    svg = svg.replace('rx="12" fill="#1B2629"', 'rx="12" class="logo-bg"').replace('stroke="#1B2629"', 'class="logo-line"').replace('<rect x="36.5" y="41.5" width="21" height="12.5" rx="3" fill="#1B2629"/>', '<rect x="36.5" y="41.5" width="21" height="12.5" rx="3" class="logo-bg"/>')
+    assert "#1B2629" not in svg
+    return svg.replace("<svg ", '<svg class="logo" aria-hidden="true" ', 1)
+
+
 def on_page_context(context, page, config, nav):
     context["gh_icon"] = onepager.GH_ICON
+    context["logo_svg"] = logo_svg()
     return context
 
 
