@@ -93,3 +93,4 @@ td.model .prov svg { width: 1.1em; height: 1.1em; }
 .page > .reader:first-child { padding-top: clamp(8px, 2vw, 30px); }
 .page > .reader:last-child { padding-bottom: 4rem; }
 .page > .data-card { margin-top: 1.2rem; }
+.page > .reader h1 + p { font-size: inherit; font-weight: inherit; color: inherit; }
