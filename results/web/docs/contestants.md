@@ -34,6 +34,7 @@ Qwen and MAI are left out, because I tested only a few of their models and none 
 3. Gemini: no top 10 place, but all 16 contestants solved every part, median cost EUR 3.00.
 
 This is basically a cost per task ranking, since contestants are ordered on what it cost to solve everything.
+[Artificial Analysis](https://artificialanalysis.ai/models?cost=intelligence-vs-cost-per-task) plots intelligence against cost per task too, and on 2026-12-17 Luna 6, Terra 6.1 and Sol 6.2 all score really well there.
 Even so, I'm still a bit surprised by the outcome!
 
 <!-- table -->
