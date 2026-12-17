@@ -16,6 +16,7 @@ import html
 import json
 import math
 import re
+from functools import partial
 import statistics
 import subprocess
 import sys
@@ -333,7 +334,7 @@ def kpis(f):
     ]
 
 
-def cost_card():
+def cost_card(anchors=False):
     bullets = [
         "While I think it is fun letting agents work for me, it is not as much fun as solving the puzzles yourself.",
         f'In this case the provider harnesses were not needed, but did consume a lot more tokens, so it is interesting to try out a more \'lean\' harness such as <a href="{FREEHAND}">FreeHand</a>.',
@@ -341,7 +342,7 @@ def cost_card():
         "More effort is often not needed, and only more expensive.",
     ]
     items = "".join(f"<li>{b}</li>" for b in bullets)
-    return f'<div class="card text cost"><h4>Lessons learned</h4><p class="lead">I didn\'t get to experience the fun of solving these puzzles myself.</p><p class="lead"><b>I\'m impressed with how capable these agents were at solving these relatively hard puzzles.</b></p><ul>{items}</ul></div>'
+    return f'<div class="card text cost" id="lessons-learned"><h4>Lessons learned{anchor("lessons-learned", anchors)}</h4><p class="lead">I didn\'t get to experience the fun of solving these puzzles myself.</p><p class="lead"><b>I\'m impressed with how capable these agents were at solving these relatively hard puzzles.</b></p><ul>{items}</ul></div>'
 
 
 def render(text):
@@ -556,24 +557,29 @@ JS = """
 """
 
 
-def tile(num, title, sub, body, wide=False, note=""):
+def anchor(slug, anchors):
+    return f'<a class="headerlink" href="#{slug}" title="Link to this section">#</a>' if anchors else ""
+
+
+def tile(num, slug, title, sub, body, wide=False, note="", anchors=False):
     extra = f'<p class="note">{note}</p>' if note else ""
-    return f'<section class="card tile{" wide" if wide else ""}"><h3><span>{num}</span>{esc(title)}</h3><p>{sub}</p>{extra}{body}</section>'
+    return f'<section class="card tile{" wide" if wide else ""}" id="{slug}"><h3><span>{num}</span>{esc(title)}{anchor(slug, anchors)}</h3><p>{sub}</p>{extra}{body}</section>'
 
 
-def body(toggle=True, footer=True):
+def body(toggle=True, footer=True, anchors=False):
     f = facts()
     q38, q4 = f["local"]["Qwen3_8_27b"], f["local"]["Qwen4_35b_a3b"]
     hard = ", ".join(map(str, f["hard"][:-1])) + f" and {f['hard'][-1]}"
     cost_body = f'<div class="split">{chart_cost(f)}{cost_aside(f)}</div>'
+    t = partial(tile, anchors=anchors)
     tiles = [
-        tile("01", "Most contestants solved every puzzle", "Hosted contestants, one dot each, parts solved within 3 attempts. More expensive runs were mostly not needed.", both(chart_saturation, f)),
-        tile("02", "Effort costs extra, but was rarely needed here", f"Median extra per run, whisker is the range over 11 models. Needed in {f['needed']} of {f['cases']} cases, a case is one part for one harness and model.", both(chart_effort, f)),
-        tile("03", "Bigger models cost far more", "Cost of solving all 12 days, one bar per hosted model, the mean of its low and high effort.", cost_body, wide=True),
-        tile("04", f"Four days were significantly harder: {hard}", "Agent performance per day. The number is how many of the 48 contestants missed.", chart_days(f)),
-        tile("05", "Harnesses increase token usage", f'Extra total tokens vs <a href="{FREEHAND}">FreeHand</a>, same model and effort.', chart_bloat(f), note="Compared to a default stock harness."),
-        tile("06", "Provider inference speed determines the pace", "Copilot CLI and FreeHand share a provider, and a pace. Local Qwen is far slower.", chart_time(f)),
-        tile("07", "Local models get there, slowly", f"Output tokens per second, a small snippet of the provider speeds (the full table is on the <a href=\"{SITE}speed/\">Speed page</a>). Qwen ran with ollama serve on a MacBook M5 Pro, 64 GB: a solved day takes {secs(q4['median_s'])} on Qwen 4, {secs(q38['median_s'])} on Qwen 3.8.", chart_local(f)),
+        t("01", "solved-everything", "Most contestants solved every puzzle", "Hosted contestants, one dot each, parts solved within 3 attempts. More expensive runs were mostly not needed.", both(chart_saturation, f)),
+        t("02", "effort", "Effort costs extra, but was rarely needed here", f"Median extra per run, whisker is the range over 11 models. Needed in {f['needed']} of {f['cases']} cases, a case is one part for one harness and model.", both(chart_effort, f)),
+        t("03", "model-size", "Bigger models cost far more", "Cost of solving all 12 days, one bar per hosted model, the mean of its low and high effort.", cost_body, wide=True),
+        t("04", "hard-days", f"Four days were significantly harder: {hard}", "Agent performance per day. The number is how many of the 48 contestants missed.", chart_days(f)),
+        t("05", "harnesses", "Harnesses increase token usage", f'Extra total tokens vs <a href="{FREEHAND}">FreeHand</a>, same model and effort.', chart_bloat(f), note="Compared to a default stock harness."),
+        t("06", "speed", "Provider inference speed determines the pace", "Copilot CLI and FreeHand share a provider, and a pace. Local Qwen is far slower.", chart_time(f)),
+        t("07", "local-models", "Local models get there, slowly", f"Output tokens per second, a small snippet of the provider speeds (the full table is on the <a href=\"{SITE}speed/\">Speed page</a>). Qwen ran with ollama serve on a MacBook M5 Pro, 64 GB: a solved day takes {secs(q4['median_s'])} on Qwen 4, {secs(q38['median_s'])} on Qwen 3.8.", chart_local(f)),
     ]
     cards = "".join(kpi_card(*c) for c in kpis(f))
     formula = (f'<div class="formula">4 harnesses x {f["models"]} models x 2 effort levels (low, high) = {f["contestants"]} agent contestants*'
@@ -591,7 +597,7 @@ def body(toggle=True, footer=True):
 </header>
 <div class="kpis">{cards}</div>
 <div class="charts">{''.join(tiles)}</div>
-{cost_card()}
+{cost_card(anchors)}
 <div class="scene-foot" aria-hidden="true"><pre class="ascii">{A.scene_foot().html()}</pre></div>
 {foot}
 </div>"""

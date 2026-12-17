@@ -94,3 +94,9 @@ td.model .prov svg { width: 1.1em; height: 1.1em; }
 .page > .reader:last-child { padding-bottom: 4rem; }
 .page > .data-card { margin-top: 1.2rem; }
 .page > .reader h1 + p { font-size: inherit; font-weight: inherit; color: inherit; }
+a.headerlink { margin-left: 0.4em; font-family: var(--mono); font-weight: 400; color: var(--muted); text-decoration: none; border-bottom: 0; opacity: 0; transition: opacity .15s; }
+.reader a.headerlink { color: var(--muted); border-bottom: 0; }
+:is(h1, h2, h3, h4):hover > .headerlink, a.headerlink:focus-visible { opacity: 1; }
+a.headerlink:hover, .reader a.headerlink:hover { color: var(--blue-text); }
+@media (hover: none) { a.headerlink { opacity: 0.5; } }
+.card:target { border-color: var(--blue); }
