@@ -299,7 +299,7 @@ def chart_local(f):
         b.append(t(0, y + 10, name, "val2") + (t(0, y + 20, sub, "lbl2") if sub else ""))
         for v, prov in vals:
             b.append(f'<rect x="{x0}" y="{y}" width="{sc(v):.1f}" height="{bar}" rx="2" fill="{PROVIDER_VAR[prov]}"><title>{esc(name)} on {prov}: {v:.0f} tokens per second</title></rect>')
-        label = "".join(f'<tspan fill="{PROVIDER_VAR[prov]}" dx="{0 if j == 0 else 6}">{v:.0f}</tspan>' for j, (v, prov) in enumerate(vals))
+        label = "".join(f'<tspan fill="{PROVIDER_VAR[prov]}" dx="{0 if j == 0 else 6}">{v:.0f}</tspan>' for j, (v, prov) in enumerate(reversed(vals)))
         b.append(f'<text x="{x0 + sc(vals[0][0]) + 6:.1f}" y="{y + 11}" class="val">{label}</text>')
     return svg(w, top + len(rows) * gap + 2, "".join(b), "Output tokens per second for five models, per provider")
 
