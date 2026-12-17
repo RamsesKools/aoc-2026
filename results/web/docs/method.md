@@ -87,6 +87,30 @@ The same four layers had to be built for four different harnesses, each with its
 
 Every harness runs from a config folder of its own, so my skills, memory, hooks, MCP servers and global instructions never reach a run.
 
+## Where the models came from
+
+Every harness needed its own way in to the models, so the same model sometimes ran through more than one route.
+
+Claude Code used my Anthropic Claude Code subscription and ran the Claude models, nothing else.
+Codex used the Foundry gateway as its back-end for its GPT models.
+The gateway needs an Azure login, and a separate `CODEX_HOME` keeps its config away from my everyday Codex setup.
+
+Copilot CLI and FreeHand both used GitHub Copilot as the back-end for the hosted models, billed to my own GitHub login.
+That is the only route to the Gemini and MAI models.
+FreeHand also ran the Claude and GPT models through Copilot, so those models ran twice: once in their own vendor harness, and once in the lean one.
+Copilot CLI has the Copilot sign-in built in.
+FreeHand talks to Copilot through the official Copilot SDK, set up as described in the [FreeHand Copilot docs](https://github.com/microsoft/FreeHand/blob/main/docs/copilot.md): install the `copilot` extra, sign in once, and pick the provider in the config.
+
+The two local Qwen models ran on Ollama on my laptop, behind an OpenAI compatible endpoint at `127.0.0.1:11434`.
+Both Copilot CLI and FreeHand were pointed at that endpoint, with no reasoning effort and a one hour request timeout, so the two harnesses saw the same setup.
+
+| Harness | Where the models ran | Login |
+|---|---|---|
+| Claude Code | Anthropic, via my Claude Code subscription | Claude Code sign-in |
+| Codex | Foundry gateway, GPT models | `az login` |
+| Copilot CLI | GitHub Copilot, plus Qwen on Ollama | `copilot login` |
+| FreeHand | GitHub Copilot via the Copilot SDK, plus Qwen on Ollama | GitHub login |
+
 ## How cost was estimated
 
 The cost of a run is a list price, not a bill.
