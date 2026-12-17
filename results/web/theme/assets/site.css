@@ -87,3 +87,5 @@ table.data td.bronze { background: rgba(176,112,64,.28); color: #8a4f22; }
 html[data-theme="dark"] table.data td.gold { color: #ffd873; }
 html[data-theme="dark"] table.data td.bronze { color: #e0a070; }
 html[data-theme="dark"] table.data td.silver { color: #d0d5dc; }
+td.model .prov { display: inline-flex; vertical-align: -0.2em; margin-right: 0.45rem; }
+td.model .prov svg { width: 1.1em; height: 1.1em; }

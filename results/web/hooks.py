@@ -9,6 +9,7 @@ sys.path.insert(0, str(RESULTS))
 sys.path.insert(0, str(RESULTS / "web"))
 import figures  # noqa: E402
 import onepager  # noqa: E402
+import provider_icons  # noqa: E402
 import ranking  # noqa: E402
 import report as R  # noqa: E402
 
@@ -63,7 +64,8 @@ def contestants_card():
         tr.append(
             "<tr>"
             f'<td class="num rank {medal}">{CROWN if r["rank"] == 1 else ""}{r["rank"]}</td>'
-            f"<td>{R.HARNESS[harness]}</td><td>{html.escape(R.model_name(model))}</td><td>{html.escape(effort)}</td>"
+            f'<td>{R.HARNESS[harness]}</td><td class="model">{provider_icons.icon(R.family(model))}{html.escape(R.model_name(model))}</td>'
+            f"<td>{html.escape(effort)}</td>"
             f'<td class="num">{r["tokens"] / 1e6:.2f}M</td>'
             f'<td class="num"><span class="strip" role="img" aria-label="{days} of 12 days solved">{strip}</span><span class="sr">{days}</span></td>'
             f'<td class="{"ok" if r["flawless"] else "bad"}">{"yes" if r["flawless"] else "no"}</td>'

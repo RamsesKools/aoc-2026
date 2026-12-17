@@ -26,3 +26,4 @@ watch:
   - results/speed.csv
   - results/method.md
   - results/web/figures.py
+  - results/web/provider_icons.py
