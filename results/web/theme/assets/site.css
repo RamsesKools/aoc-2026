@@ -89,3 +89,5 @@ html[data-theme="dark"] table.data td.bronze { color: #e0a070; }
 html[data-theme="dark"] table.data td.silver { color: #d0d5dc; }
 td.model .prov { display: inline-flex; vertical-align: -0.2em; margin-right: 0.45rem; }
 td.model .prov svg { width: 1.1em; height: 1.1em; }
+.page h2 { margin: 0.6rem 0 0; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; }
+.page > ol, .page > ul { margin: 0; max-width: 62rem; padding-left: 1.3rem; font-size: 0.9rem; color: var(--text2); }
