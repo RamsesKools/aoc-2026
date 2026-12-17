@@ -24,6 +24,7 @@ from pathlib import Path
 import markdown
 
 import ascii_art as A
+import provider_icons
 import report as R
 
 HERE = Path(__file__).resolve().parent
@@ -306,13 +307,13 @@ def chart_local(f):
     return svg(w, top + len(rows) * gap + 2, "".join(b), "Output tokens per second for five models, per provider")
 
 
-def kpi_card(k, big, lab, sub):
+def kpi_card(k, big, lab, sub, family=""):
     if k == "stats":
         cells = "".join(f'<div><div class="big">{esc(n)}</div><div class="lab">{esc(t)}</div></div>' for n, t in big)
         return f'<div class="card kpi stats"><div class="stat-grid">{cells}</div><div class="sub">written and spent by the agents</div></div>'
     eyebrow = "<div class=eyebrow>winner</div>" if k else ""
     link = f'<a href="{SITE}contestants/">{esc(sub)}</a>' if k else esc(sub)
-    return f'<div class="card kpi {k}">{eyebrow}<div class="big">{esc(big)}</div><div class="lab">{esc(lab)}</div><div class="sub">{link}</div></div>'
+    return f'<div class="card kpi {k}">{eyebrow}<div class="big">{provider_icons.icon(family) if family else ""}{esc(big)}</div><div class="lab">{esc(lab)}</div><div class="sub">{link}</div></div>'
 
 
 def kpis(f):
@@ -328,7 +329,7 @@ def kpis(f):
         ("", f"Up to {max(ratios.values()):.0f}x", "more expensive for bigger models", f"largest vs smallest at low effort: Claude {ratios['Claude']:.0f}x, GPT {ratios['GPT']:.0f}x, Gemini {ratios['Gemini']:.0f}x"),
         ("", pct(tt[("Claude Code", "Total tokens")]), "more total tokens for Claude Code than FreeHand", f"same model and effort, Codex {pct(tt[('Codex', 'Total tokens')])}, Copilot CLI {pct(tt[('Copilot CLI', 'Total tokens')])}"),
         ("stats", [(f"{STATS['prs_merged']:,}", "PRs merged"), (f"{STATS['commits']:,}", "commits"), (f"{STATS['loc'] / 1000:.0f}k", "lines of code"), (f"{f['all_tokens'] / 1e6:.0f}M", "tokens burned")], "", ""),
-        ("win", wname, f"{R.HARNESS[wkey[0]]} harness, EUR {wcost:.2f}", f"ranked 1 of {f['contestants']}, see the ranking"),
+        ("win", wname, f"{R.HARNESS[wkey[0]]} harness, EUR {wcost:.2f}", f"ranked 1 of {f['contestants']}, see the ranking", R.family(wkey[1])),
     ]
 
 
@@ -480,6 +481,8 @@ header .eyebrow { font-family: var(--mono); font-size: 0.78rem; color: var(--mut
 .kpi.stats .lab { font-size: 0.74rem; font-weight: 400; color: var(--text2); }
 .kpi.win .eyebrow { margin: 0; color: var(--amber); }
 .kpi.win .big { color: var(--amber); }
+.kpi .big .prov { display: inline-flex; vertical-align: -0.08em; margin-right: 0.4rem; }
+.kpi .big .prov svg { width: 0.85em; height: 0.85em; }
 .text p.lead { margin: 0 0 0.3rem; font-size: 0.9rem; font-weight: 500; color: var(--text); }
 .cost ul { margin: 0; padding-left: 1.1rem; columns: 2; column-gap: 2rem; font-size: 0.8rem; color: var(--text2); line-height: 1.45; }
 .cost li { break-inside: avoid; margin-bottom: 0.2rem; }
@@ -570,13 +573,13 @@ def body(toggle=True, footer=True):
         tile("04", f"Four days were significantly harder: {hard}", "Agent performance per day. The number is how many of the 48 contestants missed.", chart_days(f)),
         tile("05", "Harnesses increase token usage", f'Extra total tokens vs <a href="{FREEHAND}">FreeHand</a>, same model and effort.', chart_bloat(f), note="Compared to a default stock harness."),
         tile("06", "Provider inference speed determines the pace", "Copilot CLI and FreeHand share a provider, and a pace. Local Qwen is far slower.", chart_time(f)),
-        tile("07", "Local models get there, slowly", f"Output tokens per second, a small snippet of the provider speeds (all in <a href=\"{REPO}/blob/main/results/charts/speed.svg\">speed.svg</a>). Qwen ran with ollama serve on a MacBook M5 Pro, 64 GB: a solved day takes {secs(q4['median_s'])} on Qwen 4, {secs(q38['median_s'])} on Qwen 3.8.", chart_local(f)),
+        tile("07", "Local models get there, slowly", f"Output tokens per second, a small snippet of the provider speeds (the full table is on the <a href=\"{SITE}speed/\">Speed page</a>). Qwen ran with ollama serve on a MacBook M5 Pro, 64 GB: a solved day takes {secs(q4['median_s'])} on Qwen 4, {secs(q38['median_s'])} on Qwen 3.8.", chart_local(f)),
     ]
     cards = "".join(kpi_card(*c) for c in kpis(f))
     formula = (f'<div class="formula">4 harnesses x {f["models"]} models x 2 effort levels (low, high) = {f["contestants"]} agent contestants*'
                '<span class="fn">* Not every combination ran: a selection was made by compatibility and availability.</span></div>')
-    src = ", ".join(f'<a href="{REPO}/blob/main/results/{n}">{n}</a>' for n in ("runs.csv", "attempts.csv", "speed.csv"))
-    foot = (f'<footer><span>Source: {src}. Costs are list prices, local models are free.</span>'
+    src = ", ".join(f'<a href="{SITE}{n.lower()}/">{n}</a>' for n in ("Runs", "Attempts", "Speed"))
+    foot = (f'<footer><span>Source: the {src} tables. Costs are list prices, local models are free.</span>'
             f'<span>Full report: <a href="{SITE}">{SITE.split("//")[1].rstrip("/")}</a> <a class="gh" href="{REPO}" aria-label="GitHub repository">{GH_ICON}</a></span></footer>') if footer else ""
     button = ' <button class="theme-toggle pill" type="button">light / dark</button>' if toggle else ""
     return f"""<div class="wrap">
