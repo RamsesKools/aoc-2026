@@ -7,11 +7,13 @@
 The HTML is self-contained and responsive on screen, and prints as two A4 pages: the one-pager and results/method.md.
 Open it with #dark or #light to force a theme, #a4 to preview the print layout of page 1 and #p2 for page 2.
 
-Usage: uv run results/onepager.py [--export]
+Usage: uv run results/onepager.py [--export] [--og]
+--og writes the 1200x630 link preview results/web/docs/og.png.
 """
 
 import base64
 import html
+import json
 import math
 import re
 import statistics
@@ -22,10 +24,12 @@ from pathlib import Path
 import markdown
 
 import ascii_art as A
+import provider_icons
 import report as R
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "onepager"
+STATS = json.loads((HERE / "repostats.json").read_text())
 SCREEN = (1512, 900)
 A4 = (794, 1123)
 
@@ -84,7 +88,7 @@ def facts():
         "models": len({k[1] for k in g}), "effort": effort, "needed": sum(map(len, worse.values())), "cases": R.matched_cases(g),
         "tiers": tiers, "miss": miss, "out": {o["day"]: o["tokens"] for o in outs}, "extra": extra,
         "hosted_secs": R.hosted_day_seconds(g), "hosted_all": R.hosted_day_seconds_all(g), "local": local, "sp": sp, "sat": sat,
-        "time_vs_fh": tst, "winner": complete[0], "qwen_secs": qwen_secs, "unmapped": unmapped,
+        "all_tokens": sum(R.sums(d)["total"] for d in g.values()), "time_vs_fh": tst, "winner": complete[0], "qwen_secs": qwen_secs, "unmapped": unmapped,
         "hard": sorted(d for d, n in miss.items() if n),
     }
 
@@ -268,15 +272,15 @@ OLLAMA = {"Qwen 4": "qwen4:35b-a3b-nvfp4", "Qwen 3.8": "qwen3.8:27b"}
 
 def chart_time(f):
     hs = f["hosted_secs"]
-    order = [("Anthropic", "Claude Code", hs["CC"], HARNESS_VAR["Claude Code"]), ("Foundry gateway", "Codex", hs["CDX"], HARNESS_VAR["Codex"]),
+    order = [("Anthropic", "Claude Code", hs["CC"], HARNESS_VAR["Claude Code"]), ("Azure Foundry gateway", "Codex", hs["CDX"], HARNESS_VAR["Codex"]),
              ("GitHub Copilot", "Copilot CLI", hs["GHCP"], HARNESS_VAR["Copilot CLI"]), ("Ollama (local)", "Qwen 3.8 and 4", f["qwen_secs"], "var(--qwen)")]
-    body, ht = hbars([(n, v, c, s) for n, s, v, c in order], fmt=secs, top=24)
+    body, ht = hbars([(n, v, c, s) for n, s, v, c in order], fmt=secs, top=24, x0=120)
     st = f["time_vs_fh"]
     note = t(0, 10, "median time of a solved day, per provider", "lbl") + t(0, ht + 10, f"Copilot CLI vs FreeHand, same provider: {pct(st['mean'] - 1)} mean, {pct(st['median'] - 1)} median", "lbl2")
     return svg(340, ht + 18, body + note, "Median time to finish a day per provider")
 
 
-PROVIDER_VAR = {"Anthropic": "var(--claude)", "Foundry gateway": "var(--gpt)", "GitHub Copilot": "var(--gemini)", "Ollama (local)": "var(--qwen)"}
+PROVIDER_VAR = {"Anthropic": "var(--claude)", "Azure Foundry gateway": "var(--gpt)", "GitHub Copilot": "var(--gemini)", "Ollama (local)": "var(--qwen)"}
 
 
 def chart_local(f):
@@ -289,7 +293,7 @@ def chart_local(f):
     b = []
     lg = 0
     for name, color in PROVIDER_VAR.items():
-        short = name.split()[0] if name != "GitHub Copilot" else name
+        short = name.replace(" gateway", "").split(" (")[0]
         b.append(f'<rect x="{lg}" y="1" width="8" height="8" rx="1.5" fill="{color}"/>' + t(lg + 12, 9, short))
         lg += 12 + 5.3 * len(short) + 14
     for i, (name, model, sub) in enumerate(rows):
@@ -298,9 +302,18 @@ def chart_local(f):
         b.append(t(0, y + 10, name, "val2") + (t(0, y + 20, sub, "lbl2") if sub else ""))
         for v, prov in vals:
             b.append(f'<rect x="{x0}" y="{y}" width="{sc(v):.1f}" height="{bar}" rx="2" fill="{PROVIDER_VAR[prov]}"><title>{esc(name)} on {prov}: {v:.0f} tokens per second</title></rect>')
-        label = "".join(f'<tspan fill="{PROVIDER_VAR[prov]}" dx="{0 if j == 0 else 6}">{v:.0f}</tspan>' for j, (v, prov) in enumerate(vals))
+        label = "".join(f'<tspan fill="{PROVIDER_VAR[prov]}" dx="{0 if j == 0 else 6}">{v:.0f}</tspan>' for j, (v, prov) in enumerate(reversed(vals)))
         b.append(f'<text x="{x0 + sc(vals[0][0]) + 6:.1f}" y="{y + 11}" class="val">{label}</text>')
     return svg(w, top + len(rows) * gap + 2, "".join(b), "Output tokens per second for five models, per provider")
+
+
+def kpi_card(k, big, lab, sub, family=""):
+    if k == "stats":
+        cells = "".join(f'<div><div class="big">{esc(n)}</div><div class="lab">{esc(t)}</div></div>' for n, t in big)
+        return f'<div class="card kpi stats"><div class="stat-grid">{cells}</div><div class="sub">written and spent by the agents</div></div>'
+    eyebrow = "<div class=eyebrow>winner</div>" if k else ""
+    link = f'<a href="{SITE}contestants/">{esc(sub)}</a>' if k else esc(sub)
+    return f'<div class="card kpi {k}">{eyebrow}<div class="big">{provider_icons.icon(family) if family else ""}{esc(big)}</div><div class="lab">{esc(lab)}</div><div class="sub">{link}</div></div>'
 
 
 def kpis(f):
@@ -315,8 +328,8 @@ def kpis(f):
         ("", pct(e["Cost"][0]), "more cost at high effort than at low effort", f"median over 11 models, {pct(e['Output tokens'][0])} output tokens, changed {f['needed']} of {f['cases']} cases"),
         ("", f"Up to {max(ratios.values()):.0f}x", "more expensive for bigger models", f"largest vs smallest at low effort: Claude {ratios['Claude']:.0f}x, GPT {ratios['GPT']:.0f}x, Gemini {ratios['Gemini']:.0f}x"),
         ("", pct(tt[("Claude Code", "Total tokens")]), "more total tokens for Claude Code than FreeHand", f"same model and effort, Codex {pct(tt[('Codex', 'Total tokens')])}, Copilot CLI {pct(tt[('Copilot CLI', 'Total tokens')])}"),
-        ("", f"{q4['tps']:.0f} vs {q38['tps']:.0f}", "tokens per second, Qwen 4 vs Qwen 3.8", f"a solved day takes {secs(q4['median_s'])} against {secs(q38['median_s'])}"),
-        ("win", wname, f"{R.HARNESS[wkey[0]]} harness, EUR {wcost:.2f}", "cheapest contestant to solve all 12 days"),
+        ("stats", [(f"{STATS['prs_merged']:,}", "PRs merged"), (f"{STATS['commits']:,}", "commits"), (f"{STATS['loc'] / 1000:.0f}k", "lines of code"), (f"{f['all_tokens'] / 1e6:.0f}M", "tokens burned")], "", ""),
+        ("win", wname, f"{R.HARNESS[wkey[0]]} harness, EUR {wcost:.2f}", f"ranked 1 of {f['contestants']}, see the ranking", R.family(wkey[1])),
     ]
 
 
@@ -345,11 +358,6 @@ def method_parts():
         wide = " wide" if "<table" in body else ""
         cards.append(f'<section class="card mcard{wide}"><h3><span>{i:02d}</span>{esc(name)}</h3>{body}</section>')
     return title.removeprefix("# "), render(lead), f'<div class="mgrid">{"".join(cards)}</div>'
-
-
-def method_page():
-    title, lead, grid = method_parts()
-    return f'<main class="page"><h1>{esc(title)}</h1><div class="mlead">{lead}</div>{grid}</main>'
 
 
 def method_sheet():
@@ -385,6 +393,10 @@ header h1 { font-size: 1.4rem; }
 .cost ul { font-size: 0.7rem; line-height: 1.25; }
 .cost p.lead { font-size: 0.8rem; margin-bottom: 0; }
 .cost li { margin-bottom: 0; }
+.stat-grid { grid-template-columns: repeat(4, auto); gap: 0 0.5rem; }
+.kpi.stats .big { font-size: 1.1rem; }
+.kpi.stats .lab { font-size: 0.6rem; white-space: nowrap; }
+.kpi.stats .sub { display: none; }
 """
 
 PAGE2 = """
@@ -463,8 +475,14 @@ header .eyebrow { font-family: var(--mono); font-size: 0.78rem; color: var(--mut
 .kpi.win { border-color: var(--amber); }
 .aside h5.red { margin-top: 0.7rem; color: var(--red); }
 .aside ul.small { font-size: 0.68rem; color: var(--muted); line-height: 1.35; }
+.kpi.stats { justify-content: center; gap: 0.4rem; }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem 0.8rem; }
+.kpi.stats .big { font-size: clamp(1.1rem, 0.6vw + 0.8rem, 1.5rem); }
+.kpi.stats .lab { font-size: 0.74rem; font-weight: 400; color: var(--text2); }
 .kpi.win .eyebrow { margin: 0; color: var(--amber); }
 .kpi.win .big { color: var(--amber); }
+.kpi .big .prov { display: inline-flex; vertical-align: -0.08em; margin-right: 0.4rem; }
+.kpi .big .prov svg { width: 0.85em; height: 0.85em; }
 .text p.lead { margin: 0 0 0.3rem; font-size: 0.9rem; font-weight: 500; color: var(--text); }
 .cost ul { margin: 0; padding-left: 1.1rem; columns: 2; column-gap: 2rem; font-size: 0.8rem; color: var(--text2); line-height: 1.45; }
 .cost li { break-inside: avoid; margin-bottom: 0.2rem; }
@@ -555,13 +573,13 @@ def body(toggle=True, footer=True):
         tile("04", f"Four days were significantly harder: {hard}", "Agent performance per day. The number is how many of the 48 contestants missed.", chart_days(f)),
         tile("05", "Harnesses increase token usage", f'Extra total tokens vs <a href="{FREEHAND}">FreeHand</a>, same model and effort.', chart_bloat(f), note="Compared to a default stock harness."),
         tile("06", "Provider inference speed determines the pace", "Copilot CLI and FreeHand share a provider, and a pace. Local Qwen is far slower.", chart_time(f)),
-        tile("07", "Local models get there, slowly", f"Output tokens per second, a small snippet of the provider speeds (all in <a href=\"{REPO}/blob/main/results/charts/speed.svg\">speed.svg</a>). Qwen ran with ollama serve on a MacBook M5 Pro, 64 GB: a solved day takes {secs(q4['median_s'])} on Qwen 4, {secs(q38['median_s'])} on Qwen 3.8.", chart_local(f)),
+        tile("07", "Local models get there, slowly", f"Output tokens per second, a small snippet of the provider speeds (the full table is on the <a href=\"{SITE}speed/\">Speed page</a>). Qwen ran with ollama serve on a MacBook M5 Pro, 64 GB: a solved day takes {secs(q4['median_s'])} on Qwen 4, {secs(q38['median_s'])} on Qwen 3.8.", chart_local(f)),
     ]
-    cards = "".join(f'<div class="card kpi {k}">{"<div class=eyebrow>winner</div>" if k else ""}<div class="big">{esc(big)}</div><div class="lab">{esc(lab)}</div><div class="sub">{esc(sub)}</div></div>' for k, big, lab, sub in kpis(f))
+    cards = "".join(kpi_card(*c) for c in kpis(f))
     formula = (f'<div class="formula">4 harnesses x {f["models"]} models x 2 effort levels (low, high) = {f["contestants"]} agent contestants*'
                '<span class="fn">* Not every combination ran: a selection was made by compatibility and availability.</span></div>')
-    src = ", ".join(f'<a href="{REPO}/blob/main/results/{n}">{n}</a>' for n in ("runs.csv", "attempts.csv", "speed.csv"))
-    foot = (f'<footer><span>Source: {src}. Costs are list prices, local models are free.</span>'
+    src = ", ".join(f'<a href="{SITE}{n.lower()}/">{n}</a>' for n in ("Runs", "Attempts", "Speed"))
+    foot = (f'<footer><span>Source: the {src} tables. Costs are list prices, local models are free.</span>'
             f'<span>Full report: <a href="{SITE}">{SITE.split("//")[1].rstrip("/")}</a> <a class="gh" href="{REPO}" aria-label="GitHub repository">{GH_ICON}</a></span></footer>') if footer else ""
     button = ' <button class="theme-toggle pill" type="button">light / dark</button>' if toggle else ""
     return f"""<div class="wrap">
@@ -577,6 +595,47 @@ def body(toggle=True, footer=True):
 <div class="scene-foot" aria-hidden="true"><pre class="ascii">{A.scene_foot().html()}</pre></div>
 {foot}
 </div>"""
+
+
+OG = (1200, 630)
+OG_CSS = """
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+.og { position: relative; width: 1200px; height: 630px; padding: 48px 56px 0; display: flex; flex-direction: column; gap: 22px; }
+.og .eyebrow { font-family: var(--mono); font-size: 20px; color: var(--muted); letter-spacing: .02em; }
+.og h1 { margin: 10px 0 0; font-size: 62px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.08; max-width: 800px; }
+.og .top { display: flex; justify-content: space-between; align-items: flex-start; }
+.og .scene-head { font-size: 11px; margin-top: 8px; }
+.og .kpis { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.og .kpi { padding: 14px 20px; gap: 4px; }
+.og .kpi .big { font-size: 40px; }
+.og .kpi .lab { font-size: 17px; }
+.og .kpi .sub { font-size: 14px; }
+.og .scene-foot { position: absolute; left: 0; right: 0; bottom: 0; font-size: 9px; margin: 0; }
+.og .url { position: absolute; right: 56px; bottom: 110px; font-family: var(--mono); font-size: 18px; color: var(--muted); }
+"""
+
+
+def og_card():
+    f = facts()
+    cards = "".join(kpi_card(*kpis(f)[i]) for i in (0, 2, 5))
+    return f"""<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<style>{font_face()}{css()}{OG_CSS}</style>
+</head>
+<body>
+<div class="og">
+<pre class="ascii stars" aria-hidden="true">{A.starfield(w=220, h=70).html()}</pre>
+<div class="top"><div><div class="eyebrow">advent of code 2026 / benchmark / 12 days, {f['runs']} runs</div><h1>{TITLE}</h1></div>
+<pre class="ascii scene-head" aria-hidden="true">{A.scene_head().html()}</pre></div>
+<div class="kpis">{cards}</div>
+<div class="url">{SITE.split("//")[1].rstrip("/")}</div>
+<div class="scene-foot" aria-hidden="true"><pre class="ascii">{A.scene_foot().html()}</pre></div>
+</div>
+</body>
+</html>
+"""
 
 
 def build():
@@ -627,9 +686,19 @@ def export(page):
         subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-sandbox", "--no-pdf-header-footer", f"--print-to-pdf={OUT / f'a4-{theme}.pdf'}", f"{url}#{theme}"], check=True, capture_output=True)
 
 
+def export_og():
+    card = OUT / "og.html"
+    card.write_text(og_card())
+    shoot(chrome(), card.as_uri(), HERE / "web/docs/og.png", OG, scale=1)
+    card.unlink()
+
+
 def main():
     page = build()
     print(f"wrote {page}")
+    if "--og" in sys.argv:
+        export_og()
+        print("exported results/web/docs/og.png")
     if "--export" in sys.argv:
         export(page)
         print(f"exported PNG and PDF to {OUT}")

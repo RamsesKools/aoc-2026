@@ -40,8 +40,8 @@ GRAY, BLUE, RED, AMBER = "#8a8a8a", "#257de0", "#d03b3b", "#f2a600"
 FAMILY_COLOR = {"Claude": "#d97757", "GPT": "#10a37f", "Gemini": "#4285f4", "MAI": "#8e5cf6", "Qwen": "#6b6b6b"}
 FAMILIES = list(FAMILY_COLOR)
 HARNESS_COLOR = {"Claude Code": "#d97757", "Codex": "#10a37f", "Copilot CLI": "#4285f4", "FreeHand": "#f2a600"}
-PROVIDER = {"CC": "Anthropic", "CDX": "Foundry gateway", "GHCP": "GitHub Copilot", "FH": "GitHub Copilot"}
-PROVIDER_COLOR = {"Anthropic": "#d97757", "Foundry gateway": "#10a37f", "GitHub Copilot": "#4285f4", "Ollama (local)": "#6b6b6b"}
+PROVIDER = {"CC": "Anthropic", "CDX": "Azure Foundry gateway", "GHCP": "GitHub Copilot", "FH": "GitHub Copilot"}
+PROVIDER_COLOR = {"Anthropic": "#d97757", "Azure Foundry gateway": "#10a37f", "GitHub Copilot": "#4285f4", "Ollama (local)": "#6b6b6b"}
 LADDERS = {
     "Claude": ["Haiku_5_5", "Sonnet_5_5", "Opus_5_5"],
     "GPT": ["GPT_6_Luna", "GPT_6_1_Terra", "GPT_6_2_Sol"],
@@ -967,7 +967,7 @@ def story_md(groups, pairs, speed):
     red_text = ", ".join(f"{r['model']} {r['failed']} / {r['n']}" for r in red_models)
     hard_text = ", ".join(map(str, hard[:-1])) + f" and {hard[-1]}"
 
-    glance = f"""- Winner: the cheapest contestant to solve all {DAYS} days is {label(winner[1]).replace(', ', ' on ')}, for EUR {winner[0]:.2f}.
+    glance = f"""- Winner: the cheapest contestant to solve all {DAYS} days is {label(winner[1]).replace(', ', ' on ')}, for EUR {winner[0]:.2f}, see the [full ranking](https://aoc-2026-agent-benchmark.ramseskools.nl/contestants/).
 - {first / possible:.1%} of all {possible:,} parts were right on the first try, and {len(spot)} of {len(groups)} contestants never missed one.
 - High effort costs {up(med['Cost'])} per run and {up(med['Output tokens'])} output tokens against low, yet it changed the outcome in only {needed} of {cases} cases (a case is one puzzle part for one harness and model pair).
 - Up to {max(spread.values()):.0f}x more expensive for bigger models: the largest model costs {spread['Claude']:.0f}x (Claude) and {spread['GPT']:.0f}x (GPT) the smallest at low effort, while the smallest solved {share(smallest):.0%} of parts against {share(largest):.0%}.
@@ -1044,9 +1044,9 @@ def story_md(groups, pairs, speed):
 The one-pager shows a small snippet of these provider speeds, this chart has the full result.
 
 - The same model is faster at the model maker: Claude via Anthropic against GitHub Copilot, in tokens/s: {faster(LADDERS['Claude'], 'Anthropic', 'GitHub Copilot')}.
-- Terra 6.1 and Sol 6.2 are about twice as fast via the Foundry gateway as via GitHub Copilot ({faster(['GPT_6_1_Terra', 'GPT_6_2_Sol'], 'Foundry gateway', 'GitHub Copilot')}). Luna 6 is the exception ({faster(['GPT_6_Luna'], 'Foundry gateway', 'GitHub Copilot')}).
+- Terra 6.1 and Sol 6.2 are about twice as fast via an Azure Foundry gateway as via GitHub Copilot ({faster(['GPT_6_1_Terra', 'GPT_6_2_Sol'], 'Azure Foundry gateway', 'GitHub Copilot')}). Luna 6 is the exception ({faster(['GPT_6_Luna'], 'Azure Foundry gateway', 'GitHub Copilot')}).
 - Writing the output at these speeds is {split['CDX']['gen_share']:.0%} of the wall time on Codex, {split['CC']['gen_share']:.0%} on Claude Code and {split['GHCP']['gen_share']:.0%} on Copilot CLI. The rest is request latency and tool runs, {split['CDX']['other_per_call']:.1f} s per call on Codex, {split['CC']['other_per_call']:.1f} s on Claude Code and {split['GHCP']['other_per_call']:.1f} s on Copilot CLI.
-- Median time to finish a solved day, hosted models: {minutes(hs['CC'])} on Claude Code (Anthropic), {minutes(hs['CDX'])} on Codex (Foundry gateway), {minutes(hs['GHCP'])} on Copilot CLI (GitHub Copilot).
+- Median time to finish a solved day, hosted models: {minutes(hs['CC'])} on Claude Code (Anthropic), {minutes(hs['CDX'])} on Codex (Azure Foundry gateway), {minutes(hs['GHCP'])} on Copilot CLI (GitHub Copilot).
 - Claude Code and Codex derive call time from timestamps, so Claude Code may come out up to 15% too fast. Copilot CLI logs the duration of each call.
 
 ## 8. Local models get there, slowly

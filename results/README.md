@@ -38,7 +38,7 @@ One row per submitted answer: `day`, `harness`, `model`, `effort`, `part`, `atte
 One row per model and provider, from `uv run python -m hub.speed` (reads the transcripts, writes aggregates only).
 
 - Only responses with 500+ output tokens count, pooled over effort levels and days.
-- `provider` is Anthropic (Claude Code), Foundry gateway (Codex), GitHub Copilot (Copilot CLI and FreeHand), or Ollama (local Qwen).
+- `provider` is Anthropic (Claude Code), Azure Foundry gateway (Codex), GitHub Copilot (Copilot CLI and FreeHand), or Ollama (local Qwen).
 - A transcript whose call count doesn't match `runs.csv` is skipped, so a rerun that isn't recorded yet doesn't count.
 
 ## audit.csv
@@ -66,5 +66,6 @@ The one-pager and the three CSVs as tables are published with MkDocs at https://
 [method.md](method.md) is the "How I ran the agents" page, and also page 2 of the one-pager PDF.
 Nothing generated is committed: `results/web/hooks.py` builds the home page from `onepager.py` and the table pages from the CSVs.
 
+- Home page stats (PRs merged, commits, lines of code): `uv run results/repo_stats.py` rewrites [repostats.json](repostats.json), run it after merging.
 - Build: `uv run --group site mkdocs build --strict`
 - Preview: `uv run --group site mkdocs serve`

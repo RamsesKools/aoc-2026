@@ -16,7 +16,7 @@ HUB = Path(__file__).resolve().parent
 RUNS = HUB.parent / "results/runs.csv"
 OUT = HUB.parent / "results/speed.csv"
 MIN_OUTPUT = 500
-PROVIDER = {"CC": "Anthropic", "CDX": "Foundry gateway", "GHCP": "GitHub Copilot", "FH": "GitHub Copilot"}
+PROVIDER = {"CC": "Anthropic", "CDX": "Azure Foundry gateway", "GHCP": "GitHub Copilot", "FH": "GitHub Copilot"}
 
 
 def ts(s):

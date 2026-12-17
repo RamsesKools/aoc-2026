@@ -1,9 +1,9 @@
 model,provider,responses,output_tokens,seconds,tokens_per_second
-GPT_6_1_Terra,Foundry gateway,73,69418,588.3,118.0
+GPT_6_1_Terra,Azure Foundry gateway,73,69418,588.3,118.0
 GPT_6_1_Terra,GitHub Copilot,59,69973,1251.4,55.9
-GPT_6_2_Sol,Foundry gateway,68,69036,646.8,106.7
+GPT_6_2_Sol,Azure Foundry gateway,68,69036,646.8,106.7
 GPT_6_2_Sol,GitHub Copilot,56,72434,1391.9,52.0
-GPT_6_Luna,Foundry gateway,99,148587,2070.8,71.8
+GPT_6_Luna,Azure Foundry gateway,99,148587,2070.8,71.8
 GPT_6_Luna,GitHub Copilot,149,356276,3333.3,106.9
 Gemini_4_Argon,GitHub Copilot,215,296739,4822.7,61.5
 Gemini_4_Carbon,GitHub Copilot,354,704235,11853.6,59.4

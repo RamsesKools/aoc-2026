@@ -12,6 +12,7 @@ hooks:
   - results/web/hooks.py
 nav:
   - Home: index.md
+  - Contestants: contestants.md
   - Runs: runs.md
   - Attempts: attempts.md
   - Speed: speed.md
@@ -19,7 +20,10 @@ nav:
 watch:
   - results/onepager.py
   - results/report.py
+  - results/ranking.py
   - results/runs.csv
   - results/attempts.csv
   - results/speed.csv
   - results/method.md
+  - results/web/figures.py
+  - results/provider_icons.py

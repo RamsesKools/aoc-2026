@@ -10,7 +10,7 @@ Built from [runs.csv](runs.csv), [attempts.csv](attempts.csv), [speed.csv](speed
 
 ## At a glance
 
-- Winner: the cheapest contestant to solve all 12 days is Luna 6 low on Codex, for EUR 0.10.
+- Winner: the cheapest contestant to solve all 12 days is Luna 6 low on Codex, for EUR 0.10, see the [full ranking](https://aoc-2026-agent-benchmark.ramseskools.nl/contestants/).
 - 97.6% of all 1,104 parts were right on the first try, and 36 of 48 contestants never missed one.
 - High effort costs +99% per run and +152% output tokens against low, yet it changed the outcome in only 7 of 506 cases (a case is one puzzle part for one harness and model pair).
 - Up to 16x more expensive for bigger models: the largest model costs 16x (Claude) and 8x (GPT) the smallest at low effort, while the smallest solved 97% of parts against 100%.
@@ -91,9 +91,9 @@ Built from [runs.csv](runs.csv), [attempts.csv](attempts.csv), [speed.csv](speed
 The one-pager shows a small snippet of these provider speeds, this chart has the full result.
 
 - The same model is faster at the model maker: Claude via Anthropic against GitHub Copilot, in tokens/s: Haiku 5.5 221 vs 193, Sonnet 5.5 148 vs 117, Opus 5.5 117 vs 98.
-- Terra 6.1 and Sol 6.2 are about twice as fast via the Foundry gateway as via GitHub Copilot (Terra 6.1 118 vs 56, Sol 6.2 107 vs 52). Luna 6 is the exception (Luna 6 72 vs 107).
+- Terra 6.1 and Sol 6.2 are about twice as fast via an Azure Foundry gateway as via GitHub Copilot (Terra 6.1 118 vs 56, Sol 6.2 107 vs 52). Luna 6 is the exception (Luna 6 72 vs 107).
 - Writing the output at these speeds is 76% of the wall time on Codex, 57% on Claude Code and 60% on Copilot CLI. The rest is request latency and tool runs, 1.5 s per call on Codex, 3.4 s on Claude Code and 6.9 s on Copilot CLI.
-- Median time to finish a solved day, hosted models: 49 s on Claude Code (Anthropic), 59 s on Codex (Foundry gateway), 1.9 min on Copilot CLI (GitHub Copilot).
+- Median time to finish a solved day, hosted models: 49 s on Claude Code (Anthropic), 59 s on Codex (Azure Foundry gateway), 1.9 min on Copilot CLI (GitHub Copilot).
 - Claude Code and Codex derive call time from timestamps, so Claude Code may come out up to 15% too fast. Copilot CLI logs the duration of each call.
 
 ## 8. Local models get there, slowly
@@ -202,9 +202,9 @@ Output tokens per second, over responses with 500+ output tokens, pooled across 
 | Haiku 5.5 | Anthropic | 161 | 221 |
 | Sonnet 5.5 | Anthropic | 65 | 148 |
 | Opus 5.5 | Anthropic | 86 | 117 |
-| Luna 6 | Foundry gateway | 99 | 72 |
-| Terra 6.1 | Foundry gateway | 73 | 118 |
-| Sol 6.2 | Foundry gateway | 68 | 107 |
+| Luna 6 | Azure Foundry gateway | 99 | 72 |
+| Terra 6.1 | Azure Foundry gateway | 73 | 118 |
+| Sol 6.2 | Azure Foundry gateway | 68 | 107 |
 | Haiku 5.5 | GitHub Copilot | 122 | 193 |
 | Sonnet 5.5 | GitHub Copilot | 56 | 117 |
 | Opus 5.5 | GitHub Copilot | 72 | 98 |
