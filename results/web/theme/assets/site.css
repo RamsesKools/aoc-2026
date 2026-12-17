@@ -13,7 +13,7 @@ html[data-theme="dark"] .site-nav { --nav-bg: #161d21; }
 .site-nav .theme-toggle:hover { background: rgba(255,255,255,.14); }
 .site-nav .theme-toggle svg { width: 1.3rem; height: 1.3rem; fill: currentColor; }
 html[data-theme="dark"] .i-moon, html:not([data-theme="dark"]) .i-sun { display: none; }
-.site-nav .logo { display: inline-flex; margin-left: 0.2rem; }
+.site-nav .logo { display: inline-flex; margin-right: -0.4rem; }
 .site-nav .logo img { width: 1.9rem; height: 1.9rem; display: block; border-radius: 6px; }
 .page { max-width: 1700px; margin: 0 auto; padding: clamp(10px, 1.4vw, 26px); display: flex; flex-direction: column; gap: 0.7rem; }
 .page h1 { margin: 0; font-size: clamp(1.4rem, 1.2vw + 0.9rem, 2.1rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
