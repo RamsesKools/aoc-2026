@@ -10,7 +10,7 @@ Built from [runs.csv](runs.csv), [attempts.csv](attempts.csv), [speed.csv](speed
 
 ## At a glance
 
-- Winner: the cheapest contestant to solve all 12 days is Luna 6 low on Codex, for EUR 0.10.
+- Winner: the cheapest contestant to solve all 12 days is Luna 6 low on Codex, for EUR 0.10, see the [full ranking](https://aoc-2026-agent-benchmark.ramseskools.nl/contestants/).
 - 97.6% of all 1,104 parts were right on the first try, and 36 of 48 contestants never missed one.
 - High effort costs +99% per run and +152% output tokens against low, yet it changed the outcome in only 7 of 506 cases (a case is one puzzle part for one harness and model pair).
 - Up to 16x more expensive for bigger models: the largest model costs 16x (Claude) and 8x (GPT) the smallest at low effort, while the smallest solved 97% of parts against 100%.

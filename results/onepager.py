@@ -317,7 +317,7 @@ def kpis(f):
         ("", f"Up to {max(ratios.values()):.0f}x", "more expensive for bigger models", f"largest vs smallest at low effort: Claude {ratios['Claude']:.0f}x, GPT {ratios['GPT']:.0f}x, Gemini {ratios['Gemini']:.0f}x"),
         ("", pct(tt[("Claude Code", "Total tokens")]), "more total tokens for Claude Code than FreeHand", f"same model and effort, Codex {pct(tt[('Codex', 'Total tokens')])}, Copilot CLI {pct(tt[('Copilot CLI', 'Total tokens')])}"),
         ("", f"{q4['tps']:.0f} vs {q38['tps']:.0f}", "tokens per second, Qwen 4 vs Qwen 3.8", f"a solved day takes {secs(q4['median_s'])} against {secs(q38['median_s'])}"),
-        ("win", wname, f"{R.HARNESS[wkey[0]]} harness, EUR {wcost:.2f}", "cheapest contestant to solve all 12 days"),
+        ("win", wname, f"{R.HARNESS[wkey[0]]} harness, EUR {wcost:.2f}", f"ranked 1 of {f['contestants']}, see the ranking"),
     ]
 
 
@@ -346,11 +346,6 @@ def method_parts():
         wide = " wide" if "<table" in body else ""
         cards.append(f'<section class="card mcard{wide}"><h3><span>{i:02d}</span>{esc(name)}</h3>{body}</section>')
     return title.removeprefix("# "), render(lead), f'<div class="mgrid">{"".join(cards)}</div>'
-
-
-def method_page():
-    title, lead, grid = method_parts()
-    return f'<main class="page"><h1>{esc(title)}</h1><div class="mlead">{lead}</div>{grid}</main>'
 
 
 def method_sheet():
@@ -558,7 +553,7 @@ def body(toggle=True, footer=True):
         tile("06", "Provider inference speed determines the pace", "Copilot CLI and FreeHand share a provider, and a pace. Local Qwen is far slower.", chart_time(f)),
         tile("07", "Local models get there, slowly", f"Output tokens per second, a small snippet of the provider speeds (all in <a href=\"{REPO}/blob/main/results/charts/speed.svg\">speed.svg</a>). Qwen ran with ollama serve on a MacBook M5 Pro, 64 GB: a solved day takes {secs(q4['median_s'])} on Qwen 4, {secs(q38['median_s'])} on Qwen 3.8.", chart_local(f)),
     ]
-    cards = "".join(f'<div class="card kpi {k}">{"<div class=eyebrow>winner</div>" if k else ""}<div class="big">{esc(big)}</div><div class="lab">{esc(lab)}</div><div class="sub">{esc(sub)}</div></div>' for k, big, lab, sub in kpis(f))
+    cards = "".join(f'<div class="card kpi {k}">{"<div class=eyebrow>winner</div>" if k else ""}<div class="big">{esc(big)}</div><div class="lab">{esc(lab)}</div><div class="sub">{f'<a href="{SITE}contestants/">{esc(sub)}</a>' if k else esc(sub)}</div></div>' for k, big, lab, sub in kpis(f))
     formula = (f'<div class="formula">4 harnesses x {f["models"]} models x 2 effort levels (low, high) = {f["contestants"]} agent contestants*'
                '<span class="fn">* Not every combination ran: a selection was made by compatibility and availability.</span></div>')
     src = ", ".join(f'<a href="{REPO}/blob/main/results/{n}">{n}</a>' for n in ("runs.csv", "attempts.csv", "speed.csv"))
