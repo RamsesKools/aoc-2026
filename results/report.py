@@ -1149,6 +1149,7 @@ def appendix_md(groups, pairs, audit, speed):
 ![How failed parts ended](charts/failures.svg)
 
 - {len(fails)} parts failed: {kinds[FAIL_KINDS[0]]} never submitted an answer (gave up or hit the cap, runs.csv does not separate them), {kinds[FAIL_KINDS[1]]} stopped after 1 or 2 wrong answers, {kinds[FAIL_KINDS[2]]} used all 3 attempts.
+- How each run failed, and why, is on [Why runs failed](failures.md).
 
 ### Cost and tokens per correct part
 

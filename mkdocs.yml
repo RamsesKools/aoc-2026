@@ -20,6 +20,7 @@ nav:
   - Runs: runs.md
   - Attempts: attempts.md
   - Speed: speed.md
+  - Why runs failed: failures.md
   - How I ran the agents: method.md
 watch:
   - results/onepager.py
@@ -29,5 +30,6 @@ watch:
   - results/attempts.csv
   - results/speed.csv
   - results/method.md
+  - results/failures.md
   - results/web/figures.py
   - results/provider_icons.py

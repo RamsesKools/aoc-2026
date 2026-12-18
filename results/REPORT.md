@@ -176,6 +176,7 @@ I didn't get to experience the fun of solving these puzzles myself.
 ![How failed parts ended](charts/failures.svg)
 
 - 23 parts failed: 20 never submitted an answer (gave up or hit the cap, runs.csv does not separate them), 2 stopped after 1 or 2 wrong answers, 1 used all 3 attempts.
+- How each run failed, and why, is on [Why runs failed](failures.md).
 
 ### Cost and tokens per correct part
 
