@@ -7,16 +7,23 @@ The working notes, with timestamps and file:line references, are in [failure-not
 ## The short version
 
 - Who failed: only MAI Code 2 Flash (8), the local Qwen models (9), Haiku 5.5 (5) and GPT 6 Luna low (1).
-  Opus, Sonnet, Gemini, Terra and Sol never failed a part.
-- Day 7, giving up: 5 runs quit within 21 minutes and blamed the input, instead of running the relations backwards.
-- Day 9, slow code: the runs understood the puzzle and passed the examples, then waited hours on a search that was too slow for the real input.
-- Day 10, small bugs or brute force: two runs quit within 2 minutes over a bug they never found, and two ran plain BFS that couldn't scale.
-- Day 12, never ran the example: the runs that skipped the big example never found out their method was wrong.
-  It's the only day with real wrong answers, and they were guesses rather than near misses.
-- Waiting was the big time sink: 3 runs sat for 2.5 to 4.5 hours on a single process that would never finish.
-- The local Qwen runs also lost time to their own speed: thinking turns of up to an hour, and on day 9 two Ollama crashes.
+  - Opus, Sonnet, Gemini, Terra and Sol never failed a part.
+- How they failed, per day:
+  - Day 7, giving up: 5 runs quit within 21 minutes and blamed the input, instead of running the relations backwards.
+  - Day 9, slow code: the runs understood the puzzle and passed the examples, then waited hours on a search that was too slow for the real input.
+  - Day 10, small bugs or brute force: two runs quit within 2 minutes over a bug they never found, and two ran plain [BFS](https://en.wikipedia.org/wiki/Breadth-first_search) that couldn't scale.
+  - Day 12, never ran the example: the runs that skipped the big example never found out their method was wrong.
+    It's the only day with real wrong answers, and they were guesses rather than near misses.
+- Where the time went:
+  - Waiting on slow code: 3 runs sat for 2.5 to 4.5 hours on a single process that would never finish.
+  - Waiting on slow inference: the local Qwen runs had thinking turns of up to an hour, and on day 9 two Ollama crashes.
+- Time limits:
+  - At first runs had no time limit, and the early Copilot Qwen runs went on for 6 hours or more.
+  - From 2026-12-11 on I stopped stuck runs after 3 to 4.5 hours, and the FreeHand Qwen runs had a fixed 3 hour cap.
+  - Only one run solved a part after more than 3 hours: Copilot Qwen 3.8 on day 9 Part 2, after 7.3 hours.
 - Nobody got closer over several attempts.
-  Runs that retried were rerunning the same design with small tweaks, or refitting a guess.
+  - Runs that retried were rerunning the same design with small tweaks, or refitting a guess.
+  - Lesson learned: with these smaller models it's better to steer them early, instead of letting them continue endlessly.
 
 ## Day 7 Part 2: blamed the input
 
@@ -58,7 +65,7 @@ MAI high on Copilot passed in 12 minutes with a plain version.
 ## Day 10 Part 2: small bugs and brute force
 
 In broadcast mode every instruction moves all robots in a region at once, so it's a shortest path over the joint state of all robots.
-Plain BFS blows up on big regions, so Opus uses A* with a heuristic from small robot groups.
+Plain [BFS](https://en.wikipedia.org/wiki/Breadth-first_search) blows up on big regions, so Opus uses [A*](https://en.wikipedia.org/wiki/A*_search_algorithm) with a [heuristic](https://en.wikipedia.org/wiki/Admissible_heuristic) from small robot groups.
 
 | Run | How it ended | What went wrong |
 |---|---|---|
@@ -73,7 +80,7 @@ Plain BFS blows up on big regions, so Opus uses A* with a heuristic from small r
 ## Day 12 Part 1: never ran the example
 
 The final map is astronomically large, so you can't build it.
-Each room collapses to a 4x4 table of distances between its 4 doors, and each level up is built from the tables below with Dijkstra, 9 levels in total.
+Each room collapses to a 4x4 table of distances between its 4 doors, and each level up is built from the tables below with [Dijkstra](https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm), 9 levels in total.
 
 | Run | How it ended | What went wrong |
 |---|---|---|
