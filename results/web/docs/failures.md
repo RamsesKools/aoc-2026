@@ -8,6 +8,8 @@ reader: true
 For each failure I read the transcript and compared the code with a passing solution (Opus 5.5 xhigh on Claude Code), to find out how the run failed, and why.
 The working notes, with timestamps and file:line references, are in [failure-notes.md](https://github.com/RamsesKools/aoc-2026/blob/main/results/failure-notes.md).
 
+@@fig:days@@
+
 ## The short version
 
 - Who failed: only MAI Code 2 Flash (8), the local Qwen models (9), Haiku 5.5 (5) and GPT 6 Luna low (1).

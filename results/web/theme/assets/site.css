@@ -72,6 +72,8 @@ table.data td.bad { color: var(--red); }
 .figsvg .fv { font: 600 13px var(--sans); fill: var(--text); }
 .figsvg .fseg { font: 600 13px var(--sans); fill: #0f0f23; }
 .figsvg .seg.clean { fill: var(--green); } .figsvg .seg.blocked { fill: var(--blue); } .figsvg .seg.through { fill: var(--amber); }
+.figsvg .bar.failed { fill: var(--red); } .figsvg .bar.retry { fill: var(--amber); }
+.figsvg .gl { stroke: var(--line); stroke-width: 1; }
 .strip { display: inline-flex; gap: 2px; vertical-align: middle; }
 .strip i { width: 9px; height: 14px; border-radius: 2px; background: var(--neutral); }
 .strip i.ok { background: var(--green); }

@@ -2,6 +2,8 @@ import csv
 import html
 from pathlib import Path
 
+import report as R
+
 RESULTS = Path(__file__).resolve().parents[1]
 W = 760
 
@@ -108,17 +110,51 @@ def audit(s):
     return svg(ly + 22, "".join(b), "Audit outcome per run and findings per category")
 
 
+def failure_days():
+    groups = R.contestants()
+    per_day = {d: {"Failed": 0, "Retry": 0} for d in range(1, R.DAYS + 1)}
+    for runs in groups.values():
+        for d in per_day:
+            status = R.cell(d, runs.get(d))[0]
+            if status in per_day[d]:
+                per_day[d][status] += 1
+    top = max(sum(c.values()) for c in per_day.values())
+    ymax = top // 2 * 2 + 2
+    x0, x1, y0, base = 40, W - 6, 44, 250
+    slot = (x1 - x0) / len(per_day)
+    bw = slot * 0.6
+    scale = (base - y0) / ymax
+    b = [text(0, 14, f"Runs per day with a failure or a retry, of {len(groups)}", "fs"),
+         '<rect x="0" y="26" width="10" height="10" rx="2" class="bar failed"/>' + text(16, 35, "Failed", "fs"),
+         '<rect x="90" y="26" width="10" height="10" rx="2" class="bar retry"/>' + text(106, 35, "Retry", "fs")]
+    for v in range(0, ymax + 1, 2):
+        y = base - v * scale
+        b.append(f'<line x1="{x0}" y1="{y:.1f}" x2="{x1}" y2="{y:.1f}" class="gl"/>' + text(x0 - 8, y + 4, v, "fs", "end"))
+    for i, (d, c) in enumerate(per_day.items()):
+        x, f, r = x0 + i * slot + (slot - bw) / 2, c["Failed"], c["Retry"]
+        if f:
+            b.append(f'<rect x="{x:.1f}" y="{base - f * scale:.1f}" width="{bw:.1f}" height="{f * scale:.1f}" class="bar failed"><title>Day {d}: {f} failed</title></rect>')
+        if r:
+            b.append(f'<rect x="{x:.1f}" y="{base - (f + r) * scale:.1f}" width="{bw:.1f}" height="{r * scale:.1f}" class="bar retry"><title>Day {d}: {r} retry</title></rect>')
+        if f + r:
+            b.append(text(x + bw / 2, base - (f + r) * scale - 7, f + r, "fv", "middle"))
+        b.append(text(x + bw / 2, base + 20, d, "fs", "middle"))
+    b.append(text((x0 + x1) / 2, base + 42, "Day", "ft", "middle"))
+    return svg(base + 50, "".join(b), "Runs per day that failed or needed a retry")
+
+
 CAPTIONS = {"roles": "The hub agent talks to every contestant agent, the contestant agents never talk to each other.",
             "flow": "A run in five steps, a wrong answer sends the contestant agent back to step 3 up to three times.",
             "layers": "A contestant agent works inside four layers of restrictions.",
-            "audit": "Most runs were clean. A run can show up in both kinds of finding."}
+            "audit": "Most runs were clean. A run can show up in both kinds of finding.",
+            "days": "Runs that failed or needed a retry, per day. Days without a bar were solved first try by every run."}
 
 
 def render(content):
     stats = audit_stats()
     for key in ("runs", "blocked", "through", "only", "clean"):
         content = content.replace(f"@@{key}@@", str(stats[key]))
-    figs = {"roles": roles(), "flow": flow(), "layers": layers(), "audit": audit(stats)}
+    figs = {"roles": roles(), "flow": flow(), "layers": layers(), "audit": audit(stats), "days": failure_days()}
     for name, fig in figs.items():
         content = content.replace(f"<p>@@fig:{name}@@</p>", f'<figure class="fig">{fig}<figcaption>{esc(CAPTIONS[name])}</figcaption></figure>')
     return content
