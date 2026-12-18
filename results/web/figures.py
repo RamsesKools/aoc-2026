@@ -124,7 +124,7 @@ def failure_days():
     slot = (x1 - x0) / len(per_day)
     bw = slot * 0.6
     scale = (base - y0) / ymax
-    b = [text(0, 14, f"Runs per day with a failure or a retry, of {len(groups)}", "fs"),
+    b = [text(0, 14, f"Runs per day with a failure or a retry, of all {len(groups)} contestants", "fs"),
          '<rect x="0" y="26" width="10" height="10" rx="2" class="bar failed"/>' + text(16, 35, "Failed", "fs"),
          '<rect x="90" y="26" width="10" height="10" rx="2" class="bar retry"/>' + text(106, 35, "Retry", "fs")]
     for v in range(0, ymax + 1, 2):
