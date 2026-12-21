@@ -7,8 +7,9 @@
 The HTML is self-contained and responsive on screen, and prints as two A4 pages: the one-pager and results/method.md.
 Open it with #dark or #light to force a theme, #a4 to preview the print layout of page 1 and #p2 for page 2.
 
-Usage: uv run results/onepager.py [--export] [--og]
---og writes the 1200x630 link preview results/web/docs/og.png.
+Usage: uv run results/onepager.py [--export] [--og] [--social]
+--og writes the dark 1200x630 link preview results/web/docs/og.png.
+--social writes the og and podium cards to results/onepager, landscape and portrait, each in light and dark.
 """
 
 import base64
@@ -618,30 +619,138 @@ html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
 .og .kpi .sub { font-size: 14px; }
 .og .scene-foot { position: absolute; left: 0; right: 0; bottom: 0; font-size: 9px; margin: 0; }
 .og .url { position: absolute; right: 56px; bottom: 110px; font-family: var(--mono); font-size: 18px; color: var(--muted); }
+html[data-theme="light"] .og a { color: var(--blue); }
 """
 
 
-def og_card():
+def og_card(theme="dark", portrait=False):
     f = facts()
     cards = "".join(kpi_card(*kpis(f)[i]) for i in (0, 2, 5))
     return f"""<!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="{theme}">
 <head>
 <meta charset="utf-8">
-<style>{font_face()}{css()}{OG_CSS}</style>
+<style>{font_face()}{css()}{OG_CSS}{PORTRAIT_CSS if portrait else ''}</style>
 </head>
 <body>
-<div class="og">
-<pre class="ascii stars" aria-hidden="true">{A.starfield(w=220, h=70).html()}</pre>
+<div class="og{' portrait' if portrait else ''}">
+<pre class="ascii stars" aria-hidden="true">{A.starfield(w=220, h=140 if portrait else 70).html()}</pre>
 <div class="top"><div><div class="eyebrow">advent of code 2026 / benchmark / 12 days, {f['runs']} runs</div><h1>{TITLE}</h1></div>
 <pre class="ascii scene-head" aria-hidden="true">{A.scene_head().html()}</pre></div>
 <div class="kpis">{cards}</div>
 <div class="url">{SITE.split("//")[1].rstrip("/")}</div>
 <div class="scene-foot" aria-hidden="true"><pre class="ascii">{A.scene_foot().html()}</pre></div>
 </div>
+{PORTRAIT_JS if portrait else ''}
 </body>
 </html>
 """
+
+
+PODIUM_CSS = """
+.og h1.short { font-size: 40px; max-width: none; white-space: nowrap; }
+.og .scene-head.small { font-size: 8px; }
+.pods { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; position: relative; z-index: 1; }
+.pod { padding: 16px 22px 0; display: flex; flex-direction: column; overflow: hidden; }
+.og .url.pod-url { bottom: 98px; }
+.pod h4 { margin: 0; font-family: var(--mono); font-size: 15px; font-weight: 500; color: var(--amber); text-transform: uppercase; letter-spacing: .06em; }
+.pod .note { margin: 2px 0 10px; font-size: 14px; color: var(--muted); }
+.steps { display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 10px; align-items: end; }
+.step { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+.step .who { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.step .who .prov svg { width: 18px; height: 18px; display: block; }
+.step .harness { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.step .val { white-space: nowrap; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; color: var(--blue); margin: 4px 0 8px; }
+.step .block { width: 100%; border-radius: 6px 6px 0 0; display: flex; justify-content: center; padding-top: 8px; font-family: var(--mono); font-size: 24px; font-weight: 600; color: #08090c; }
+.step.p1 .block { height: 136px; background: var(--amber); }
+.step.p2 .block { height: 100px; background: #c9ced6; }
+.step.p3 .block { height: 70px; background: #d0905e; }
+.step.p1 .val { color: var(--amber); font-size: 28px; }
+"""
+
+
+PORTRAIT = (1080, 1350)
+PORTRAIT_JS = "<script>document.fonts.ready.then(() => { document.body.dataset.h = Math.ceil(document.querySelector('.og .scene-foot').getBoundingClientRect().bottom); });</script>"
+PORTRAIT_CSS = """
+html, body { width: 1080px; height: auto; }
+.og.portrait { width: 1080px; height: auto; padding: 56px 60px 0; gap: 30px; }
+.portrait .top { flex-direction: column-reverse; align-items: stretch; gap: 20px; }
+.portrait .scene-head, .portrait .scene-head.small { display: block; font-size: 15px; align-self: center; }
+.portrait .eyebrow { font-size: 22px; }
+.portrait h1, .portrait h1.short { font-size: 72px; max-width: none; white-space: normal; }
+.portrait .kpis { grid-template-columns: 1fr 1fr; gap: 20px; }
+.portrait .kpi.win { grid-column: 1 / -1; }
+.portrait .kpi { padding: 26px 30px; gap: 8px; }
+.portrait .kpi .big { font-size: 52px; }
+.portrait .kpi.win .big { font-size: 64px; }
+.portrait .kpi .lab { font-size: 22px; }
+.portrait .kpi .sub { font-size: 17px; }
+.portrait .url, .portrait .url.pod-url { position: static; text-align: center; font-size: 22px; margin-top: 4px; }
+.portrait .scene-foot { position: static; font-size: 10px; margin: 0 -60px; }
+.portrait .pods { grid-template-columns: 1fr; gap: 24px; }
+.portrait .pod { padding: 20px 28px 0; }
+.portrait .pod h4 { font-size: 20px; }
+.portrait .pod .note { font-size: 17px; margin-bottom: 14px; }
+.portrait .step .who { font-size: 25px; }
+.portrait .step .who .prov svg { width: 24px; height: 24px; }
+.portrait .step .harness { font-size: 16px; }
+.portrait .step .val { font-size: 30px; }
+.portrait .step.p1 .val { font-size: 36px; }
+.portrait .step.p1 .block { height: 104px; }
+.portrait .step.p2 .block { height: 74px; }
+.portrait .step.p3 .block { height: 50px; }
+"""
+
+
+def podium(title, note, top3, fmt):
+    steps = []
+    for place in (2, 1, 3):
+        key, val = top3[place - 1]
+        fam = R.family(key[1])
+        steps.append(f'<div class="step p{place}"><div class="who" style="color:{FAMILY_VAR[fam]}">{provider_icons.icon(fam)}{esc(R.model_name(key[1]))} {esc(key[2])}</div>'
+                     f'<div class="harness">{esc(R.HARNESS[key[0]])}</div><div class="val">{esc(fmt(val))}</div><div class="block">{place}</div></div>')
+    return f'<div class="card pod"><h4>{esc(title)}</h4><p class="note">{esc(note)}</p><div class="steps">{"".join(steps)}</div></div>'
+
+
+def podium_card(theme="dark", portrait=False):
+    f = facts()
+    done = [(k, R.sums(d)) for k, d in f["groups"].items() if len(d) == R.DAYS and R.sums(d)["solved"] == R.sums(d)["possible"]]
+    parts = int(done[0][1]["possible"])
+    cost = sorted(((k, s["cost"] / parts) for k, s in done), key=lambda r: r[1])[:3]
+    tokens = sorted(((k, s["total"] / parts) for k, s in done), key=lambda r: r[1])[:3]
+    note = f"per puzzle part, of the {len(done)} contestants that solved all {parts}"
+    pods = (podium("Cheapest per task", note, cost, lambda v: f"EUR {v:.4f}")
+            + podium("Fewest tokens per task", note, tokens, lambda v: f"{v / 1000:.0f}k tokens"))
+    return f"""<!DOCTYPE html>
+<html lang="en" data-theme="{theme}">
+<head>
+<meta charset="utf-8">
+<style>{font_face()}{css()}{OG_CSS}{PODIUM_CSS}{PORTRAIT_CSS if portrait else ''}</style>
+</head>
+<body>
+<div class="og{' portrait' if portrait else ''}">
+<pre class="ascii stars" aria-hidden="true">{A.starfield(w=220, h=140 if portrait else 70).html()}</pre>
+<div class="top"><div><div class="eyebrow">advent of code 2026 / benchmark / {f['contestants']} agent contestants</div><h1 class="short">Who solved every puzzle most efficiently?</h1></div>
+<pre class="ascii scene-head small" aria-hidden="true">{A.scene_head().html()}</pre></div>
+<div class="pods">{pods}</div>
+<div class="url pod-url">{SITE.split("//")[1].rstrip("/")}</div>
+<div class="scene-foot" aria-hidden="true"><pre class="ascii">{A.scene_foot().html()}</pre></div>
+</div>
+{PORTRAIT_JS if portrait else ''}
+</body>
+</html>
+"""
+
+
+def export_social():
+    card, browser = OUT / "card.html", chrome()
+    for name, make in (("og", og_card), ("podium", podium_card)):
+        for theme in ("light", "dark"):
+            card.write_text(make(theme))
+            shoot(browser, card.as_uri(), OUT / f"{name}-{theme}.png", OG)
+            card.write_text(make(theme, portrait=True))
+            shoot(browser, card.as_uri(), OUT / f"{name}-portrait-{theme}.png", (PORTRAIT[0], page_height(browser, card.as_uri(), PORTRAIT)))
+    card.unlink()
 
 
 def build():
@@ -705,6 +814,9 @@ def main():
     if "--og" in sys.argv:
         export_og()
         print("exported results/web/docs/og.png")
+    if "--social" in sys.argv:
+        export_social()
+        print(f"exported the og and podium cards to {OUT}")
     if "--export" in sys.argv:
         export(page)
         print(f"exported PNG and PDF to {OUT}")
